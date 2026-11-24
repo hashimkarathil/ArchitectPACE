@@ -1,0 +1,444 @@
+
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}{{ project.name }} - Project Stages{% endblock %}
+
+{% block topbar_title %}Project Stages{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stages-detail-page {
+        color: #1e293b;
+    }
+
+    .stage-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        height: 100%;
+    }
+
+    .stage-progress {
+        transition: width 0.3s ease;
+    }
+
+    .stage-card form {
+        padding: 0 16px 16px;
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="stages-detail-page">
+
+
+
+
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                 role="alert">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+
+
+    {% endif %}
+
+    <!-- Project Header -->
+
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+
+    <!-- Left: Back button and project information -->
+    <div>
+
+        <a
+            href="{% url 'staff_project_detail' project.id %}"
+            class="btn btn-outline-secondary btn-sm mb-3"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Project
+        </a>
+
+        <div class="d-flex align-items-center flex-wrap gap-3 mb-2">
+
+            <h2 class="fw-bold mb-0">
+                Project Stages
+            </h2>
+
+            {% if request.user.roles.filter %}
+                <a
+                    href="{% url 'stages:create_stage' project.id %}"
+                    class="btn btn-success btn-sm"
+                >
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Add Stage
+                </a>
+            {% endif %}
+
+        </div>
+
+        <p class="text-muted mb-0">
+            {{ project.name }}
+            <span class="mx-1">•</span>
+            {{ project.project_code }}
+        </p>
+
+    </div>
+
+    <!-- Right: User role -->
+    <span class="badge bg-primary fs-6">
+        {% if assignment %}
+            {{ assignment.role.name }}
+        {% else %}
+            Admin
+        {% endif %}
+    </span>
+
+</div>
+
+
+
+    <!-- Project Information -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Project
+                    </small>
+
+                    <div class="fw-semibold">
+                        {{ project.name }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Current Progress
+                    </small>
+
+                    <div class="fw-semibold">
+                        {{ project.progress }}%
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <small class="text-muted">
+                        Status
+                    </small>
+
+                    <div class="fw-semibold">
+                        {{ project.get_status_display }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Access -->
+
+    <div class="alert alert-success">
+
+        <strong>Access Granted</strong>
+
+        <br>
+
+        You have permission to manage stages for
+        <strong>{{ project.name }}</strong>.
+
+    </div>
+
+
+    <!-- Stage List -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h4 class="fw-bold mb-1">
+                        Project Lifecycle
+                    </h4>
+
+                    <p class="text-muted mb-0">
+                        Stages associated with this project.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            {% if stages %}
+
+                <div class="row g-3">
+
+
+{% for stage in stages %}
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card border h-100">
+
+            <div class="card-body">
+
+                <h5 class="fw-bold">{{ stage.name }}</h5>
+
+                {% if stage.description %}
+                    <p class="text-muted small">
+                        {{ stage.description }}
+                    </p>
+                {% endif %}
+
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between">
+                        <small class="text-muted">Progress</small>
+                        <small class="fw-bold">{{ stage.progress }}%</small>
+                    </div>
+
+                    <div class="progress mt-2" style="height: 8px;">
+                        <div
+                            class="progress-bar stage-progress"
+                            data-progress="{{ stage.progress }}"
+                            role="progressbar"
+                            aria-valuenow="{{ stage.progress }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <span class="badge bg-secondary">
+                        {{ stage.get_status_display }}
+                    </span>
+                </div>
+
+            </div>
+
+            <hr class="my-3">
+
+            {% if stage.can_update_progress %}
+
+                <div class="card-body pt-0">
+
+                    <form
+                        method="POST"
+                        action="{% url 'stages:update_stage_progress' project.id stage.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label
+                                for="progress-{{ stage.id }}"
+                                class="form-label fw-semibold">
+                                Update Progress (%)
+                            </label>
+
+                            <input
+                                type="number"
+                                name="progress"
+                                id="progress-{{ stage.id }}"
+                                class="form-control"
+                                min="0"
+                                max="100"
+                                step="1"
+                                value="{{ stage.progress }}"
+                                required>
+
+                            <div class="form-text">
+                                Enter a value between 0 and 100.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label
+                                for="remarks-{{ stage.id }}"
+                                class="form-label">
+                                Remarks
+                            </label>
+
+                            <textarea
+                                name="remarks"
+                                id="remarks-{{ stage.id }}"
+                                class="form-control"
+                                rows="2"
+                                maxlength="2000"
+                                placeholder="Describe the current stage progress..."></textarea>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-sm w-100">
+                            Save Progress
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <div class="card-body pt-0">
+                    <p class="text-muted small mb-0">
+                        You are not assigned to update this stage.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+{% endfor %}
+
+
+<!-- Progress History -->
+<div class="card border-0 shadow-sm mt-4">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-1">
+            <i class="bi bi-clock-history me-2"></i>
+            Progress History
+        </h5>
+        <p class="text-muted small mb-0">
+            Previous progress updates for {{ project.name }}
+        </p>
+    </div>
+
+    <div class="card-body">
+
+        {% if progress_history %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Stage</th>
+                            <th>Progress</th>
+                            <th>Remarks</th>
+                            <th>Updated By</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for update in progress_history %}
+                            <tr>
+                                <td class="text-nowrap">
+                                    {{ update.update_date|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    {{ update.stage.name }}
+                                </td>
+
+                                <td>
+                                    <span class="badge
+                                        {% if update.progress == 100 %}
+                                            bg-success
+                                        {% elif update.progress > 0 %}
+                                            bg-primary
+                                        {% else %}
+                                            bg-secondary
+                                        {% endif %}">
+                                        {{ update.progress }}%
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if update.remarks %}
+                                        {{ update.remarks|linebreaksbr }}
+                                    {% else %}
+                                        <span class="text-muted">No remarks</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if update.updated_by %}
+                                        {{ update.updated_by.get_full_name|default:update.updated_by.username }}
+                                    {% else %}
+                                        <span class="text-muted">Unknown</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="text-center py-4">
+                <i class="bi bi-clock-history fs-2 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">
+                    No progress updates have been recorded yet.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+
+
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-info mb-0">
+
+                    No stages have been added to this project yet.
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.stage-progress').forEach(function (bar) {
+        const progress = Math.min(
+            100,
+            Math.max(0, Number(bar.dataset.progress) || 0)
+        );
+
+        bar.style.width = progress + '%';
+    });
+</script>
+{% endblock %}

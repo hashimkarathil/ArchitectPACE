@@ -1,0 +1,624 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}
+    {% if is_edit %}Edit Structure Overview{% else %}Create Structure Overview{% endif %}
+{% endblock %}
+
+{% block topbar_title %}Project Structure Overview{% endblock %}
+
+{% block extra_css %}
+<style>
+    .overview-form-page {
+        max-width: 1250px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    .form-header {
+        margin-bottom: 26px;
+    }
+
+    .eyebrow {
+        color: #748064;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .page-heading {
+        color: #303630;
+        font-size: 25px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .page-description {
+        color: #85877F;
+        font-size: 13px;
+        margin-top: 8px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #748064;
+        font-size: 12px;
+        text-decoration: none;
+        margin-bottom: 22px;
+    }
+
+    .back-link:hover {
+        color: #303630;
+    }
+
+    .project-strip {
+        background: #303630;
+        color: white;
+        padding: 19px 22px;
+        margin-bottom: 22px;
+    }
+
+    .project-strip small {
+        color: #B7BEAA;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+    }
+
+    .project-strip h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 6px 0 0;
+    }
+
+    .form-section {
+        background: #FFFFFF;
+        border: 1px solid #E9E5DC;
+        margin-bottom: 20px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 19px 22px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .section-icon {
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F1F2EC;
+        color: #59634F;
+        font-size: 16px;
+    }
+
+    .section-heading h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #303630;
+        margin: 0;
+    }
+
+    .section-heading p {
+        color: #92948B;
+        font-size: 11px;
+        margin: 4px 0 0;
+    }
+
+    .section-body {
+        padding: 24px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 25px;
+    }
+
+    .form-field {
+        min-width: 0;
+    }
+
+    .form-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-field label {
+        display: block;
+        color: #59634F;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .form-field input:not([type="checkbox"]),
+    .form-field select,
+    .form-field textarea {
+        width: 100%;
+        border: 1px solid #DEDCD4;
+        border-radius: 0;
+        background: #FFFFFF;
+        color: #303630;
+        font-size: 13px;
+        padding: 11px 12px;
+        outline: none;
+        box-shadow: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 2px rgba(116, 128, 100, .10);
+    }
+
+    .form-field textarea {
+        min-height: 105px;
+        resize: vertical;
+    }
+
+    .form-field input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #59634F;
+    }
+
+    .field-help {
+        color: #92948B;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .field-error {
+        color: #B44F43;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .error-summary {
+        background: #FFF5F2;
+        border-left: 3px solid #B44F43;
+        color: #934A41;
+        padding: 13px 16px;
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    .detail-type-section {
+        display: none;
+    }
+
+    .detail-type-section.active {
+        display: block;
+    }
+
+    .visibility-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+        background: #F8F7F3;
+        border: 1px solid #E9E5DC;
+    }
+
+    .visibility-option label {
+        margin: 0;
+        color: #303630;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .visibility-option p {
+        color: #85877F;
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        padding: 20px 0 10px;
+    }
+
+    .btn-cancel,
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid #DADDD3;
+        cursor: pointer;
+    }
+
+    .btn-cancel {
+        background: #FFFFFF;
+        color: #59634F;
+    }
+
+    .btn-save {
+        background: #59634F;
+        border-color: #59634F;
+        color: #FFFFFF;
+    }
+
+    .btn-save:hover {
+        background: #303630;
+        border-color: #303630;
+    }
+
+    @media (max-width: 650px) {
+        .overview-form-page {
+            padding: 15px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-field.full-width {
+            grid-column: auto;
+        }
+
+        .section-body {
+            padding: 18px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+<div class="overview-form-page">
+
+    <a href="{% url 'project_overview:project_overview_projects_dashboard' %}"
+       class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to Projects
+    </a>
+
+    <div class="form-header">
+        <div class="eyebrow">Technical Documentation</div>
+
+        <h1 class="page-heading">
+            {% if is_edit %}
+                Edit Structure Overview
+            {% else %}
+                Create Structure Overview
+            {% endif %}
+        </h1>
+
+        <p class="page-description">
+            Add project-specific technical information and structural specifications.
+        </p>
+    </div>
+
+    <div class="project-strip">
+        <small>Selected Project</small>
+        <h3>{{ project.name }} · {{ project.project_code|default:"No project code" }}</h3>
+    </div>
+
+
+    {% if overview_form.errors or detail_form.errors %}
+        <div class="error-summary">
+            <strong>Please correct the following errors before saving.</strong>
+            <p class="mb-0 mt-1">
+                Some fields contain invalid or missing information.
+            </p>
+        </div>
+    {% endif %}
+
+
+    <form method="POST" novalidate>
+        {% csrf_token %}
+
+
+        <!-- GENERAL INFORMATION -->
+        <section class="form-section">
+
+            <div class="section-heading">
+                <div class="section-icon">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+
+                <div>
+                    <h3>General Project Information</h3>
+                    <p>Project type, description and common specifications</p>
+                </div>
+            </div>
+
+            <div class="section-body">
+
+                <div class="form-grid">
+
+                    {% for field in overview_form %}
+                        <div class="form-field {% if field.name == 'overview_description' or field.name == 'project_scope' %}full-width{% endif %}">
+
+                            {% if field.name != 'client_visible' %}
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                            {% endif %}
+
+                            {% if field.name == 'client_visible' %}
+
+                                <div class="visibility-option">
+                                    {{ field }}
+
+                                    <div>
+                                        <label for="{{ field.id_for_label }}">
+                                            {{ field.label }}
+                                        </label>
+                                        <p>
+                                            Allow the client to view these specifications in their portal.
+                                        </p>
+                                    </div>
+                                </div>
+
+                            {% else %}
+
+                                {{ field }}
+
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <div class="field-help">{{ field.help_text }}</div>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="field-error">{{ error }}</div>
+                            {% endfor %}
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                {% if overview_form.non_field_errors %}
+                    <div class="field-error mt-3">
+                        {{ overview_form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+        </section>
+
+
+        <!-- BUILDING DETAILS -->
+        {% if detail_form and overview_form.project_type.value == 'building' or detail_form and overview_form.project_type.value == 'apartment' or detail_form and overview_form.project_type.value == 'commercial' or detail_form and overview_form.project_type.value == 'industrial' %}
+            <section class="form-section detail-type-section"
+                     data-project-type="building,apartment,commercial,industrial">
+
+                <div class="section-heading">
+                    <div class="section-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div>
+                        <h3>Building Specifications</h3>
+                        <p>Dimensions, floors, units and facilities</p>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in detail_form %}
+                            <div class="form-field {% if field.name == 'unit_types' or field.name == 'amenities' %}full-width{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+
+                                {% for error in field.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+
+        <!-- ROAD DETAILS -->
+        {% if detail_form and overview_form.project_type.value == 'road' %}
+            <section class="form-section detail-type-section" data-project-type="road">
+
+                <div class="section-heading">
+                    <div class="section-icon"><i class="bi bi-signpost-2"></i></div>
+                    <div>
+                        <h3>Road Specifications</h3>
+                        <p>Road dimensions, pavement and drainage</p>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+                        {% for field in detail_form %}
+                            <div class="form-field {% if field.name == 'drainage_details' or field.name == 'culvert_details' %}full-width{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+
+        <!-- BRIDGE DETAILS -->
+        {% if detail_form and overview_form.project_type.value == 'bridge' %}
+            <section class="form-section detail-type-section" data-project-type="bridge">
+
+                <div class="section-heading">
+                    <div class="section-icon"><i class="bi bi-cone-striped"></i></div>
+                    <div>
+                        <h3>Bridge Specifications</h3>
+                        <p>Dimensions and structural characteristics</p>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+                        {% for field in detail_form %}
+                            <div class="form-field {% if field.name == 'additional_details' %}full-width{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+
+        <!-- RENOVATION DETAILS -->
+        {% if detail_form and overview_form.project_type.value == 'renovation' %}
+            <section class="form-section detail-type-section" data-project-type="renovation">
+
+                <div class="section-heading">
+                    <div class="section-icon"><i class="bi bi-tools"></i></div>
+                    <div>
+                        <h3>Renovation Specifications</h3>
+                        <p>Existing structure and renovation work</p>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+                        {% for field in detail_form %}
+                            <div class="form-field {% if field.name == 'scope_of_work' %}full-width{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+
+        <!-- LANDSCAPING DETAILS -->
+        {% if detail_form and overview_form.project_type.value == 'landscaping' %}
+            <section class="form-section detail-type-section" data-project-type="landscaping">
+
+                <div class="section-heading">
+                    <div class="section-icon"><i class="bi bi-flower1"></i></div>
+                    <div>
+                        <h3>Landscaping Specifications</h3>
+                        <p>Landscape dimensions and site features</p>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+                        {% for field in detail_form %}
+                            <div class="form-field full-width">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="field-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+
+        {% if detail_form and detail_form.non_field_errors %}
+            <div class="field-error mb-3">
+                {{ detail_form.non_field_errors }}
+            </div>
+        {% endif %}
+
+
+        <div class="form-actions">
+
+            <a href="{% if is_edit %}{% url 'project_overview:project_overview_detail' project.id %}{% else %}{% url 'project_overview:project_overview_projects_dashboard' %}{% endif %}"
+               class="btn-cancel">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn-save">
+                <i class="bi bi-check2-circle"></i>
+                {% if is_edit %}Save Changes{% else %}Create Overview{% endif %}
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const projectTypeField = document.getElementById('id_project_type');
+    const detailSections = document.querySelectorAll('.detail-type-section');
+
+    function updateDetailSections() {
+
+        if (!projectTypeField) return;
+
+        const selectedType = projectTypeField.value;
+
+        detailSections.forEach(function (section) {
+
+            const supportedTypes = (
+                section.dataset.projectType || ''
+            ).split(',').map(function (type) {
+                return type.trim();
+            });
+
+            const shouldShow = supportedTypes.includes(selectedType);
+
+            section.classList.toggle('active', shouldShow);
+
+            // Disable hidden fields so they are not submitted.
+            section.querySelectorAll('input, select, textarea').forEach(function (field) {
+                field.disabled = !shouldShow;
+            });
+
+        });
+    }
+
+    if (projectTypeField) {
+        projectTypeField.addEventListener('change', updateDetailSections);
+        updateDetailSections();
+    }
+
+});
+</script>
+{% endblock %}

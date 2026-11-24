@@ -1,0 +1,457 @@
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Communication | ArchitectPACE{% endblock %}
+
+{% block topbar_title %}Communication Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .communication-page {
+        color: #303630;
+    }
+
+    /* Page Heading */
+    .communication-page .page-heading {
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+    }
+
+    .communication-page .page-description {
+        color: #748064;
+        font-size: 14px;
+        margin-bottom: 26px;
+    }
+
+    /* Table Wrapper */
+    .communication-table-wrapper {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        overflow: hidden;
+    }
+
+    .communication-table {
+        width: 100%;
+        margin-bottom: 0;
+        border-collapse: collapse;
+    }
+
+    /* Table Header */
+    .communication-table thead th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        padding: 15px 20px;
+        border-bottom: 1px solid #E9E5DC;
+        white-space: nowrap;
+    }
+
+    /* Table Body */
+    .communication-table tbody td {
+        padding: 0;
+        border-bottom: 1px solid #E9E5DC;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .communication-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .communication-table tbody tr {
+        transition: background 0.18s ease;
+    }
+
+    .communication-table tbody tr:hover {
+        background: #F8F7F3;
+    }
+
+    /* Entire Cell Clickable */
+    .communication-cell-link {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 100%;
+        min-height: 88px;
+        padding: 17px 20px;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .communication-cell-link:hover {
+        color: inherit;
+    }
+
+    .communication-cell-link:focus-visible {
+        outline: 2px solid #59634F;
+        outline-offset: -3px;
+    }
+
+    /* Project Details */
+    .communication-project-code {
+        color: #A66C4E;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        margin-bottom: 5px;
+    }
+
+    .communication-project-name {
+        color: #303630;
+        font-size: 14px;
+        font-weight: 700;
+        transition: color 0.18s ease;
+    }
+
+    .communication-cell-link:hover .communication-project-name {
+        color: #A66C4E;
+    }
+
+    .communication-project-description {
+        color: #748064;
+        font-size: 13px;
+        max-width: 450px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Action */
+    .communication-open-link {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: color 0.18s ease;
+    }
+
+    .communication-open-link:hover {
+        color: #A66C4E;
+    }
+
+    /* Empty State */
+    .communication-empty {
+        padding: 55px 20px;
+        text-align: center;
+        color: #748064;
+    }
+
+    .communication-empty i {
+        font-size: 30px;
+        color: #A66C4E;
+        margin-bottom: 12px;
+    }
+
+    .communication-empty h6 {
+        color: #303630;
+    }
+
+    /* Pagination */
+    .communication-pagination {
+        margin-top: 22px;
+    }
+
+    .communication-pagination .pagination {
+        gap: 4px;
+    }
+
+    .communication-pagination .page-link {
+        color: #59634F;
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 0 !important;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: none;
+    }
+
+    .communication-pagination .page-link:hover {
+        color: #303630;
+        background: #F8F7F3;
+        border-color: #748064;
+    }
+
+    .communication-pagination .page-item.active .page-link {
+        color: #fff;
+        background: #59634F;
+        border-color: #59634F;
+    }
+
+    .communication-pagination .page-item.disabled .page-link {
+        color: #A8ADA2;
+        background: #F8F7F3;
+        border-color: #E9E5DC;
+    }
+
+    .communication-pagination-info {
+        color: #748064;
+        font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 767px) {
+        .communication-page .page-heading {
+            font-size: 21px;
+        }
+
+        .communication-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .communication-table {
+            min-width: 650px;
+        }
+
+        .communication-table thead th {
+            padding: 14px 15px;
+        }
+
+        .communication-cell-link {
+            min-height: 80px;
+            padding: 14px 15px;
+        }
+
+        .communication-pagination {
+            align-items: flex-start !important;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="container-fluid px-0 communication-page">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2 class="page-heading">
+            Communication Dashboard
+        </h2>
+
+        <p class="page-description">
+            Select a project to view messages and communicate with its team.
+        </p>
+    </div>
+
+
+    <!-- Projects Table -->
+    <div class="communication-table-wrapper">
+
+        <table class="communication-table">
+
+            <thead>
+                <tr>
+                    <th style="width: 30%;">Project</th>
+                    <th>Description</th>
+                    <th style="width: 160px;" class="text-end">
+                        Action
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for project in projects %}
+
+                <tr>
+
+                    <!-- Project Column -->
+                    <td>
+                        <a
+                            href="{% url 'communication:project_messages' project.id %}"
+                            class="communication-cell-link"
+                            aria-label="Open communication for {{ project.name }}"
+                        >
+                            <div class="communication-project-code">
+                                {{ project.project_code|default:"PROJECT" }}
+                            </div>
+
+                            <div class="communication-project-name">
+                                {{ project.name }}
+                            </div>
+                        </a>
+                    </td>
+
+
+                    <!-- Description Column -->
+                    <td>
+                        <a
+                            href="{% url 'communication:project_messages' project.id %}"
+                            class="communication-cell-link"
+                            aria-label="Open messages for {{ project.name }}"
+                        >
+                            <div class="communication-project-description">
+                                {{ project.description|default:"View project messages and team communication."|truncatewords:15 }}
+                            </div>
+                        </a>
+                    </td>
+
+
+                    <!-- Action Column -->
+                    <td>
+                        <a
+                            href="{% url 'communication:project_messages' project.id %}"
+                            class="communication-cell-link communication-open-link"
+                        >
+                            Open Messages
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+
+                {% empty %}
+
+                <!-- Empty State -->
+                <tr>
+                    <td colspan="3">
+
+                        <div class="communication-empty">
+
+                            <i class="bi bi-chat-square-text d-block"></i>
+
+                            <h6 class="fw-bold mb-2">
+                                No Projects Available
+                            </h6>
+
+                            <p class="mb-0">
+                                No projects are available for your account.
+                                Please contact your administrator.
+                            </p>
+
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    {% if projects.has_other_pages %}
+
+    <div class="communication-pagination d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <!-- Pagination Information -->
+        <div class="communication-pagination-info">
+
+            Showing
+            <strong>{{ projects.start_index }}</strong>
+            –
+            <strong>{{ projects.end_index }}</strong>
+            of
+            <strong>{{ projects.paginator.count }}</strong>
+            projects
+
+        </div>
+
+
+        <!-- Pagination Controls -->
+        <nav aria-label="Communication project pagination">
+
+            <ul class="pagination pagination-sm mb-0">
+
+                <!-- Previous -->
+                {% if projects.has_previous %}
+
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="?page={{ projects.previous_page_number }}"
+                        aria-label="Previous page"
+                    >
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+                    </span>
+                </li>
+
+                {% endif %}
+
+
+                <!-- Page Numbers -->
+                {% for num in projects.paginator.page_range %}
+
+                    {% if projects.number == num %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            {{ num }}
+                        </span>
+                    </li>
+
+                    {% else %}
+
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?page={{ num }}"
+                        >
+                            {{ num }}
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                <!-- Next -->
+                {% if projects.has_next %}
+
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="?page={{ projects.next_page_number }}"
+                        aria-label="Next page"
+                    >
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

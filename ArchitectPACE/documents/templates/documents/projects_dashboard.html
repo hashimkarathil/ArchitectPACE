@@ -1,0 +1,376 @@
+
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Project Documents | ArchitectPACE{% endblock %}
+{% block topbar_title %}Document Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .documents-page {
+        width: 100%;
+        color: #303630;
+    }
+
+    .documents-page .page-heading {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #303630;
+    }
+
+    .documents-page .subtitle {
+        color: #748064;
+        margin-bottom: 28px;
+    }
+
+    /* Table */
+    .documents-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-top: 1px solid #E9E5DC;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .documents-table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .documents-table thead th {
+        padding: 15px 18px;
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+        border-bottom: 1px solid #E9E5DC;
+        white-space: nowrap;
+    }
+
+    .documents-table tbody td {
+        padding: 19px 18px;
+        border-bottom: 1px solid #E9E5DC;
+        color: #303630;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .documents-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Clickable rows */
+    .documents-table tbody tr.project-row {
+        cursor: pointer;
+        transition: background .18s ease;
+    }
+
+    .documents-table tbody tr.project-row:hover {
+        background: #F8F7F3;
+    }
+
+    .documents-table tbody tr.project-row:focus-visible {
+        outline: 2px solid #748064;
+        outline-offset: -2px;
+    }
+
+    .project-name {
+        font-weight: 650;
+        color: #303630;
+    }
+
+    .project-id {
+        color: #748064;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .document-action {
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .document-action i {
+        transition: transform .18s ease;
+    }
+
+    .project-row:hover .document-action i {
+        transform: translate(3px, -3px);
+    }
+
+    /* Pagination */
+    .documents-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 19px 0;
+        border-top: 1px solid #E9E5DC;
+    }
+
+    .pagination-info {
+        color: #748064;
+        font-size: 13px;
+    }
+
+    .pagination-links {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .pagination-links a,
+    .pagination-links span {
+        min-width: 34px;
+        height: 34px;
+        padding: 7px 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #E9E5DC;
+        color: #59634F;
+        text-decoration: none;
+        font-size: 13px;
+        transition: .18s ease;
+    }
+
+    .pagination-links a:hover {
+        background: #F8F7F3;
+        border-color: #748064;
+    }
+
+    .pagination-links .current {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .pagination-links .disabled {
+        color: #aaa;
+        pointer-events: none;
+    }
+
+    /* Empty state */
+    .documents-empty {
+        padding: 65px 20px;
+        text-align: center;
+        border-top: 1px solid #E9E5DC;
+        border-bottom: 1px solid #E9E5DC;
+        color: #748064;
+    }
+
+    .documents-empty i {
+        font-size: 34px;
+        margin-bottom: 14px;
+    }
+
+    .documents-empty h5 {
+        color: #303630;
+        font-weight: 700;
+    }
+
+    @media (max-width: 576px) {
+        .documents-page .page-heading {
+            font-size: 22px;
+        }
+
+        .documents-pagination {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+<div class="container-fluid px-0 documents-page">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h2 class="page-heading">Project Documents</h2>
+
+        <p class="subtitle mb-0">
+            Select a project to view and manage its documents.
+        </p>
+    </div>
+
+
+    <!-- Projects Table -->
+    {% if projects %}
+
+    <div class="documents-table-wrapper">
+
+        <table class="documents-table">
+
+            <thead>
+                <tr>
+                    <th>Project Name</th>
+                    <th>Project ID</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for project in projects %}
+
+                <tr
+                    class="project-row"
+                    data-project-url="{% url 'documents:documents_dashboard' project.id %}"
+                    tabindex="0"
+                    role="link"
+                    aria-label="View documents for {{ project.name }}"
+                >
+
+                    <td>
+                        <span class="project-name">
+                            {{ project.name }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="project-id">
+                            #{{ project.id }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="document-action">
+                            View Documents
+                            <i class="bi bi-arrow-up-right ms-1"></i>
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    {% if projects.has_other_pages %}
+
+    <div class="documents-pagination">
+
+        <div class="pagination-info">
+            Showing {{ projects.start_index }}–{{ projects.end_index }}
+            of {{ projects.paginator.count }} projects
+        </div>
+
+        <nav aria-label="Documents project pagination">
+
+            <div class="pagination-links">
+
+                {% if projects.has_previous %}
+                    <a href="?page=1">First</a>
+                    <a href="?page={{ projects.previous_page_number }}">
+                        Previous
+                    </a>
+                {% else %}
+                    <span class="disabled">First</span>
+                    <span class="disabled">Previous</span>
+                {% endif %}
+
+
+                {% for page_num in projects.paginator.page_range %}
+
+                    {% if page_num == projects.number %}
+
+                        <span class="current">
+                            {{ page_num }}
+                        </span>
+
+                    {% elif page_num >= projects.number|add:"-2" and page_num <= projects.number|add:"2" %}
+
+                        <a href="?page={{ page_num }}">
+                            {{ page_num }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                {% if projects.has_next %}
+                    <a href="?page={{ projects.next_page_number }}">
+                        Next
+                    </a>
+                    <a href="?page={{ projects.paginator.num_pages }}">
+                        Last
+                    </a>
+                {% else %}
+                    <span class="disabled">Next</span>
+                    <span class="disabled">Last</span>
+                {% endif %}
+
+            </div>
+
+        </nav>
+
+    </div>
+
+    {% endif %}
+
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="documents-empty">
+
+        <i class="bi bi-folder2-open"></i>
+
+        <h5>No Projects Available</h5>
+
+        <p class="mb-0">
+            No projects are currently assigned or available.
+            Please contact your administrator if you need access.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.documents-page .project-row')
+        .forEach(function (row) {
+
+            function navigateToProject() {
+                window.location.href = row.dataset.projectUrl;
+            }
+
+            row.addEventListener('click', navigateToProject);
+
+            row.addEventListener('keydown', function (event) {
+
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    navigateToProject();
+                }
+
+            });
+
+        });
+
+});
+</script>
+{% endblock %}

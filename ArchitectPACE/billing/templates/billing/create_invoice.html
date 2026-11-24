@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>
+        Create Invoice - {{ project.name }}
+    </title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <a
+            href="/staff/"
+            class="navbar-brand"
+        >
+            ArchitectPACE
+        </a>
+
+        <a
+            href="/staff/billing/project/{{ project.id }}/"
+            class="btn btn-outline-light btn-sm"
+        >
+            Back to Billing
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container py-4">
+
+    <!-- Header -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h3 class="mb-1">
+                Create Invoice
+            </h3>
+
+            <p class="text-muted mb-0">
+
+                Project:
+                <strong>
+                    {{ project.name }}
+                </strong>
+
+                <span class="mx-2">•</span>
+
+                Client:
+                <strong>
+                    {{ project.client }}
+                </strong>
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Invoice Form -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+                Invoice Information
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+
+                        {{ form.non_field_errors }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="row g-3">
+
+
+                    <!-- Invoice Number -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+
+                            Invoice Number
+
+                        </label>
+
+                        {{ form.invoice_number }}
+
+                        {% if form.invoice_number.errors %}
+
+                            <div class="text-danger small mt-1">
+
+                                {{ form.invoice_number.errors }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Invoice Date -->
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+
+                            Invoice Date
+
+                        </label>
+
+                        {{ form.invoice_date }}
+
+                        {% if form.invoice_date.errors %}
+
+                            <div class="text-danger small mt-1">
+
+                                {{ form.invoice_date.errors }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Due Date -->
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+
+                            Due Date
+
+                        </label>
+
+                        {{ form.due_date }}
+
+                        {% if form.due_date.errors %}
+
+                            <div class="text-danger small mt-1">
+
+                                {{ form.due_date.errors }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Description -->
+
+                    <div class="col-12">
+
+                        <label class="form-label">
+
+                            Description
+
+                        </label>
+
+                        {{ form.description }}
+
+                    </div>
+
+
+                    <!-- Tax -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+
+                            Tax Percentage (%)
+
+                        </label>
+
+                        {{ form.tax_percentage }}
+
+                    </div>
+
+
+                    <!-- Discount -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+
+                            Discount (₹)
+
+                        </label>
+
+                        {{ form.discount }}
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+
+                    <h5 class="mb-3">
+                        Invoice Item
+                    </h5>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Item Description
+                            </label>
+
+                            {{ item_form.description }}
+
+                            {% if item_form.description.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ item_form.description.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            <label class="form-label">
+                                Quantity
+                            </label>
+
+                            {{ item_form.quantity }}
+
+                            {% if item_form.quantity.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ item_form.quantity.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            <label class="form-label">
+                                Unit Price (₹)
+                            </label>
+
+                            {{ item_form.unit_price }}
+
+                            {% if item_form.unit_price.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ item_form.unit_price.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                <hr class="my-4">
+
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a
+                        href="/staff/billing/project/{{ project.id }}/"
+                        class="btn btn-secondary"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Create Invoice
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,362 @@
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Financial Reports | ArchitectPACE{% endblock %}
+
+{% block topbar_title %}Financial Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    .financial-projects-page {
+        color: #303630;
+    }
+
+    .financial-projects-page .page-heading {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
+    }
+
+    .financial-projects-page .page-description {
+        color: #748064;
+        font-size: 14px;
+        margin-bottom: 28px;
+    }
+
+    .financial-projects-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-top: 1px solid #E9E5DC;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .financial-projects-table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: collapse;
+    }
+
+    .financial-projects-table thead th {
+        padding: 16px 18px;
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid #E9E5DC;
+        white-space: nowrap;
+    }
+
+    .financial-projects-table tbody td {
+        padding: 19px 18px;
+        border-bottom: 1px solid #E9E5DC;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .financial-projects-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .financial-projects-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .financial-projects-table tbody tr:hover {
+        background: #F8F7F3;
+    }
+
+    .financial-project-link {
+        display: block;
+        color: #303630;
+        font-weight: 600;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .financial-project-link:hover {
+        color: #59634F;
+    }
+
+    .financial-project-code {
+        color: #748064;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .financial-project-code:hover {
+        color: #A66C4E;
+    }
+
+    .financial-view-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .financial-view-link:hover {
+        color: #A66C4E;
+    }
+
+    .financial-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+        color: #748064;
+    }
+
+    .financial-empty-state i {
+        display: block;
+        font-size: 30px;
+        margin-bottom: 12px;
+        color: #A66C4E;
+    }
+
+    .financial-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding: 18px 0;
+    }
+
+    .financial-pagination-info {
+        color: #748064;
+        font-size: 13px;
+    }
+
+    .financial-pagination .pagination {
+        margin-bottom: 0;
+        gap: 5px;
+    }
+
+    .financial-pagination .page-link {
+        color: #59634F;
+        border: 1px solid #E9E5DC;
+        border-radius: 4px;
+        font-size: 13px;
+        min-width: 34px;
+        text-align: center;
+    }
+
+    .financial-pagination .page-link:hover {
+        background: #F8F7F3;
+        color: #303630;
+        border-color: #748064;
+    }
+
+    .financial-pagination .page-item.active .page-link {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .financial-pagination .page-item.disabled .page-link {
+        color: #A8ADA2;
+        background: #F8F7F3;
+    }
+
+    @media (max-width: 576px) {
+        .financial-projects-page .page-heading {
+            font-size: 22px;
+        }
+
+        .financial-projects-table thead th,
+        .financial-projects-table tbody td {
+            padding: 14px 12px;
+        }
+
+        .financial-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="container-fluid px-0 financial-projects-page">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-4">
+        <h2 class="page-heading">
+            Financial Reports
+        </h2>
+
+        <p class="page-description">
+            Select a project to review its financial performance and analytics.
+        </p>
+    </div>
+
+
+    <!-- PROJECT TABLE -->
+    <div class="financial-projects-table-wrapper">
+
+        <table class="financial-projects-table">
+
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Project Name</th>
+                    <th style="width: 25%;">Project Code</th>
+                    <th style="width: 25%;">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for project in projects %}
+
+                <tr>
+
+                    <!-- PROJECT NAME -->
+                    <td>
+                        <a
+                            href="{% url 'project_financial_analytics' project.id %}"
+                            class="financial-project-link"
+                        >
+                            {{ project.name }}
+                        </a>
+                    </td>
+
+                    <!-- PROJECT CODE -->
+                    <td>
+                        <a
+                            href="{% url 'project_financial_analytics' project.id %}"
+                            class="financial-project-code"
+                        >
+                            {{ project.project_code|default:project.id }}
+                        </a>
+                    </td>
+
+                    <!-- ACTION -->
+                    <td>
+                        <a
+                            href="{% url 'project_financial_analytics' project.id %}"
+                            class="financial-view-link"
+                        >
+                            View Analytics
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">
+                        <div class="financial-empty-state">
+                            <i class="bi bi-bar-chart-line"></i>
+
+                            <h6 class="fw-bold mb-2">
+                                No Projects Available
+                            </h6>
+
+                            <p class="mb-0">
+                                No active projects are available for financial reporting.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+    {% if projects.has_other_pages %}
+
+    <div class="financial-pagination">
+
+        <div class="financial-pagination-info">
+            Showing {{ projects.start_index }}–{{ projects.end_index }}
+            of {{ projects.paginator.count }} projects
+        </div>
+
+        <nav aria-label="Financial reports project pagination">
+
+            <ul class="pagination">
+
+                {% if projects.has_previous %}
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="?page={{ projects.previous_page_number }}"
+                        aria-label="Previous"
+                    >
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
+                </li>
+                {% endif %}
+
+
+                {% for num in projects.paginator.page_range %}
+
+                    {% if projects.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+
+                    {% else %}
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?page={{ num }}"
+                        >
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endif %}
+
+                {% endfor %}
+
+
+                {% if projects.has_next %}
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="?page={{ projects.next_page_number }}"
+                        aria-label="Next"
+                    >
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+                </li>
+                {% endif %}
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,270 @@
+
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Add Stage | ArchitectPACE{% endblock %}
+{% block topbar_title %}Add Project Stage{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-stage-page {
+        max-width: 850px;
+        margin: 0 auto;
+        color: #1e293b;
+    }
+
+    .create-stage-page .page-heading {
+        margin-bottom: 24px;
+    }
+
+    .create-stage-page h1 {
+        font-size: 27px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .create-stage-page .subtitle {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .stage-form-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .stage-form-card .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .stage-form-card .form-control,
+    .stage-form-card .form-select {
+        border-radius: 8px;
+        padding: 11px 12px;
+        border-color: #cbd5e1;
+    }
+
+    .stage-form-card .form-control:focus,
+    .stage-form-card .form-select:focus {
+        border-color: #387c68;
+        box-shadow: 0 0 0 3px rgba(56, 124, 104, 0.12);
+    }
+
+    .stage-form-card .form-text {
+        color: #64748b;
+    }
+
+    .stage-form-card .form-check-input:checked {
+        background-color: #387c68;
+        border-color: #387c68;
+    }
+
+    .stage-form-card .btn-save {
+        background: #387c68;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 20px;
+        font-weight: 600;
+    }
+
+    .stage-form-card .btn-save:hover {
+        background: #2d6555;
+        color: #fff;
+    }
+
+    .stage-form-card .btn-cancel {
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        border-radius: 8px;
+        padding: 11px 20px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .stage-form-card .btn-cancel:hover {
+        background: #f1f5f9;
+    }
+
+    .stage-form-card .section-heading {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 22px 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="create-stage-page">
+
+    <div class="page-heading">
+        <h1>Add Project Stage</h1>
+        <p class="subtitle">
+            Create a new stage for
+            <strong>{{ project.name }}</strong>.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="stage-form-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h2 class="section-heading mt-0">Basic Information</h2>
+
+            <div class="mb-3">
+                <label for="name" class="form-label">
+                    Stage Name <span class="text-danger">*</span>
+                </label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="name"
+                    name="name"
+                    maxlength="200"
+                    value="{{ request.POST.name|default:'' }}"
+                    placeholder="e.g. Foundation Work"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">
+                    Description
+                </label>
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="4"
+                    placeholder="Describe the work included in this stage..."
+                >{{ request.POST.description|default:'' }}</textarea>
+            </div>
+
+            <h2 class="section-heading">Schedule</h2>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="start_date" class="form-label">
+                        Start Date
+                    </label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="start_date"
+                        name="start_date"
+                        value="{{ request.POST.start_date|default:'' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label for="end_date" class="form-label">
+                        End Date
+                    </label>
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="end_date"
+                        name="end_date"
+                        value="{{ request.POST.end_date|default:'' }}"
+                    >
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <label for="order" class="form-label">
+                    Display Order
+                </label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="order"
+                    name="order"
+                    min="1"
+                    value="{{ request.POST.order|default:'1' }}"
+                    required
+                >
+                <div class="form-text">
+                    Lower numbers appear first in the stage list.
+                </div>
+            </div>
+
+            <h2 class="section-heading">Staff Assignment</h2>
+
+            <div class="mb-3">
+                <label for="assigned_users" class="form-label">
+                    Assign Staff Members
+                </label>
+                <select
+                    class="form-select"
+                    id="assigned_users"
+                    name="assigned_users"
+                    multiple
+                    size="5"
+                >
+                    {% for staff in eligible_users %}
+                        <option
+                            value="{{ staff.id }}"
+                           {% if staff.id in selected_user_ids %}selected{% endif %}
+                        >
+                            {{ staff.get_full_name|default:staff.username }}
+                        </option>
+                    {% empty %}
+                        <option disabled>No active project-assigned staff found</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">
+                    Hold Ctrl (Windows) or Command (Mac) to select multiple staff members.
+                </div>
+            </div>
+
+            <h2 class="section-heading">Client Visibility</h2>
+
+            <div class="form-check mb-4">
+                <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="client_visible"
+                    name="client_visible"
+                    {% if request.method != 'POST' or request.POST.client_visible == 'on' %}checked{% endif %}
+                >
+                <label class="form-check-label" for="client_visible">
+                    Show this stage to the client
+                </label>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-save">
+                    Create Stage
+                </button>
+
+                <a
+                    href="{% url 'stages:stages_dashboard' project.id %}"
+                    class="btn-cancel"
+                >
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

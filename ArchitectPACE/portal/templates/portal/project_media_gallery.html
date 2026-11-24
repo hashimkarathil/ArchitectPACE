@@ -1,0 +1,887 @@
+
+{% extends 'portal/base_client.html' %}
+
+{% block page_title %}Project Media Gallery{% endblock %}
+{% block topbar_title %}Project Media Gallery{% endblock %}
+
+{% block extra_css %}
+<style>
+.gallery-page {
+    --g-ink: #12332b;
+    --g-muted: #62736c;
+    --g-line: #d5dbd3;
+    --g-paper: #fbfcfa;
+    --g-accent: #d99a00;
+    color: var(--g-ink);
+}
+
+.gallery-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.gallery-heading h2 {
+    font-family: var(--head);
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.gallery-heading p {
+    color: var(--g-muted);
+    margin: 0;
+}
+
+.back-project {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--g-paper);
+    border: 1px solid var(--g-line);
+    color: var(--g-ink);
+    text-decoration: none;
+    font-weight: 700;
+    border-radius: 4px;
+}
+
+.back-project:hover {
+    background: var(--g-ink);
+    color: #fff;
+}
+
+.gallery-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.gallery-stat {
+    background: var(--g-paper);
+    border: 1px solid var(--g-line);
+    padding: 17px;
+}
+
+.gallery-stat-label {
+    color: var(--g-muted);
+    font-size: .86rem;
+    font-weight: 600;
+}
+
+.gallery-stat-value {
+    display: block;
+    font-family: var(--head);
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.gallery-stat i {
+    float: right;
+    font-size: 1.25rem;
+    color: var(--g-accent);
+}
+
+.gallery-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.gallery-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gallery-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    background: var(--g-paper);
+    border: 1px solid var(--g-line);
+    color: var(--g-ink);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 700;
+    border-radius: 4px;
+}
+
+.gallery-filter:hover,
+.gallery-filter.active {
+    background: var(--g-ink);
+    border-color: var(--g-ink);
+    color: #fff;
+}
+
+.gallery-filter .count {
+    font-size: .76rem;
+    opacity: .75;
+}
+
+.gallery-sort-info {
+    color: var(--g-muted);
+    font-size: .87rem;
+}
+
+.gallery-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(260px, .85fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.gallery-preview,
+.gallery-details,
+.gallery-collection {
+    background: var(--g-paper);
+    border: 1px solid var(--g-line);
+}
+
+.gallery-preview {
+    overflow: hidden;
+}
+
+.preview-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 17px;
+    border-bottom: 1px solid var(--g-line);
+    gap: 10px;
+}
+
+.preview-top h3 {
+    font-family: var(--head);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.preview-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 360px;
+    background: #e8ece7;
+    overflow: hidden;
+}
+
+.preview-stage img {
+    width: 100%;
+    height: 430px;
+    object-fit: contain;
+    display: block;
+}
+
+.preview-stage video {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    background: #111;
+}
+
+.preview-placeholder {
+    text-align: center;
+    padding: 45px 20px;
+    color: var(--g-muted);
+}
+
+.preview-placeholder i {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.preview-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    gap: 12px;
+    border-top: 1px solid var(--g-line);
+    flex-wrap: wrap;
+}
+
+.preview-footer a {
+    color: var(--g-ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.preview-footer a:hover {
+    color: #a56f00;
+}
+
+.gallery-details {
+    padding: 19px;
+    margin-top: 16px;
+}
+
+.gallery-details h3 {
+    font-family: var(--head);
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.media-detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--g-line);
+    font-size: .9rem;
+}
+
+.media-detail-row:last-child {
+    border-bottom: 0;
+}
+
+.media-detail-label {
+    color: var(--g-muted);
+}
+
+.media-detail-value {
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.media-description {
+    color: var(--g-muted);
+    font-size: .9rem;
+    line-height: 1.6;
+    margin-top: 14px;
+    overflow-wrap: anywhere;
+}
+
+.collection-heading {
+    padding: 15px;
+    border-bottom: 1px solid var(--g-line);
+}
+
+.collection-heading h3 {
+    font-family: var(--head);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.collection-list {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.media-thumb {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px;
+    border: 1px solid transparent;
+    color: var(--g-ink);
+    text-decoration: none;
+    min-width: 0;
+}
+
+.media-thumb:hover,
+.media-thumb.active {
+    border-color: var(--g-accent);
+    background: #fbf7eb;
+    color: var(--g-ink);
+}
+
+.thumb-image {
+    width: 76px;
+    height: 65px;
+    flex-shrink: 0;
+    background: #e8ece7;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.thumb-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumb-image i {
+    font-size: 1.5rem;
+    color: var(--g-muted);
+}
+
+.thumb-info {
+    min-width: 0;
+}
+
+.thumb-title {
+    display: block;
+    font-size: .88rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.thumb-meta {
+    display: block;
+    font-size: .77rem;
+    color: var(--g-muted);
+    margin-top: 4px;
+}
+
+.media-type-badge {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 2px 7px;
+    background: #e9eee9;
+    color: var(--g-ink);
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.gallery-empty {
+    padding: 55px 20px;
+    text-align: center;
+    background: var(--g-paper);
+    border: 1px solid var(--g-line);
+}
+
+.gallery-empty i {
+    font-size: 2.7rem;
+    color: var(--g-muted);
+}
+
+.gallery-empty h3 {
+    font-family: var(--head);
+    font-size: 1.2rem;
+    margin-top: 14px;
+}
+
+.gallery-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 20px 0 5px;
+}
+
+.gallery-pagination a,
+.gallery-pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--g-line);
+    background: var(--g-paper);
+    color: var(--g-ink);
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 3px;
+}
+
+.gallery-pagination .current {
+    background: var(--g-ink);
+    border-color: var(--g-ink);
+    color: #fff;
+}
+
+.gallery-pagination .disabled {
+    opacity: .4;
+    pointer-events: none;
+}
+
+@media(max-width: 1100px) {
+    .gallery-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gallery-collection {
+        grid-row: auto;
+    }
+
+    .collection-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 767px) {
+    .gallery-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .gallery-stat {
+        padding: 13px;
+    }
+
+    .gallery-stat-value {
+        font-size: 1.35rem;
+    }
+
+    .gallery-heading h2 {
+        font-size: 1.4rem;
+    }
+
+    .preview-stage {
+        min-height: 240px;
+    }
+
+    .preview-stage img {
+        height: 280px;
+    }
+
+    .collection-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 400px) {
+    .gallery-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .gallery-filter {
+        padding: 7px 9px;
+        font-size: .82rem;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block client_content %}
+
+<div class="gallery-page">
+
+    <!-- Heading -->
+    <section class="gallery-heading">
+
+        <div>
+            <h2>{{ project.name }}</h2>
+
+            <p>
+                <i class="bi bi-images me-1"></i>
+                Construction photos, videos and 3D visualizations
+            </p>
+
+            <div class="small text-muted mt-2">
+                Project Code: {{ project.project_code }}
+            </div>
+        </div>
+
+        <a href="{% url 'project_detail' project.id %}"
+           class="back-project">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to project
+
+        </a>
+
+    </section>
+
+
+    <!-- Statistics -->
+    <section class="gallery-stats">
+
+        <div class="gallery-stat">
+            <i class="bi bi-collection"></i>
+            <span class="gallery-stat-label">Total Media</span>
+            <span class="gallery-stat-value">
+                {{ total_media_count }}
+            </span>
+        </div>
+
+        <div class="gallery-stat">
+            <i class="bi bi-image"></i>
+            <span class="gallery-stat-label">Photos</span>
+            <span class="gallery-stat-value">
+                {{ photo_count }}
+            </span>
+        </div>
+
+        <div class="gallery-stat">
+            <i class="bi bi-camera-video"></i>
+            <span class="gallery-stat-label">Videos</span>
+            <span class="gallery-stat-value">
+                {{ video_count }}
+            </span>
+        </div>
+
+        <div class="gallery-stat">
+            <i class="bi bi-box"></i>
+            <span class="gallery-stat-label">3D Images</span>
+            <span class="gallery-stat-value">
+                {{ image_3d_count }}
+            </span>
+        </div>
+
+    </section>
+
+
+    <!-- Filters -->
+    <section class="gallery-toolbar">
+
+        <div class="gallery-filters">
+
+            <a href="?type=all"
+               class="gallery-filter {% if selected_type == 'all' %}active{% endif %}">
+
+                <i class="bi bi-grid"></i>
+                All
+                <span class="count">{{ total_media_count }}</span>
+
+            </a>
+
+            <a href="?type=photo"
+               class="gallery-filter {% if selected_type == 'photo' %}active{% endif %}">
+
+                <i class="bi bi-image"></i>
+                Photos
+                <span class="count">{{ photo_count }}</span>
+
+            </a>
+
+            <a href="?type=video"
+               class="gallery-filter {% if selected_type == 'video' %}active{% endif %}">
+
+                <i class="bi bi-play-circle"></i>
+                Videos
+                <span class="count">{{ video_count }}</span>
+
+            </a>
+
+            <a href="?type=3d_image"
+               class="gallery-filter {% if selected_type == '3d_image' %}active{% endif %}">
+
+                <i class="bi bi-box"></i>
+                3D Images
+                <span class="count">{{ image_3d_count }}</span>
+
+            </a>
+
+        </div>
+
+        <div class="gallery-sort-info">
+            Showing {{ page_obj.start_index|default:0 }}
+            – {{ page_obj.end_index|default:0 }}
+            of {{ page_obj.paginator.count }} items
+        </div>
+
+    </section>
+
+
+    {% if media_items %}
+
+    <section class="gallery-workspace">
+
+        <!-- Selected Media Preview -->
+        <div>
+
+            <div class="gallery-preview">
+
+                <div class="preview-top">
+
+                    <h3>
+                        <i class="bi bi-eye me-2"></i>
+                        Media Preview
+                    </h3>
+
+                    {% if selected_media %}
+                    <span class="media-type-badge">
+                        {{ selected_media.get_media_type_display }}
+                    </span>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="preview-stage">
+
+                    {% if selected_media.media_type == 'video' %}
+
+                        <video controls preload="metadata">
+                            <source src="{{ selected_media.file.url }}">
+                            Your browser does not support video playback.
+                        </video>
+
+                    {% elif selected_media.media_type == 'photo' or selected_media.media_type == '3d_image' %}
+
+                        <img src="{{ selected_media.file.url }}"
+                             alt="{{ selected_media.title }}"
+                             onerror="this.style.display='none';">
+
+                    {% else %}
+
+                        <div class="preview-placeholder">
+                            <i class="bi bi-file-earmark"></i>
+                            <p>Preview unavailable.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="preview-footer">
+
+                    <span class="small text-muted">
+                        {{ selected_media.title|default:"Project media" }}
+                    </span>
+
+                    <a href="{{ selected_media.file.url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <i class="bi bi-box-arrow-up-right me-1"></i>
+                        Open original
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Selected Media Details -->
+            <div class="gallery-details">
+
+                <h3>
+                    <i class="bi bi-info-circle me-2"></i>
+                    Media Information
+                </h3>
+
+                <div class="media-detail-row">
+                    <span class="media-detail-label">Title</span>
+                    <span class="media-detail-value">
+                        {{ selected_media.title|default:"Untitled" }}
+                    </span>
+                </div>
+
+                <div class="media-detail-row">
+                    <span class="media-detail-label">Media Type</span>
+                    <span class="media-detail-value">
+                        {{ selected_media.get_media_type_display }}
+                    </span>
+                </div>
+
+                <div class="media-detail-row">
+                    <span class="media-detail-label">Uploaded Date</span>
+                    <span class="media-detail-value">
+                        {{ selected_media.created_at|date:"d M Y" }}
+                    </span>
+                </div>
+
+                <div class="media-detail-row">
+                    <span class="media-detail-label">Stage</span>
+                    <span class="media-detail-value">
+                        {{ selected_media.stage.name|default:"Not assigned" }}
+                    </span>
+                </div>
+
+                <div class="media-detail-row">
+                    <span class="media-detail-label">Task</span>
+                    <span class="media-detail-value">
+                        {{ selected_media.task.title|default:"Not assigned" }}
+                    </span>
+                </div>
+
+                <div class="media-detail-row">
+                    <span class="media-detail-label">Uploaded By</span>
+                    <span class="media-detail-value">
+                        {{ selected_media.uploaded_by.get_full_name|default:selected_media.uploaded_by.username|default:"Not available" }}
+                    </span>
+                </div>
+
+                {% if selected_media.description %}
+
+                <div class="media-description">
+                    <strong>Description</strong>
+                    <p class="mb-0 mt-1">
+                        {{ selected_media.description|linebreaksbr }}
+                    </p>
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Media Collection -->
+        <aside class="gallery-collection">
+
+            <div class="collection-heading">
+                <h3>
+                    <i class="bi bi-images me-2"></i>
+                    Media Collection
+                </h3>
+                <small class="text-muted">
+                    Select an item to preview
+                </small>
+            </div>
+
+
+            <div class="collection-list">
+
+                {% for item in media_items %}
+
+                <a href="?type={{ selected_type }}&page={{ page_obj.number }}&media={{ item.id }}"
+                   class="media-thumb {% if selected_media.id == item.id %}active{% endif %}">
+
+                    <div class="thumb-image">
+
+                        {% if item.media_type == 'photo' or item.media_type == '3d_image' %}
+
+                            <img src="{{ item.file.url }}"
+                                 alt="{{ item.title }}"
+                                 loading="lazy">
+
+                        {% elif item.media_type == 'video' %}
+
+                            <i class="bi bi-play-circle"></i>
+
+                        {% else %}
+
+                            <i class="bi bi-file-earmark"></i>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="thumb-info">
+
+                        <span class="thumb-title">
+                            {{ item.title|default:"Untitled media" }}
+                        </span>
+
+                        <span class="thumb-meta">
+                            {{ item.created_at|date:"d M Y" }}
+                        </span>
+
+                        <span class="media-type-badge">
+                            {{ item.get_media_type_display }}
+                        </span>
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+
+            <div class="gallery-pagination">
+
+                {% if page_obj.has_previous %}
+
+                <a href="?type={{ selected_type }}&page={{ page_obj.previous_page_number }}"
+                   aria-label="Previous page">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </a>
+
+                {% else %}
+
+                <span class="disabled">
+                    <i class="bi bi-chevron-left"></i>
+                </span>
+
+                {% endif %}
+
+
+                {% for num in page_obj.paginator.page_range %}
+
+                    {% if page_obj.number == num %}
+
+                        <span class="current">{{ num }}</span>
+
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+
+                        <a href="?type={{ selected_type }}&page={{ num }}">
+                            {{ num }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                {% if page_obj.has_next %}
+
+                <a href="?type={{ selected_type }}&page={{ page_obj.next_page_number }}"
+                   aria-label="Next page">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                {% else %}
+
+                <span class="disabled">
+                    <i class="bi bi-chevron-right"></i>
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </aside>
+
+    </section>
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="gallery-empty">
+
+        <i class="bi bi-images"></i>
+
+        <h3>No media available</h3>
+
+        <p class="text-muted mb-0">
+            {% if selected_type == 'photo' %}
+                No construction photos have been shared yet.
+            {% elif selected_type == 'video' %}
+                No project videos have been shared yet.
+            {% elif selected_type == '3d_image' %}
+                No 3D images have been shared yet.
+            {% else %}
+                Project photos, videos and 3D images shared by your team will appear here.
+            {% endif %}
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

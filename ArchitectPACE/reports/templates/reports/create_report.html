@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Add Daily Report | ArchitectPACE</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2>Add Daily Site Report</h2>
+
+            <p class="text-muted mb-0">
+                Create a daily report for
+                <strong>{{ project.name }}</strong>
+            </p>
+
+        </div>
+
+        <a
+            href="{% url 'reports_dashboard' project.id %}"
+            class="btn btn-outline-secondary"
+        >
+            Back to Reports
+        </a>
+
+    </div>
+
+
+        <!-- Validation Errors -->
+        {% if errors %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Please correct the following errors:</strong>
+
+                <ul class="mb-0 mt-2">
+                    {% for field, messages in errors.items %}
+                        {% for message in messages %}
+                            <li>{{ message }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"
+                ></button>
+            </div>
+        {% endif %}
+
+
+    <!-- Project Information -->
+    <div class="alert alert-primary">
+
+        <strong>Project:</strong>
+        {{ project.name }}
+
+        <br>
+
+        <small>
+            This report will be saved under this project.
+        </small>
+
+    </div>
+
+
+    <!-- Report Form -->
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                <!-- Date -->
+                <div class="mb-3">
+
+                    <label
+                        for="report_date"
+                        class="form-label"
+                    >
+                        Report Date
+                    </label>
+
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="report_date"
+                        name="report_date"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Stage -->
+                <div class="mb-3">
+
+                    <label
+                        for="stage"
+                        class="form-label"
+                    >
+                        Project Stage
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="stage"
+                        name="stage"
+                    >
+
+                        <option value="">
+                            Select Stage
+                        </option>
+
+                        {% for stage in stages %}
+
+                            <option value="{{ stage.id }}">
+                                {{ stage }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Work Completed -->
+                <div class="mb-3">
+
+                    <label
+                        for="work_completed"
+                        class="form-label"
+                    >
+                        Work Completed
+                    </label>
+
+                    <textarea
+                        class="form-control"
+                        id="work_completed"
+                        name="work_completed"
+                        rows="4"
+                        placeholder="Describe the work completed today..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Progress -->
+                <div class="mb-3">
+
+                    <label
+                        for="progress"
+                        class="form-label"
+                    >
+                        Progress (%)
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="progress"
+                        name="progress"
+                        min="0"
+                        max="100"
+                        value="0"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Workers -->
+                <div class="mb-3">
+
+                    <label
+                        for="workers_count"
+                        class="form-label"
+                    >
+                        Number of Workers
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="workers_count"
+                        name="workers_count"
+                        min="0"
+                        value="0"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Weather -->
+                <div class="mb-3">
+
+                    <label
+                        for="weather"
+                        class="form-label"
+                    >
+                        Weather
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="weather"
+                        name="weather"
+                        required
+                    >
+
+                        {% for value, label in weather_choices %}
+
+                            <option value="{{ value }}">
+                                {{ label }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Site Conditions -->
+                <div class="mb-3">
+
+                    <label
+                        for="site_conditions"
+                        class="form-label"
+                    >
+                        Site Conditions
+                    </label>
+
+                    <textarea
+                        class="form-control"
+                        id="site_conditions"
+                        name="site_conditions"
+                        rows="3"
+                        placeholder="Describe the site conditions..."
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Issues -->
+                <div class="mb-3">
+
+                    <label
+                        for="issues"
+                        class="form-label"
+                    >
+                        Issues
+                    </label>
+
+                    <textarea
+                        class="form-control"
+                        id="issues"
+                        name="issues"
+                        rows="3"
+                        placeholder="Mention any issues or problems..."
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Remarks -->
+                <div class="mb-4">
+
+                    <label
+                        for="remarks"
+                        class="form-label"
+                    >
+                        Remarks
+                    </label>
+
+                    <textarea
+                        class="form-control"
+                        id="remarks"
+                        name="remarks"
+                        rows="3"
+                        placeholder="Additional remarks..."
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Save Daily Report
+                    </button>
+
+                    <a
+                        href="{% url 'reports_dashboard' project.id %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

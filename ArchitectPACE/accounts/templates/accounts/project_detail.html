@@ -1,0 +1,513 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}{{ project.name }} | Project Workspace{% endblock %}
+{% block topbar_title %}Project Workspace{% endblock %}
+
+{% block extra_css %}
+<style>
+    .workspace-page {
+        color: var(--text-main);
+    }
+
+    .workspace-page .workspace-header,
+    .workspace-page .workspace-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+    }
+
+    .workspace-page .workspace-header {
+        padding: 28px;
+        margin-bottom: 24px;
+    }
+
+    .workspace-page .eyebrow {
+        color: var(--text-muted);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .workspace-page .project-title {
+        color: var(--text-main);
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -.035em;
+    }
+
+    .workspace-page .project-code {
+        color: var(--text-muted);
+        font-size: .88rem;
+    }
+
+    .workspace-page .detail-label {
+        color: var(--text-muted);
+        font-size: .76rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .workspace-page .detail-value {
+        color: var(--text-main);
+        font-size: .94rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-page .project-description {
+        color: var(--text-muted);
+        line-height: 1.7;
+    }
+
+    .workspace-page .workspace-section {
+        padding: 26px;
+    }
+
+    .workspace-page .section-heading {
+        color: var(--text-main);
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .workspace-page .section-description {
+        color: var(--text-muted);
+        font-size: .88rem;
+        margin-bottom: 24px;
+    }
+
+    .workspace-page .module-link {
+        display: block;
+        height: 100%;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .workspace-page .module-card {
+        height: 100%;
+        min-height: 158px;
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        transition: border-color var(--transition),
+                    background-color var(--transition),
+                    transform var(--transition);
+    }
+
+    .workspace-page .module-link:hover .module-card {
+        border-color: var(--accent);
+        background: var(--surface-muted);
+        transform: translateY(-2px);
+    }
+
+    .workspace-page .module-icon {
+        display: inline-flex;
+        width: 40px;
+        height: 40px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        background: var(--accent-light);
+        color: var(--accent);
+        font-size: 1.15rem;
+    }
+
+    .workspace-page .module-title {
+        color: var(--text-main);
+        font-size: .95rem;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .workspace-page .module-description {
+        color: var(--text-muted);
+        font-size: .8rem;
+        line-height: 1.55;
+        margin-bottom: 0;
+    }
+
+    .workspace-page .project-progress {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 0;
+        background: var(--surface-muted);
+    }
+
+    .workspace-page .project-progress .progress-bar {
+        background: var(--accent);
+    }
+
+    .workspace-page .status-badge,
+    .workspace-page .role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        font-size: .72rem;
+        font-weight: 700;
+    }
+
+    .workspace-page .role-badge {
+        background: var(--accent-light);
+        border-color: transparent;
+        color: var(--accent);
+    }
+
+    .workspace-page .status-planning {
+        background: var(--surface-muted);
+        color: var(--text-muted);
+    }
+
+    .workspace-page .status-ongoing {
+        background: var(--teal-light);
+        color: var(--teal);
+    }
+
+    .workspace-page .status-completed {
+        background: color-mix(in srgb, var(--success) 12%, var(--surface));
+        color: var(--success);
+    }
+
+    .workspace-page .status-on-hold {
+        background: color-mix(in srgb, var(--amber) 13%, var(--surface));
+        color: var(--amber);
+    }
+
+    .workspace-page .status-other {
+        background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+        color: var(--danger);
+    }
+
+    .workspace-page .workspace-divider {
+        border-color: var(--border);
+        opacity: 1;
+        margin: 24px 0;
+    }
+
+    @media (max-width: 767.98px) {
+        .workspace-page .workspace-header,
+        .workspace-page .workspace-section {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+<div class="workspace-page">
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+        <div>
+            <div class="eyebrow mb-1">Project workspace</div>
+            <h1 class="h4 fw-bold mb-0">{{ project.name }}</h1>
+        </div>
+
+        <a href="{% url 'staff_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+
+    <!-- Project information -->
+    <section class="workspace-header">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+            <div>
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                    <span class="role-badge">
+                        <i class="bi bi-person-badge me-1"></i>
+                        {{ assignment.role.name }}
+                    </span>
+
+                    <span class="status-badge
+                        {% if project.status == 'planning' %}
+                            status-planning
+                        {% elif project.status == 'ongoing' %}
+                            status-ongoing
+                        {% elif project.status == 'completed' %}
+                            status-completed
+                        {% elif project.status == 'on_hold' %}
+                            status-on-hold
+                        {% else %}
+                            status-other
+                        {% endif %}
+                    ">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+
+                <h2 class="project-title mb-1">{{ project.name }}</h2>
+                <p class="project-code mb-0">{{ project.project_code }}</p>
+            </div>
+
+            <div class="text-md-end">
+                <div class="eyebrow mb-1">Your project role</div>
+                <div class="detail-value">{{ assignment.role.name }}</div>
+            </div>
+
+        </div>
+
+        {% if project.description %}
+            <hr class="workspace-divider">
+            <p class="project-description mb-0">{{ project.description }}</p>
+        {% endif %}
+
+        <hr class="workspace-divider">
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="detail-label">
+                    <i class="bi bi-geo-alt me-1"></i>
+                    Location
+                </div>
+                <div class="detail-value">
+                    {{ project.location|default:"Not specified" }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="detail-label">Project progress</div>
+
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="detail-value">{{ project.progress }}%</span>
+                </div>
+
+                <div class="progress project-progress">
+                    <div
+                        class="progress-bar"
+                        role="progressbar"
+                        data-progress="{{ project.progress }}"
+                        aria-valuenow="{{ project.progress }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="detail-label">
+                    <i class="bi bi-person-check me-1"></i>
+                    Assigned role
+                </div>
+                <div class="detail-value">{{ assignment.role.name }}</div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Project modules -->
+    <section class="workspace-section">
+
+        <div class="eyebrow mb-2">Project management</div>
+        <h2 class="section-heading">Project Workspace</h2>
+        <p class="section-description">
+            Access the tools and modules available for this project.
+        </p>
+
+        <div class="row g-3">
+
+            {% if 'view_projects' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'staff_project_detail' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-building"></i></div>
+                            <h3 class="module-title">Project Overview</h3>
+                            <p class="module-description">
+                                View project information, status and progress.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_stages' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'stage_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-diagram-3"></i></div>
+                            <h3 class="module-title">Project Stages</h3>
+                            <p class="module-description">
+                                Manage stages and project progress.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_tasks' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'task_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-check2-square"></i></div>
+                            <h3 class="module-title">Tasks</h3>
+                            <p class="module-description">
+                                Manage tasks assigned to this project.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'view_projects' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'project_messages' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-chat-square-text"></i></div>
+                            <h3 class="module-title">Communication</h3>
+                            <p class="module-description">
+                                Communicate with the client and project team.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_media' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'media_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-images"></i></div>
+                            <h3 class="module-title">Media</h3>
+                            <p class="module-description">
+                                Manage project photos and videos.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_documents' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'document_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-file-earmark-text"></i></div>
+                            <h3 class="module-title">Documents</h3>
+                            <p class="module-description">
+                                Upload and manage project documents.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_reports' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'report_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-clipboard-data"></i></div>
+                            <h3 class="module-title">Reports</h3>
+                            <p class="module-description">
+                                Create and manage project reports.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_issues' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'issue_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                            <h3 class="module-title">Issues</h3>
+                            <p class="module-description">
+                                Track and resolve project issues.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_resources' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'resource_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-box-seam"></i></div>
+                            <h3 class="module-title">Resources</h3>
+                            <p class="module-description">
+                                Manage materials and project resources.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_billing' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'invoice_list' project.id %}" class="module-link">
+                        <div class="module-icon"><i class="bi bi-receipt"></i></div>
+                        <h3 class="module-title">Billing</h3>
+                        <p class="module-description">
+                            Manage invoices and project payments.
+                        </p>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'view_financials' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'invoice_list' project.id %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                            <h3 class="module-title">Financial Reports</h3>
+                            <p class="module-description">
+                                View project financial information.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+
+            {% if 'manage_assignments' in permissions %}
+                <div class="col-md-6 col-xl-4">
+                    <a href="{% url 'assignment_list' %}" class="module-link">
+                        <div class="module-card">
+                            <div class="module-icon"><i class="bi bi-people"></i></div>
+                            <h3 class="module-title">Team &amp; Assignments</h3>
+                            <p class="module-description">
+                                Manage the team assigned to this project.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.workspace-page [data-progress]').forEach(function (bar) {
+        const progress = Number(bar.dataset.progress);
+
+        if (Number.isFinite(progress)) {
+            const safeProgress = Math.min(100, Math.max(0, progress));
+            bar.style.width = safeProgress + '%';
+        }
+    });
+</script>
+{% endblock %}

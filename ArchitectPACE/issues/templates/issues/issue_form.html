@@ -1,0 +1,320 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}
+    {% if issue %}Update Issue{% else %}Report New Issue{% endif %}
+{% endblock %}
+
+{% block topbar_title %}
+    {% if issue %}Update Issue{% else %}Report New Issue{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .issue-form-wrapper {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .issue-heading {
+        margin-bottom: 28px;
+    }
+
+    .issue-heading h2 {
+        color: #303630;
+        font-weight: 650;
+        font-size: 25px;
+        margin-bottom: 6px;
+    }
+
+    .issue-heading p {
+        color: #777c73;
+        margin: 0;
+    }
+
+    .issue-panel {
+        background: #ffffff;
+        border: 1px solid #E9E5DC;
+        border-radius: 8px;
+        padding: 30px;
+    }
+
+    .issue-panel h5 {
+        color: #303630;
+        font-weight: 650;
+        margin-bottom: 22px;
+    }
+
+    .form-label {
+        color: #41483f;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #deded5;
+        border-radius: 5px;
+        padding: 11px 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 3px rgba(116, 128, 100, 0.12);
+    }
+
+    .btn-studio {
+        background: #59634F;
+        color: #ffffff;
+        border: 1px solid #59634F;
+        padding: 10px 20px;
+        border-radius: 5px;
+    }
+
+    .btn-studio:hover {
+        background: #303630;
+        color: #ffffff;
+    }
+
+    .btn-cancel {
+        background: #ffffff;
+        color: #59634F;
+        border: 1px solid #E9E5DC;
+        padding: 10px 20px;
+        border-radius: 5px;
+    }
+
+    .btn-cancel:hover {
+        background: #F8F7F3;
+        color: #303630;
+    }
+
+    .field-error {
+        color: #b54747;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    @media (max-width: 576px) {
+        .issue-panel {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+
+<div class="issue-form-wrapper">
+
+    <!-- PAGE HEADING -->
+    <div class="issue-heading">
+
+        <h2>
+            {% if issue %}
+                Update Issue
+            {% else %}
+                Report New Issue
+            {% endif %}
+        </h2>
+
+        <p>
+            {% if issue %}
+                Edit issue details for
+            {% else %}
+                Create an issue for
+            {% endif %}
+
+            <strong>{{ project.name }}</strong>.
+        </p>
+
+    </div>
+
+
+    <!-- ISSUE FORM -->
+    <div class="issue-panel">
+
+        <h5>Issue Information</h5>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="row g-4">
+
+                <!-- ISSUE TITLE -->
+                <div class="col-md-12">
+
+                    <label class="form-label">
+                        Issue Title *
+                    </label>
+
+                    {{ form.title }}
+
+                    {% for error in form.title.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+                <div class="col-md-12">
+
+                    <label class="form-label">
+                        Description *
+                    </label>
+
+                    {{ form.description }}
+
+                    {% for error in form.description.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- ISSUE TYPE -->
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Issue Type *
+                    </label>
+
+                    {{ form.issue_type }}
+
+                    {% for error in form.issue_type.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- PRIORITY -->
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Priority *
+                    </label>
+
+                    {{ form.priority }}
+
+                    {% for error in form.priority.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- PROJECT STAGE -->
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Project Stage
+                    </label>
+
+                    {{ form.stage }}
+
+                    {% for error in form.stage.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- ASSIGNED STAFF -->
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Assign To
+                    </label>
+
+                    {{ form.assigned_to }}
+
+                    {% for error in form.assigned_to.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- DUE DATE -->
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Due Date
+                    </label>
+
+                    {{ form.due_date }}
+
+                    {% for error in form.due_date.errors %}
+                        <div class="field-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <hr class="my-4">
+
+
+            <!-- FORM ACTIONS -->
+            <div class="d-flex justify-content-end gap-2 flex-wrap">
+
+                <a href="{% url 'issues:issues_dashboard' project.id %}"
+                   class="btn btn-cancel">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Cancel
+
+                </a>
+
+
+                <button type="submit" class="btn btn-studio">
+
+                    {% if issue %}
+
+                        <i class="bi bi-check-lg me-1"></i>
+                        Save Changes
+
+                    {% else %}
+
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Create Issue
+
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

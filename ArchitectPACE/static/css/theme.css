@@ -1,0 +1,367 @@
+
+/* =========================================
+   ARCHITECTPACE - CENTRAL THEME
+========================================= */
+
+:root {
+    color-scheme: light;
+
+    /* Main surfaces */
+    --page-bg: #F8F7F3;
+    --surface: #FFFFFF;
+    --surface-muted: #F1F0E9;
+
+    /* Text */
+    --text-main: #303630;
+    --text-muted: #748064;
+
+    /* Borders */
+    --border: #E9E5DC;
+    --border-dark: #D5D8CE;
+
+    /* Brand */
+    --accent: #59634F;
+    --accent-hover: #303630;
+    --accent-light: #F1F0E9;
+
+    --teal: #748064;
+    --teal-light: #E7EAE2;
+
+    --amber: #A66C4E;
+    --coral: #A66C4E;
+
+    /* Sidebar */
+    --navy: #303630;
+    --navy-light: #59634F;
+    --sidebar-text: #FFFFFF;
+    --sidebar-label: #BFC8B7;
+    --sidebar-muted: #D0D6CB;
+    --sidebar-scrollbar: #748064;
+    --sidebar-footer-accent: #A5B394;
+
+    /* Status */
+    --danger: #A33D38;
+    --success: #357447;
+
+    /* Layout */
+    --sidebar-width: 250px;
+    --topbar-height: 76px;
+
+    /* Focus */
+    --focus-ring: rgba(89, 99, 79, .18);
+
+    /* Shadows */
+    --shadow-sm: 0 2px 10px rgba(48, 54, 48, .06);
+    --shadow-md: 0 8px 24px rgba(48, 54, 48, .10);
+
+    --transition: .2s ease;
+}
+
+/* =========================================
+   DARK THEME
+========================================= */
+
+html[data-theme="dark"],
+body[data-theme="dark"] {
+    color-scheme: dark;
+
+    --page-bg: #171D19;
+    --surface: #222B25;
+    --surface-muted: #2D382F;
+
+    --text-main: #F1F3EE;
+    --text-muted: #B4BEAE;
+
+    --border: #3D493E;
+    --border-dark: #526052;
+
+    --accent: #A5B394;
+    --accent-hover: #C0CBAF;
+    --accent-light: #354334;
+
+    --teal: #A5B394;
+    --teal-light: #304332;
+
+    --amber: #D49A78;
+    --coral: #E49A84;
+
+    --navy: #171D19;
+    --navy-light: #2D382F;
+    --sidebar-text: #F1F3EE;
+    --sidebar-label: #AEBBA9;
+    --sidebar-muted: #C5CEC0;
+    --sidebar-scrollbar: #596A58;
+    --sidebar-footer-accent: #A5B394;
+
+    --danger: #FF858D;
+    --success: #75C99A;
+
+    --focus-ring: rgba(165, 179, 148, .22);
+
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, .18);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, .30);
+}
+
+/* =========================================
+   GLOBAL BASE
+========================================= */
+
+html {
+    min-height: 100%;
+    background-color: var(--page-bg);
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--page-bg);
+    color: var(--text-main);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   SOLID SURFACES
+========================================= */
+
+.card,
+.card-header,
+.panel,
+.overview-item,
+.project-card,
+.module-card,
+.section-panel,
+.modal-content,
+.dropdown-menu,
+.list-group-item,
+.accordion-item {
+    background-color: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+
+.card-body {
+    color: var(--text-main);
+}
+
+.table {
+    --bs-table-bg: var(--surface);
+    --bs-table-color: var(--text-main);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: var(--surface-muted);
+    --bs-table-striped-color: var(--text-main);
+    --bs-table-hover-bg: var(--surface-muted);
+    --bs-table-hover-color: var(--text-main);
+}
+
+.table th {
+    background-color: var(--surface-muted);
+    color: var(--text-main);
+}
+
+.table td {
+    color: var(--text-main);
+}
+
+/* =========================================
+   FORMS
+========================================= */
+
+.form-control,
+.form-select,
+textarea {
+    background-color: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border-dark);
+}
+
+.form-control::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea:focus {
+    background-color: var(--surface);
+    color: var(--text-main);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 .2rem var(--focus-ring);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #FFFFFF;
+}
+
+.btn-outline-secondary {
+    color: var(--text-main);
+    border-color: var(--border-dark);
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--surface-muted);
+    color: var(--text-main);
+    border-color: var(--border-dark);
+}
+
+/* =========================================
+   DROPDOWNS AND MODALS
+========================================= */
+
+.dropdown-menu {
+    background-color: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border);
+    box-shadow: var(--shadow-md);
+}
+
+.dropdown-item {
+    color: var(--text-main);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--surface-muted);
+    color: var(--text-main);
+}
+
+.modal-content {
+    background-color: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+
+/* =========================================
+   TEXT UTILITIES
+========================================= */
+
+.text-dark,
+.text-body,
+.text-black {
+    color: var(--text-main) !important;
+}
+
+.text-muted,
+.text-secondary,
+.text-body-secondary {
+    color: var(--text-muted) !important;
+}
+
+.bg-white {
+    background-color: var(--surface) !important;
+    color: var(--text-main) !important;
+}
+
+.bg-light {
+    background-color: var(--surface-muted) !important;
+    color: var(--text-main) !important;
+}
+
+.border,
+.border-top,
+.border-bottom,
+.border-start,
+.border-end {
+    border-color: var(--border) !important;
+}
+
+/* =========================================
+   LINKS
+========================================= */
+
+a {
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+/* =========================================
+   PROGRESS
+========================================= */
+
+.progress,
+.project-progress {
+    background-color: var(--surface-muted);
+}
+
+/* =========================================
+   ACCORDION
+========================================= */
+
+.accordion-item {
+    background-color: var(--surface);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+
+.accordion-button {
+    background-color: var(--surface);
+    color: var(--text-main);
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: var(--accent-light);
+    color: var(--accent);
+}
+
+/* =========================================
+   DARK THEME BOOTSTRAP SUPPORT
+========================================= */
+
+html[data-theme="dark"] .btn-light {
+    background-color: var(--surface-muted);
+    color: var(--text-main);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .btn-light:hover {
+    background-color: var(--surface);
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select,
+html[data-theme="dark"] textarea {
+    background-color: var(--surface-muted);
+    color: var(--text-main);
+    border-color: var(--border-dark);
+}
+
+html[data-theme="dark"] .table {
+    --bs-table-bg: var(--surface);
+    --bs-table-color: var(--text-main);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: var(--surface-muted);
+    --bs-table-striped-color: var(--text-main);
+    --bs-table-hover-bg: var(--surface-muted);
+    --bs-table-hover-color: var(--text-main);
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 575.98px) {
+    :root {
+        --topbar-height: 64px;
+    }
+}

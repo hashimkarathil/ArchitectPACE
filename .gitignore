@@ -1,0 +1,59 @@
+
+# Django / Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+env/
+staticfiles/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
+
+
+# Django uploaded user files
+/ArchitectPACE/media/client_profiles/
+/ArchitectPACE/media/communication/
+/ArchitectPACE/media/profile_photos/
+/ArchitectPACE/media/project_documents/
+/ArchitectPACE/media/project_media/
+
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter/
+coverage/
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/captures/
+**/android/key.properties
+
+# iOS
+**/ios/Flutter/.last_build_id
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

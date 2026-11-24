@@ -1,0 +1,1036 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Client Management{% endblock %}
+{% block topbar_title %}Client Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .client-page { color: #303630; }
+
+    .client-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+
+    .client-header p {
+        color: #748064;
+        margin: 5px 0 0;
+        font-size: 14px;
+    }
+
+    .client-count {
+        display: inline-block;
+        background: #F1F0E9;
+        padding: 7px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #59634F;
+    }
+
+    .add-client-btn {
+        background: #59634F;
+        color: #fff;
+        border: 1px solid #59634F;
+        padding: 11px 17px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 4px;
+    }
+
+    .add-client-btn:hover {
+        background: #303630;
+        color: #fff;
+    }
+
+    /* STATUS CARDS */
+
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .status-card {
+        display: block;
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 6px;
+        padding: 19px;
+        text-decoration: none;
+        color: #303630;
+        transition: border-color .2s, background .2s;
+    }
+
+    .status-card:hover {
+        border-color: #748064;
+        color: #303630;
+    }
+
+    .status-card.active {
+        border-color: #59634F;
+        background: #F8F7F3;
+    }
+
+    .status-card-label {
+        color: #748064;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+    }
+
+    .status-card-value {
+        font-size: 28px;
+        font-weight: 700;
+        margin-top: 8px;
+        line-height: 1.2;
+    }
+
+    .status-card-icon {
+        color: #748064;
+        font-size: 20px;
+    }
+
+    /* TABLE */
+
+    .client-table-section {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .table-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 18px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .table-toolbar h5 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .search-box {
+        width: 270px;
+        max-width: 100%;
+        position: relative;
+    }
+
+    .search-box input {
+        width: 100%;
+        border: 1px solid #E9E5DC;
+        border-radius: 4px;
+        padding: 9px 12px 9px 35px;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .search-box input:focus { border-color: #748064; }
+
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 11px;
+        color: #748064;
+    }
+
+    .client-table-wrap { overflow-x: auto; }
+
+    .client-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1050px;
+    }
+
+    .client-table th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #E9E5DC;
+        white-space: nowrap;
+    }
+
+    .client-table td {
+        padding: 15px;
+        border-bottom: 1px solid #E9E5DC;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .client-table tr:last-child td { border-bottom: none; }
+
+    .client-name {
+        font-weight: 700;
+        color: #303630;
+        text-decoration: none;
+    }
+
+    .client-name:hover { color: #748064; }
+
+    .client-muted {
+        color: #748064;
+        font-size: 12px;
+    }
+
+    .client-avatar {
+        width: 36px;
+        height: 36px;
+        background: #F1F0E9;
+        color: #59634F;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-weight: 700;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .client-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* BADGES */
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-pending { background: #FFF3D9; color: #946200; }
+    .status-approved { background: #E7F2E8; color: #357447; }
+    .status-revoked { background: #FBE8E7; color: #A33D38; }
+
+    /* ACTIONS */
+
+    .action-btn {
+        border: 1px solid #E9E5DC;
+        background: #fff;
+        color: #59634F;
+        padding: 6px 9px;
+        border-radius: 3px;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .action-btn:hover {
+        background: #F8F7F3;
+        color: #303630;
+    }
+
+    .approve-btn {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .approve-btn:hover {
+        background: #303630;
+        color: #fff;
+    }
+
+    .revoke-btn {
+        color: #A33D38;
+        border-color: #E9C7C4;
+    }
+
+    .revoke-btn:hover {
+        background: #FBE8E7;
+        color: #A33D38;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+        color: #748064;
+    }
+
+    /* PAGINATION */
+
+    .pagination .page-link {
+        color: #59634F;
+        border-color: #E9E5DC;
+        background: #fff;
+        font-size: 12px;
+        padding: 7px 11px;
+    }
+
+    .pagination .page-link:hover {
+        background: #F1F0E9;
+        color: #303630;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #aaa;
+        background: #F8F7F3;
+    }
+
+    /* MODALS */
+
+    .client-modal {
+        z-index: 1060;
+    }
+
+    .client-modal .modal-dialog {
+        margin: 16px auto;
+    }
+
+    .client-modal .modal-content {
+        border: 1px solid #E9E5DC;
+        border-radius: 6px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .client-modal .modal-title {
+        color: #303630;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .client-modal .modal-header {
+        background: #F8F7F3;
+        border-bottom: 1px solid #E9E5DC;
+        padding: 16px 24px;
+    }
+
+    .client-modal .modal-body {
+        padding: 24px;
+        max-height: calc(100vh - 190px);
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .client-modal .modal-footer {
+        background: #fff;
+        border-top: 1px solid #E9E5DC;
+        padding: 13px 24px;
+    }
+
+    .client-modal .form-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #59634F;
+        letter-spacing: .04em;
+        margin-bottom: 7px;
+    }
+
+    .client-modal .form-control,
+    .client-modal .form-select {
+        border: 1px solid #E9E5DC;
+        border-radius: 4px;
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .client-modal .form-control:focus,
+    .client-modal .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 2px rgba(116, 128, 100, .12);
+    }
+
+    .modal-submit-btn {
+        background: #59634F;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .modal-submit-btn:hover {
+        background: #303630;
+        color: #fff;
+    }
+
+    .modal-cancel-btn {
+        background: #F1F0E9;
+        color: #59634F;
+        border: 1px solid #E9E5DC;
+        border-radius: 4px;
+        padding: 10px 18px;
+        font-size: 13px;
+    }
+
+    .modal-note {
+        background: #F8F7F3;
+        border-left: 3px solid #748064;
+        padding: 11px 13px;
+        font-size: 12px;
+        color: #59634F;
+        margin-bottom: 20px;
+    }
+
+    .photo-upload-box {
+        border: 1px dashed #A6AD9B;
+        background: #F8F7F3;
+        padding: 16px;
+        border-radius: 4px;
+    }
+
+    @media (max-width: 900px) {
+        .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 576px) {
+        .status-grid { gap: 10px; }
+
+        .status-card { padding: 14px; }
+
+        .status-card-value { font-size: 23px; }
+
+        .table-toolbar { align-items: stretch; }
+
+        .search-box { width: 100%; }
+
+        .client-modal .modal-dialog { margin: 8px; }
+
+        .client-modal .modal-body { padding: 16px; }
+
+        .client-modal .modal-header,
+        .client-modal .modal-footer {
+            padding: 12px 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="client-page">
+
+    <div class="client-header">
+        <div>
+            <h3 class="mb-1">Client Management</h3>
+            <p>Manage client accounts, access approvals and project relationships.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="client-count">
+                {{ client_counts.all }} Registered Clients
+            </span>
+
+            <button type="button"
+                    class="btn add-client-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addClientModal">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add New Client
+            </button>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- STATUS SUMMARY -->
+
+    <div class="status-grid">
+
+        <a href="{% url 'client_management_list' %}"
+           class="status-card {% if status_filter == 'all' %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="status-card-label">All Clients</span>
+                <i class="bi bi-people status-card-icon"></i>
+            </div>
+            <div class="status-card-value">{{ client_counts.all }}</div>
+        </a>
+
+        <a href="{% url 'client_management_list' %}?status=pending"
+           class="status-card {% if status_filter == 'pending' %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="status-card-label">Pending Approval</span>
+                <i class="bi bi-hourglass-split status-card-icon"></i>
+            </div>
+            <div class="status-card-value">{{ client_counts.pending }}</div>
+        </a>
+
+        <a href="{% url 'client_management_list' %}?status=approved"
+           class="status-card {% if status_filter == 'approved' %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="status-card-label">Approved</span>
+                <i class="bi bi-check-circle status-card-icon"></i>
+            </div>
+            <div class="status-card-value">{{ client_counts.approved }}</div>
+        </a>
+
+        <a href="{% url 'client_management_list' %}?status=revoked"
+           class="status-card {% if status_filter == 'revoked' %}active{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="status-card-label">Revoked</span>
+                <i class="bi bi-shield-x status-card-icon"></i>
+            </div>
+            <div class="status-card-value">{{ client_counts.revoked }}</div>
+        </a>
+
+    </div>
+
+    <!-- CLIENT TABLE -->
+
+    <div class="client-table-section">
+
+        <div class="table-toolbar">
+            <div>
+                <h5>Client Records</h5>
+                <span class="client-muted">
+                    {% if status_filter == 'pending' %}
+                        Clients waiting for approval
+                    {% elif status_filter == 'approved' %}
+                        Approved client accounts
+                    {% elif status_filter == 'revoked' %}
+                        Clients with revoked access
+                    {% else %}
+                        All registered client accounts
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="clientSearch" placeholder="Search clients...">
+            </div>
+        </div>
+
+        <div class="client-table-wrap">
+            <table class="client-table" id="clientTable">
+
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Projects</th>
+                        <th>Account Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for client in clients %}
+                    <tr class="client-row">
+
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="client-avatar">
+                                    {% if client.profile_photo %}
+                                        <img src="{{ client.profile_photo.url }}" alt="Client photo">
+                                    {% else %}
+                                        {{ client.user.first_name|default:client.user.username|slice:":1"|upper }}
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <a href="{% url 'client_management_detail' client.id %}"
+                                       class="client-name">
+                                        {{ client.user.get_full_name|default:client.user.username }}
+                                    </a>
+                                    <div class="client-muted">ID: {{ client.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>{{ client.user.email|default:"—" }}</td>
+                        <td>{{ client.user.phone|default:"—" }}</td>
+                        <td>{{ client.company_name|default:"—" }}</td>
+
+                        <td>
+                            {% if client.city or client.state %}
+                                {{ client.city }}
+                                {% if client.city and client.state %}, {% endif %}
+                                {{ client.state }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="client-count">{{ client.projects.count }}</span>
+                        </td>
+
+                        <td>
+                            {% if client.access_status == 'pending' %}
+                                <span class="status-badge status-pending">
+                                    <i class="bi bi-clock me-1"></i>Pending
+                                </span>
+                            {% elif client.access_status == 'approved' %}
+                                <span class="status-badge status-approved">
+                                    <i class="bi bi-check-circle me-1"></i>Approved
+                                </span>
+                            {% elif client.access_status == 'revoked' %}
+                                <span class="status-badge status-revoked">
+                                    <i class="bi bi-shield-x me-1"></i>Revoked
+                                </span>
+                            {% endif %}
+
+                            {% if not client.user.is_active %}
+                                <div class="client-muted mt-1">User disabled</div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+
+                                <a href="{% url 'client_management_detail' client.id %}"
+                                   class="action-btn" title="View client">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a href="{% url 'client_management_edit' client.id %}"
+                                   class="action-btn" title="Edit client">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                {% if client.access_status == 'approved' %}
+                                    <button type="button"
+                                            class="action-btn revoke-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#clientStatusModal"
+                                            data-action="{% url 'client_management_status' client.id %}"
+                                            data-status="revoked"
+                                            data-client="{{ client.user.get_full_name|default:client.user.username }}"
+                                            data-heading="Revoke Client Access"
+                                            data-message="Are you sure you want to revoke this client's portal access?"
+                                            title="Revoke access">
+                                        <i class="bi bi-shield-x"></i>
+                                    </button>
+                                {% else %}
+                                    <button type="button"
+                                            class="action-btn approve-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#clientStatusModal"
+                                            data-action="{% url 'client_management_status' client.id %}"
+                                            data-status="approved"
+                                            data-client="{{ client.user.get_full_name|default:client.user.username }}"
+                                            data-heading="Approve Client"
+                                            data-message="This client will be allowed to access the Client Portal."
+                                            title="Approve client">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-people fs-1"></i>
+                                <h5 class="mt-3">No clients found</h5>
+                                <p>No client accounts match this status.</p>
+
+                                {% if status_filter != 'all' %}
+                                    <a href="{% url 'client_management_list' %}"
+                                       class="action-btn mt-2">
+                                        View All Clients
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+
+        {% if clients.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-3"
+             style="border-top: 1px solid #E9E5DC;">
+
+            <div class="client-muted">
+                Showing <strong>{{ clients.start_index }}</strong>
+                to <strong>{{ clients.end_index }}</strong>
+                of <strong>{{ clients.paginator.count }}</strong> clients
+            </div>
+
+            <nav aria-label="Client pagination">
+                <ul class="pagination pagination-sm mb-0">
+
+                    {% if clients.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{% if status_filter != 'all' %}status={{ status_filter }}&{% endif %}page={{ clients.previous_page_number }}">
+                                <i class="bi bi-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+                    {% endif %}
+
+                    {% for num in clients.paginator.page_range %}
+                        {% if clients.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > clients.number|add:'-3' and num < clients.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?{% if status_filter != 'all' %}status={{ status_filter }}&{% endif %}page={{ num }}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if clients.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{% if status_filter != 'all' %}status={{ status_filter }}&{% endif %}page={{ clients.next_page_number }}">
+                                Next <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+
+<!-- ADD NEW CLIENT MODAL -->
+
+<div class="modal fade client-modal"
+     id="addClientModal"
+     tabindex="-1"
+     aria-labelledby="addClientModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{% url 'client_management_create' %}"
+                  enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="addClientModalLabel">Add New Client</h5>
+                        <small class="client-muted">Create a new client account and profile.</small>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="modal-note">
+                        <i class="bi bi-info-circle me-1"></i>
+                        New clients will automatically receive Pending Approval status.
+                        They cannot access the Client Portal until approved.
+                    </div>
+
+                    <h6 class="fw-bold mb-3">Personal Information</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">FIRST NAME *</label>
+                            <input type="text" name="first_name"
+                                   class="form-control"
+                                   placeholder="Enter first name" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">LAST NAME</label>
+                            <input type="text" name="last_name"
+                                   class="form-control"
+                                   placeholder="Enter last name">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">EMAIL ADDRESS *</label>
+                            <input type="email" name="email"
+                                   class="form-control"
+                                   placeholder="client@example.com"
+                                   autocomplete="email" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">PHONE NUMBER</label>
+                            <input type="tel" name="phone"
+                                   class="form-control"
+                                   placeholder="Enter phone number">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">PROFILE PHOTO</label>
+                            <div class="photo-upload-box">
+                                <input type="file"
+                                       name="profile_photo"
+                                       class="form-control"
+                                       accept="image/*">
+                                <small class="client-muted d-block mt-2">
+                                    Upload a JPG, PNG or WebP profile image.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <hr class="my-2">
+                            <h6 class="fw-bold">Company Information</h6>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">COMPANY NAME</label>
+                            <input type="text" name="company_name"
+                                   class="form-control"
+                                   placeholder="Enter company name">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">ADDRESS</label>
+                            <textarea name="address"
+                                      class="form-control"
+                                      rows="2"
+                                      placeholder="Enter address"></textarea>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">CITY</label>
+                            <input type="text" name="city"
+                                   class="form-control" placeholder="City">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">STATE</label>
+                            <input type="text" name="state"
+                                   class="form-control" placeholder="State">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">COUNTRY</label>
+                            <input type="text" name="country"
+                                   class="form-control" value="India">
+                        </div>
+
+                        <div class="col-12">
+                            <hr class="my-2">
+                            <h6 class="fw-bold">Login Credentials</h6>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">TEMPORARY PASSWORD *</label>
+                            <input type="password" name="password"
+                                   class="form-control"
+                                   placeholder="Create an initial password"
+                                   minlength="8"
+                                   autocomplete="new-password"
+                                   required>
+
+                            <small class="client-muted">
+                                Share the initial login credentials securely with the client.
+                            </small>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn modal-cancel-btn"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn modal-submit-btn">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Create Client
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- APPROVE / REVOKE MODAL -->
+
+<div class="modal fade client-modal"
+     id="clientStatusModal"
+     tabindex="-1"
+     aria-labelledby="clientStatusModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form method="POST" id="clientStatusForm">
+                {% csrf_token %}
+
+                <input type="hidden" name="status" id="clientStatusValue">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="clientStatusModalLabel">
+                        Confirm Action
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p id="clientStatusMessage" class="mb-2">
+                        Are you sure you want to continue?
+                    </p>
+
+                    <strong id="clientStatusName"></strong>
+
+                    <div class="modal-note mt-3 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        This action will update the client's portal access status.
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn modal-cancel-btn"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn modal-submit-btn"
+                            id="clientStatusSubmit">
+                        Confirm
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(function () {
+    /*
+     * IMPORTANT:
+     * Move Bootstrap modals directly under document.body.
+     * This avoids parent stacking-context / overflow conflicts
+     * from the staff dashboard layout.
+     */
+
+    const addModal = document.getElementById('addClientModal');
+    const statusModal = document.getElementById('clientStatusModal');
+
+    if (addModal && addModal.parentElement !== document.body) {
+        document.body.appendChild(addModal);
+    }
+
+    if (statusModal && statusModal.parentElement !== document.body) {
+        document.body.appendChild(statusModal);
+    }
+
+    // CLIENT SEARCH
+
+    const searchInput = document.getElementById('clientSearch');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const searchValue = this.value.toLowerCase();
+
+            document.querySelectorAll('.client-row').forEach(function (row) {
+                const rowText = row.innerText.toLowerCase();
+                row.style.display = rowText.includes(searchValue) ? '' : 'none';
+            });
+        });
+    }
+
+    // APPROVE / REVOKE MODAL
+
+    if (statusModal) {
+        statusModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+
+            if (!button) return;
+
+            const action = button.getAttribute('data-action');
+            const status = button.getAttribute('data-status');
+            const clientName = button.getAttribute('data-client');
+            const heading = button.getAttribute('data-heading');
+            const message = button.getAttribute('data-message');
+
+            document.getElementById('clientStatusForm').action = action;
+            document.getElementById('clientStatusValue').value = status;
+
+            document.getElementById('clientStatusModalLabel').textContent = heading;
+            document.getElementById('clientStatusMessage').textContent = message;
+            document.getElementById('clientStatusName').textContent = clientName;
+
+            const submitButton = document.getElementById('clientStatusSubmit');
+
+            if (status === 'approved') {
+                submitButton.textContent = 'Approve Client';
+                submitButton.style.background = '#59634F';
+            } else {
+                submitButton.textContent = 'Revoke Access';
+                submitButton.style.background = '#A33D38';
+            }
+        });
+    }
+
+})();
+</script>
+{% endblock %}

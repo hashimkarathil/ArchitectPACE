@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if is_edit %}Edit Media{% else %}Upload Media{% endif %} | ArchitectPACE</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background: #f5f6f4;
+            color: #303630;
+        }
+
+        .navbar {
+            background: #303630;
+        }
+
+        .form-card {
+            border: 1px solid #e3e5df;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.04);
+        }
+
+        .form-control,
+        .form-select {
+            border-color: #d9ddd5;
+            padding: 10px 12px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #748064;
+            box-shadow: 0 0 0 3px rgba(116, 128, 100, 0.12);
+        }
+
+        .btn-primary {
+            background: #59634f;
+            border-color: #59634f;
+        }
+
+        .btn-primary:hover {
+            background: #434d3b;
+            border-color: #434d3b;
+        }
+
+        .section-heading {
+            font-size: 14px;
+            font-weight: 700;
+            color: #59634f;
+            margin-bottom: 14px;
+        }
+
+        .role-box {
+            background: #f8f8f5;
+            border: 1px solid #e5e7e1;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .role-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .role-box li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-box input {
+            accent-color: #59634f;
+        }
+
+        .current-file {
+            background: #f2f4ef;
+            border: 1px solid #e2e6dc;
+            border-radius: 8px;
+            padding: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+        <a href="{% url 'staff_dashboard' %}"
+           class="navbar-brand fw-bold">
+            ArchitectPACE
+        </a>
+
+        <a href="{% url 'staff_logout' %}"
+           class="btn btn-outline-light btn-sm">
+            Logout
+        </a>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <a href="{% url 'media:media_dashboard' project.id %}"
+       class="btn btn-outline-secondary btn-sm mb-4">
+        ← Back to Project Media
+    </a>
+
+    <div class="card form-card">
+        <div class="card-body p-4 p-md-5">
+
+            <h2 class="fw-bold mb-2">
+                {% if is_edit %}
+                    Edit Project Media
+                {% else %}
+                    Upload Project Media
+                {% endif %}
+            </h2>
+
+            <p class="text-muted mb-4">
+                {{ project.project_code }} · {{ project.name }}
+            </p>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% if is_edit and media_item.file %}
+                <div class="current-file mb-4">
+                    <div class="fw-semibold mb-1">Current File</div>
+                    <a href="{{ media_item.file.url }}" target="_blank">
+                        {{ media_item.file.name }}
+                    </a>
+                    <p class="text-muted small mb-0 mt-1">
+                        Leave the file field empty to keep the current file.
+                    </p>
+                </div>
+            {% endif %}
+
+            <form
+                method="post"
+                enctype="multipart/form-data"
+                action="{% if is_edit %}{% url 'media:update_media' project.id media_item.id %}{% else %}{% url 'media:upload_project_media' project.id %}{% endif %}"
+            >
+                {% csrf_token %}
+
+                <h6 class="section-heading">MEDIA DETAILS</h6>
+
+                {% for field in form %}
+                    {% if field.name != 'allowed_roles' %}
+
+                        <div class="mb-3">
+
+                            <label for="{{ field.id_for_label }}"
+                                   class="form-label fw-semibold">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div class="form-text">
+                                    {{ field.help_text }}
+                                </div>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+                {% endfor %}
+
+                <hr class="my-4">
+
+                <h6 class="section-heading">
+                    MEDIA ACCESS PERMISSIONS
+                </h6>
+
+                <div class="role-box mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Roles Allowed to Access This Media
+                    </label>
+
+                    <p class="text-muted small">
+                        Select the roles that can view, edit and delete this media.
+                        Your own assigned roles will automatically be included.
+                    </p>
+
+                    {{ form.allowed_roles }}
+
+                    {% for error in form.allowed_roles.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="alert alert-info small">
+                    <strong>Supported formats:</strong><br>
+                    Photos and 3D images: JPG, JPEG, PNG, WEBP.<br>
+                    Videos: MP4, WEBM, MOV.<br>
+                    3D models: GLB, GLTF.<br>
+                    Maximum file size: 50 MB.
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        {% if is_edit %}
+                            Save Changes
+                        {% else %}
+                            Upload Media
+                        {% endif %}
+                    </button>
+
+                    <a href="{% url 'media:media_dashboard' project.id %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.querySelectorAll(
+        'input:not([type="checkbox"]):not([type="file"]), select, textarea'
+    ).forEach(function (element) {
+        element.classList.add('form-control');
+    });
+
+    document.querySelectorAll('input[type="file"]').forEach(function (element) {
+        element.classList.add('form-control');
+    });
+
+    document.querySelectorAll('input[type="checkbox"]').forEach(function (element) {
+        element.classList.add('form-check-input');
+    });
+</script>
+
+</body>
+</html>

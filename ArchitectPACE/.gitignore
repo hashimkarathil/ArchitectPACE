@@ -1,0 +1,59 @@
+@'
+# Django / Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+env/
+staticfiles/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
+
+# Keep Django migrations
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter/
+coverage/
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/captures/
+**/android/key.properties
+
+# iOS
+**/ios/Flutter/.last_build_id
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+'@ | Set-Content -Encoding utf8 .gitignore
+
+
+# Keep Gradle wrapper files
+!architectpace_mobile/android/gradle/wrapper/gradle-wrapper.jar
+!architectpace_mobile/android/gradlew
+!architectpace_mobile/android/gradlew.bat

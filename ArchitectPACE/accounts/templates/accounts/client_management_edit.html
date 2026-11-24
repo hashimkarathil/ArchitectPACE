@@ -1,0 +1,455 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Edit Client{% endblock %}
+{% block topbar_title %}Edit Client{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-panel {
+        background: #fff;
+        border: 1px solid #e9e5dc;
+        border-radius: 10px;
+        padding: 26px;
+        max-width: 1000px;
+    }
+
+    .section-heading {
+        color: #303630;
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-control {
+        border: 1px solid #e9e5dc;
+        border-radius: 6px;
+        padding: 10px 12px;
+    }
+
+    .form-control:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 3px rgba(116, 128, 100, .12);
+    }
+
+    .form-section {
+        border-bottom: 1px solid #e9e5dc;
+        padding-bottom: 24px;
+        margin-bottom: 24px;
+    }
+
+    .form-section:last-of-type {
+        border-bottom: none;
+    }
+
+    .status-option {
+        background: #f8f7f3;
+        border: 1px solid #e9e5dc;
+        border-radius: 7px;
+        padding: 14px;
+    }
+
+    /* Profile Photo */
+
+    .profile-photo-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        flex-wrap: wrap;
+    }
+
+    .profile-photo-preview {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e9e5dc;
+        background: #f8f7f3;
+    }
+
+    .profile-photo-placeholder {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: #59634F;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: 700;
+        border: 3px solid #e9e5dc;
+    }
+
+    .photo-upload-info {
+        color: #7c857a;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+        <h4 class="fw-bold mb-1">Edit Client</h4>
+        <p class="text-muted mb-0">
+            Update client account and company information.
+        </p>
+    </div>
+
+    <a href="{% url 'client_management_detail' client.id %}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Details
+    </a>
+
+</div>
+
+
+<div class="edit-panel">
+
+    {% if error %}
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+
+        <!-- PERSONAL INFORMATION -->
+
+        <div class="form-section">
+
+            <h5 class="section-heading">
+                <i class="bi bi-person me-2"></i>
+                Personal Information
+            </h5>
+
+            <!-- PROFILE PHOTO -->
+
+            <div class="mb-4">
+
+                <label class="form-label">Profile Photo</label>
+
+                <div class="profile-photo-wrapper">
+
+                    <div>
+                        {% if client.profile_photo %}
+                            <img
+                                src="{{ client.profile_photo.url }}"
+                                id="profilePhotoPreview"
+                                class="profile-photo-preview"
+                                alt="Client Profile Photo">
+                        {% else %}
+                            <div
+                                id="profilePhotoPlaceholder"
+                                class="profile-photo-placeholder">
+                                {{ client.user.first_name|default:client.user.username|slice:":1"|upper }}
+                            </div>
+
+                            <img
+                                id="profilePhotoPreview"
+                                class="profile-photo-preview d-none"
+                                alt="New Profile Photo Preview">
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <input
+                            type="file"
+                            name="profile_photo"
+                            id="profile_photo"
+                            class="form-control"
+                            accept="image/jpeg,image/png,image/webp">
+
+                        <div class="photo-upload-info">
+                            Upload JPG, PNG or WEBP image. Recommended: square image.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">First Name</label>
+
+                    <input type="text"
+                           name="first_name"
+                           class="form-control"
+                           value="{{ client.user.first_name }}"
+                           required>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Last Name</label>
+
+                    <input type="text"
+                           name="last_name"
+                           class="form-control"
+                           value="{{ client.user.last_name }}">
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Username</label>
+
+                    <input type="text"
+                           class="form-control"
+                           value="{{ client.user.username }}"
+                           disabled>
+
+                    <small class="text-muted">
+                        Username cannot be changed here.
+                    </small>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Email Address</label>
+
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           value="{{ client.user.email }}"
+                           required>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Phone Number</label>
+
+                    <input type="text"
+                           name="phone"
+                           class="form-control"
+                           value="{{ client.user.phone|default:'' }}">
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- COMPANY INFORMATION -->
+
+        <div class="form-section">
+
+            <h5 class="section-heading">
+                <i class="bi bi-building me-2"></i>
+                Company Information
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-12">
+
+                    <label class="form-label">Company Name</label>
+
+                    <input type="text"
+                           name="company_name"
+                           class="form-control"
+                           value="{{ client.company_name }}">
+
+                </div>
+
+                <div class="col-12">
+
+                    <label class="form-label">Address</label>
+
+                    <textarea name="address"
+                              class="form-control"
+                              rows="3">{{ client.address }}</textarea>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">City</label>
+
+                    <input type="text"
+                           name="city"
+                           class="form-control"
+                           value="{{ client.city }}">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">State</label>
+
+                    <input type="text"
+                           name="state"
+                           class="form-control"
+                           value="{{ client.state }}">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">Country</label>
+
+                    <input type="text"
+                           name="country"
+                           class="form-control"
+                           value="{{ client.country }}">
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACCOUNT STATUS -->
+
+        <div class="form-section">
+
+            <h5 class="section-heading">
+                <i class="bi bi-shield-check me-2"></i>
+                Account Status
+            </h5>
+
+            <div class="status-option mb-3">
+
+                <div class="form-check">
+
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="user_is_active"
+                           id="user_is_active"
+                           {% if client.user.is_active %}checked{% endif %}>
+
+                    <label class="form-check-label fw-semibold"
+                           for="user_is_active">
+                        User account active
+                    </label>
+
+                    <div class="small text-muted">
+                        Controls whether this user can authenticate.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="status-option">
+
+                <div class="form-check">
+
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="client_is_active"
+                           id="client_is_active"
+                           {% if client.is_active %}checked{% endif %}>
+
+                    <label class="form-check-label fw-semibold"
+                           for="client_is_active">
+                        Client profile active
+                    </label>
+
+                    <div class="small text-muted">
+                        Controls the active status of this client profile.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIONS -->
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+
+            <a href="{% url 'client_management_detail' client.id %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-dark">
+                <i class="bi bi-check2-circle me-1"></i>
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const photoInput = document.getElementById("profile_photo");
+    const photoPreview = document.getElementById("profilePhotoPreview");
+    const photoPlaceholder = document.getElementById("profilePhotoPlaceholder");
+
+    if (photoInput && photoPreview) {
+
+        photoInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select a valid image.");
+                this.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+
+                photoPreview.src = event.target.result;
+                photoPreview.classList.remove("d-none");
+
+                if (photoPlaceholder) {
+                    photoPlaceholder.classList.add("d-none");
+                }
+
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+});
+</script>
+{% endblock %}

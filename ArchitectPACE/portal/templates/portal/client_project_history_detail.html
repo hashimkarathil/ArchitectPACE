@@ -1,0 +1,443 @@
+
+{% extends 'portal/base_client.html' %}
+
+{% block page_title %}Project History{% endblock %}
+{% block topbar_title %}Project History{% endblock %}
+
+{% block extra_css %}
+<style>
+    .history-panel {
+        background: #fff;
+        border: 1px solid #e5eaf1;
+        border-radius: 15px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .history-heading {
+        color: #17243d;
+        font-weight: 750;
+    }
+
+    .history-subtitle {
+        color: #64748b;
+    }
+
+    .history-stat {
+        border: 1px solid #e5eaf1;
+        border-radius: 12px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .history-stat-label {
+        color: #64748b;
+        font-size: .85rem;
+    }
+
+    .history-stat-value {
+        color: #17243d;
+        font-size: 1.6rem;
+        font-weight: 750;
+    }
+
+    .stage-card {
+        border: 1px solid #e5eaf1;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 13px;
+    }
+
+    .stage-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .stage-progress {
+        height: 8px;
+        border-radius: 20px;
+        background: #e9eef5;
+        overflow: hidden;
+    }
+
+    .stage-progress .progress-bar {
+        border-radius: 20px;
+    }
+
+    .stage-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 30px;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    .stage-status.completed {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .stage-status.in_progress {
+        color: #1d4ed8;
+        background: #dbeafe;
+    }
+
+    .stage-status.on_hold {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .stage-status.not_started {
+        color: #475569;
+        background: #e2e8f0;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline::before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        bottom: 8px;
+        width: 2px;
+        background: #dbe4f0;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding: 0 0 24px 12px;
+    }
+
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -28px;
+        top: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 4px solid #dbeafe;
+        background: #2563eb;
+    }
+
+    .timeline-card {
+        border: 1px solid #e5eaf1;
+        border-radius: 12px;
+        padding: 17px;
+        background: #fff;
+    }
+
+    .empty-history {
+        padding: 35px 15px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @media (max-width: 576px) {
+        .history-panel {
+            padding: 16px;
+        }
+
+        .history-stat {
+            padding: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block client_content %}
+<div class="container-fluid px-0">
+
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'client_project_history' %}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Project History
+        </a>
+    </div>
+
+
+    <!-- Project Heading -->
+    <div class="history-panel">
+
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-start gap-3">
+
+            <div>
+                <span class="small text-muted">
+                    Completed Project
+                </span>
+
+                <h3 class="history-heading mt-1 mb-2">
+                    {{ project.name }}
+                </h3>
+
+                {% if project.project_code %}
+                <div class="small text-muted">
+                    Project Code: {{ project.project_code }}
+                </div>
+                {% endif %}
+            </div>
+
+            <span class="badge rounded-pill text-bg-success px-3 py-2">
+                <i class="bi bi-check-circle-fill me-1"></i>
+                {{ project.get_status_display }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- Project Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="history-stat">
+                <div class="history-stat-label">
+                    Overall Progress
+                </div>
+
+                <div class="history-stat-value">
+                    {{ project.progress|default:0 }}%
+                </div>
+
+                <div class="progress stage-progress mt-3">
+                    <div class="progress-bar bg-success"
+                         data-progress="{{ project.progress|default:0 }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="history-stat">
+                <div class="history-stat-label">
+                    Visible Stages
+                </div>
+
+                <div class="history-stat-value">
+                    {{ stages|length }}
+                </div>
+
+                <div class="small text-muted mt-2">
+                    Client-visible project stages
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="history-stat">
+                <div class="history-stat-label">
+                    Progress Updates
+                </div>
+
+                <div class="history-stat-value">
+                    {{ history_updates|length }}
+                </div>
+
+                <div class="small text-muted mt-2">
+                    Recorded history entries
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Stage Progress -->
+    <div class="history-panel">
+
+        <h5 class="fw-bold mb-1">
+            Project Stage Progress
+        </h5>
+
+        <p class="history-subtitle small mb-4">
+            Progress and status of each client-visible stage.
+        </p>
+
+        {% for stage in stages %}
+
+        <div class="stage-card">
+
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-start gap-2 mb-3">
+
+                <div>
+                    <h6 class="fw-bold mb-1">
+                        {{ forloop.counter }}. {{ stage.name }}
+                    </h6>
+
+                    {% if stage.description %}
+                    <p class="small text-muted mb-0">
+                        {{ stage.description|truncatechars:180 }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <span class="stage-status {{ stage.status }}">
+                    {{ stage.get_status_display }}
+                </span>
+
+            </div>
+
+            <div class="d-flex justify-content-between small mb-2">
+                <span class="text-muted">Stage Progress</span>
+                <strong>{{ stage.progress }}%</strong>
+            </div>
+
+            <div class="progress stage-progress">
+                <div class="progress-bar
+                    {% if stage.status == 'completed' %}bg-success
+                    {% elif stage.status == 'on_hold' %}bg-warning
+                    {% else %}bg-primary{% endif %}"
+                    data-progress="{{ stage.progress }}">
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mt-3 small text-muted">
+
+                {% if stage.start_date %}
+                <span>
+                    <i class="bi bi-calendar-event me-1"></i>
+                    Started: {{ stage.start_date|date:"d M Y" }}
+                </span>
+                {% endif %}
+
+                {% if stage.end_date %}
+                <span>
+                    <i class="bi bi-calendar-check me-1"></i>
+                    End date: {{ stage.end_date|date:"d M Y" }}
+                </span>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-history">
+            <i class="bi bi-list-check fs-1 d-block mb-3"></i>
+            <h6 class="fw-bold">No visible stages available</h6>
+            <p class="mb-0">
+                No client-visible stages have been added to this project.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Progress Timeline -->
+    <div class="history-panel">
+
+        <h5 class="fw-bold mb-1">
+            Progress Update Timeline
+        </h5>
+
+        <p class="history-subtitle small mb-4">
+            Historical progress updates recorded by the project team.
+        </p>
+
+        {% if history_updates %}
+
+        <div class="timeline">
+
+            {% for update in history_updates %}
+
+            <div class="timeline-item">
+
+                <div class="timeline-dot"></div>
+
+                <div class="timeline-card">
+
+                    <div class="d-flex flex-wrap justify-content-between
+                                align-items-start gap-2 mb-3">
+
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                {{ update.stage.name }}
+                            </h6>
+
+                            <div class="small text-muted">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ update.update_date|date:"d M Y" }}
+                            </div>
+                        </div>
+
+                        <span class="badge rounded-pill text-bg-primary">
+                            {{ update.progress }}% Progress
+                        </span>
+
+                    </div>
+
+                    <div class="progress stage-progress mb-3">
+                        <div class="progress-bar bg-primary"
+                             data-progress="{{ update.progress }}">
+                        </div>
+                    </div>
+
+                    {% if update.remarks %}
+                    <div class="small">
+                        <strong>Remarks:</strong>
+                        {{ update.remarks|linebreaksbr }}
+                    </div>
+                    {% else %}
+                    <div class="small text-muted">
+                        No additional remarks recorded.
+                    </div>
+                    {% endif %}
+
+                    {% if update.updated_by %}
+                    <div class="small text-muted mt-3">
+                        <i class="bi bi-person me-1"></i>
+                        Updated by:
+                        {{ update.updated_by.get_full_name|default:update.updated_by.username }}
+                    </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-history">
+            <i class="bi bi-clock-history fs-1 d-block mb-3"></i>
+            <h6 class="fw-bold">No progress history recorded</h6>
+            <p class="mb-0">
+                No progress updates have been recorded for this project.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('[data-progress]').forEach(function (bar) {
+        const value = Number(bar.dataset.progress || 0);
+        const safeValue = Math.min(100, Math.max(0, value));
+        bar.style.width = safeValue + '%';
+    });
+</script>
+{% endblock %}

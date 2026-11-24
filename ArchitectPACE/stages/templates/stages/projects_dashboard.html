@@ -1,0 +1,354 @@
+
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Project Stages | ArchitectPACE{% endblock %}
+
+{% block topbar_title %}Project Stages{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stages-page {
+        width: 100%;
+    }
+
+    .stages-page .page-heading {
+        font-size: 26px;
+        font-weight: 700;
+        color: #303630;
+        margin-bottom: 6px;
+    }
+
+    .stages-page .subtitle {
+        color: #748064;
+        margin-bottom: 28px;
+    }
+
+    .stages-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .stages-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+
+    .stages-table th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        padding: 16px 14px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .stages-table td {
+        padding: 18px 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid #E9E5DC;
+        color: #303630;
+        font-size: 14px;
+    }
+
+    .stages-table tbody tr {
+        cursor: pointer;
+        transition: background .2s ease;
+    }
+
+    .stages-table tbody tr:hover {
+        background: #F8F7F3;
+    }
+
+    .stages-table tbody tr:focus {
+        outline: 2px solid #748064;
+        outline-offset: -2px;
+    }
+
+    .project-name {
+        color: #303630;
+        font-weight: 650;
+    }
+
+    .project-status {
+        display: inline-block;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #F0EFEA;
+        color: #59634F;
+        border-radius: 3px;
+    }
+
+    .stages-action {
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .stages-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 18px 0;
+        border-top: 1px solid #E9E5DC;
+    }
+
+    .stages-pagination .page-link {
+        color: #59634F;
+        border-color: #E9E5DC;
+        border-radius: 3px;
+        font-size: 13px;
+    }
+
+    .stages-pagination .page-item.active .page-link {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .stages-pagination .page-item.disabled .page-link {
+        color: #aaa;
+    }
+
+    .stages-empty {
+        padding: 65px 20px;
+        text-align: center;
+        color: #748064;
+    }
+
+    @media (max-width: 576px) {
+        .stages-page .page-heading {
+            font-size: 22px;
+        }
+
+        .stages-pagination {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+<div class="container-fluid px-0 stages-page">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+
+        <h2 class="page-heading">
+            Project Stages
+        </h2>
+
+        <p class="subtitle mb-0">
+            Select a project to view and manage its stages.
+        </p>
+
+    </div>
+
+
+    <!-- Project Table -->
+    {% if projects %}
+
+        <div class="stages-table-wrapper">
+
+            <table class="table stages-table">
+
+                <thead>
+                    <tr>
+                        <th>Project Name</th>
+                        <th>Project Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for project in projects %}
+
+                        <tr
+                            data-project-url="{% url 'stages:stages_dashboard' project.id %}"
+                            tabindex="0"
+                            role="link"
+                            aria-label="View stages for {{ project.name }}"
+                        >
+
+                            <td>
+                                <span class="project-name">
+                                    {{ project.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="project-status">
+                                    {{ project.get_status_display|default:project.status|default:"Not set" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="stages-action">
+                                    View Stages
+                                    <i class="bi bi-arrow-up-right ms-1"></i>
+                                </span>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Pagination -->
+        {% if projects.has_other_pages %}
+
+            <div class="stages-pagination">
+
+                <div class="text-muted small">
+                    Page {{ projects.number }} of {{ projects.paginator.num_pages }}
+                    · {{ projects.paginator.count }} projects
+                </div>
+
+                <nav aria-label="Project stages pagination">
+
+                    <ul class="pagination pagination-sm mb-0">
+
+                        {% if projects.has_previous %}
+
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">
+                                    First
+                                </a>
+                            </li>
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ projects.previous_page_number }}">
+                                    Previous
+                                </a>
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item disabled">
+                                <span class="page-link">First</span>
+                            </li>
+
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+
+                        {% endif %}
+
+
+                        {% for num in projects.paginator.page_range %}
+
+                            {% if projects.number == num %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+
+                            {% elif num >= projects.number|add:"-2" and num <= projects.number|add:"2" %}
+
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+
+                        {% if projects.has_next %}
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ projects.next_page_number }}">
+                                    Next
+                                </a>
+                            </li>
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ projects.paginator.num_pages }}">
+                                    Last
+                                </a>
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+
+                            <li class="page-item disabled">
+                                <span class="page-link">Last</span>
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        {% endif %}
+
+
+    {% else %}
+
+        <div class="stages-empty">
+
+            <i class="bi bi-diagram-3 fs-1"></i>
+
+            <h5 class="mt-3 fw-bold">
+                No Projects Available
+            </h5>
+
+            <p class="mb-0">
+                No projects are currently assigned or available.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Make entire project row clickable
+    document.querySelectorAll('[data-project-url]').forEach(function(row) {
+
+        row.addEventListener('click', function() {
+            window.location.href = row.dataset.projectUrl;
+        });
+
+        row.addEventListener('keydown', function(event) {
+
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                window.location.href = row.dataset.projectUrl;
+            }
+
+        });
+
+    });
+</script>
+{% endblock %}

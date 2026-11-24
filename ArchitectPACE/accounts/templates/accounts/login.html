@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Login | ArchitectPACE</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #252b27;
+            --olive: #68745c;
+            --olive-dark: #505c47;
+            --paper: #f7f6f1;
+            --muted: #858980;
+            --line: #e5e4dc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        .login-layout {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+        }
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border: 1px solid rgba(255,255,255,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            color: #f5f4ed;
+        }
+        /* Left architectural panel */
+
+        .visual-panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 55px 7%;
+            overflow: hidden;
+            color: #f5f4ed;
+            background:
+                linear-gradient(rgba(29, 36, 31, 0.88), rgba(29, 36, 31, 0.96)),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0,
+                    transparent 59px,
+                    rgba(255,255,255,0.06) 60px
+                );
+        }
+
+        .visual-panel::before {
+            content: "";
+            position: absolute;
+            width: 520px;
+            height: 520px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50%;
+            right: -180px;
+            top: 18%;
+        }
+
+        .visual-panel::after {
+            content: "";
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 50%;
+            right: -100px;
+            top: 28%;
+        }
+
+        .brand {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-mark {
+            width: 43px;
+            height: 43px;
+            border: 1px solid rgba(255,255,255,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .brand-caption {
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            color: #b9c0b3;
+            margin-top: 3px;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 1;
+            max-width: 540px;
+            margin: 70px 0;
+        }
+
+        .eyebrow {
+            color: #b6c19f;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .visual-content h1 {
+            font-size: clamp(38px, 4.5vw, 65px);
+            font-weight: 400;
+            line-height: 1.13;
+            margin: 22px 0;
+            letter-spacing: -2px;
+        }
+
+        .visual-content h1 span {
+            color: #aab796;
+            font-style: italic;
+        }
+
+        .visual-content p {
+            max-width: 410px;
+            color: #c2c7bd;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .visual-footer {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            color: #aeb5aa;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        /* Right login panel */
+
+        .form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 45px 9%;
+            background: var(--paper);
+        }
+
+        .login-content {
+            width: 100%;
+            max-width: 410px;
+        }
+
+        .mobile-brand {
+            display: none;
+        }
+
+        .section-label {
+            color: var(--olive);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .login-heading {
+            font-size: 34px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .login-description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 35px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 650;
+            color: #454b43;
+            margin-bottom: 9px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #858b80;
+            font-size: 16px;
+        }
+
+        .form-control {
+            height: 53px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            background: #fff;
+            padding-left: 45px;
+            font-size: 13px;
+            box-shadow: none !important;
+        }
+
+        .form-control:focus {
+            border-color: var(--olive);
+        }
+
+        .password-input {
+            padding-right: 48px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #858b80;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            height: 53px;
+            border: none;
+            border-radius: 3px;
+            background: var(--olive);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: 0.2s ease;
+        }
+
+        .login-btn:hover {
+            background: var(--olive-dark);
+            color: white;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 15px;
+            margin-top: 27px;
+            background: #eeefe8;
+            color: #697064;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .security-note i {
+            font-size: 17px;
+            color: var(--olive);
+        }
+
+        .form-footer {
+            margin-top: 35px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            color: #999d94;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .alert {
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .login-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .visual-panel {
+                display: none;
+            }
+
+            .form-panel {
+                min-height: 100vh;
+                padding: 35px 24px;
+            }
+
+            .mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 55px;
+            }
+
+            .mobile-brand .brand-mark {
+                border-color: var(--olive);
+                color: var(--olive);
+            }
+
+            .mobile-brand .brand-name {
+                color: var(--ink);
+            }
+
+            .mobile-brand .brand-caption {
+                color: var(--muted);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-heading {
+                font-size: 29px;
+            }
+
+            .mobile-brand {
+                margin-bottom: 42px;
+            }
+
+            .form-panel {
+                align-items: flex-start;
+                padding-top: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-layout">
+
+    <!-- Architectural Visual Panel -->
+
+    <section class="visual-panel">
+
+        <div class="brand">
+            <span class="brand-icon">
+                <i class="bi bi-buildings"></i>
+            </span>
+
+            <div>
+                <div class="brand-name">ArchitectPACE</div>
+                <div class="brand-caption">DESIGN · BUILD · MANAGE</div>
+            </div>
+        </div>
+
+        <div class="visual-content">
+
+            <div class="eyebrow">Architecture & Project Management</div>
+
+            <h1>
+                Every project<br>
+                begins with a<br>
+                <span>clear vision.</span>
+            </h1>
+
+            <p>
+                A dedicated workspace for the people who plan,
+                design and deliver exceptional projects.
+                Manage your work with clarity and precision.
+            </p>
+
+        </div>
+
+        <div class="visual-footer">
+            <span>STAFF WORKSPACE</span>
+            <span>ARCHITECTPACE © 2026</span>
+        </div>
+
+    </section>
+
+
+    <!-- Login Form Panel -->
+
+    <main class="form-panel">
+
+        <div class="login-content">
+
+            <!-- Mobile Brand -->
+
+            <div class="mobile-brand">
+                <div class="brand-mark">AP</div>
+
+                <div>
+                    <div class="brand-name">ArchitectPACE</div>
+                    <div class="brand-caption">DESIGN · BUILD · MANAGE</div>
+                </div>
+            </div>
+
+
+            <div class="section-label">Staff Workspace</div>
+
+            <h2 class="login-heading">Welcome back.</h2>
+
+            <p class="login-description">
+                Sign in to access your workspace and manage
+                your assigned projects.
+            </p>
+
+
+            <!-- Django Messages -->
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            <!-- Login Form -->
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-4">
+
+                    <label class="form-label" for="username">
+                        USERNAME
+                    </label>
+
+                    <div class="input-wrap">
+                        <i class="bi bi-person"></i>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            class="form-control"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                </div>
+
+
+                <div class="mb-4">
+
+                    <label class="form-label" for="password">
+                        PASSWORD
+                    </label>
+
+                    <div class="input-wrap">
+                        <i class="bi bi-lock"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control password-input"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Show password"
+                        >
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="btn login-btn w-100">
+                    SIGN IN <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+
+            </form>
+
+
+            <div class="security-note">
+                <i class="bi bi-shield-lock"></i>
+
+                <span>
+                    This workspace is restricted to authorized
+                    ArchitectPACE staff members.
+                </span>
+            </div>
+
+
+            <div class="form-footer">
+                <span>ArchitectPACE</span>
+                <span>Secure Staff Access</span>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+    const passwordInput = document.getElementById('password');
+    const toggleButton = document.getElementById('togglePassword');
+
+    toggleButton.addEventListener('click', function () {
+
+        const isPassword = passwordInput.type === 'password';
+
+        passwordInput.type = isPassword ? 'text' : 'password';
+
+        this.innerHTML = isPassword
+            ? '<i class="bi bi-eye-slash"></i>'
+            : '<i class="bi bi-eye"></i>';
+
+        this.setAttribute(
+            'aria-label',
+            isPassword ? 'Hide password' : 'Show password'
+        );
+
+    });
+</script>
+
+</body>
+</html>

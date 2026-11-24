@@ -1,0 +1,947 @@
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}{{ project.name }}{% endblock %}
+{% block topbar_title %}Project Details{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================================
+   PROJECT DETAIL - ARCHITECTURAL STUDIO
+========================================= */
+
+.project-detail-page {
+    --pd-ink: #303630;
+    --pd-olive: #59634F;
+    --pd-olive-light: #748064;
+    --pd-terra: #A66C4E;
+    --pd-border: #E9E5DC;
+    --pd-bg: #F8F7F3;
+    --pd-muted: #85877F;
+    color: var(--pd-ink);
+}
+
+/* Header */
+
+.project-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.project-heading h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 7px;
+    color: var(--pd-ink);
+}
+
+.project-code {
+    color: var(--pd-muted);
+    font-size: 13px;
+    letter-spacing: .5px;
+}
+
+.project-header-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.pd-btn {
+    padding: 10px 17px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* General cards */
+
+.pd-card {
+    background: #fff;
+    border: 1px solid var(--pd-border);
+    border-radius: 8px;
+    height: 100%;
+}
+
+.pd-card-body {
+    padding: 25px;
+}
+
+.pd-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--pd-ink);
+    margin-bottom: 23px;
+}
+
+.pd-section-subtitle {
+    color: var(--pd-muted);
+    font-size: 12px;
+    margin-top: -16px;
+    margin-bottom: 23px;
+}
+
+/* Project information */
+
+.pd-info-item {
+    padding-bottom: 19px;
+    margin-bottom: 19px;
+    border-bottom: 1px solid #F0EEE9;
+    min-height: 67px;
+}
+
+.pd-info-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.pd-info-label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--pd-muted);
+    margin-bottom: 7px;
+}
+
+.pd-info-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pd-ink);
+    overflow-wrap: anywhere;
+}
+
+.pd-description {
+    background: var(--pd-bg);
+    border-left: 3px solid var(--pd-olive);
+    padding: 17px 19px;
+    border-radius: 3px;
+    color: #686C64;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Status */
+
+.pd-status-card {
+    background: var(--pd-ink);
+    color: #fff;
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 18px;
+    min-height: 155px;
+}
+
+.pd-status-label {
+    color: #BFC2B8;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 17px;
+}
+
+.pd-status-value {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.pd-status-description {
+    font-size: 12px;
+    color: #BFC2B8;
+}
+
+.pd-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #A8B994;
+    margin-right: 7px;
+}
+
+.pd-status-planning .pd-status-dot {
+    background: #8DA9D5;
+}
+
+.pd-status-onhold .pd-status-dot {
+    background: #D6B46C;
+}
+
+.pd-status-completed .pd-status-dot {
+    background: #A8B994;
+}
+
+.pd-status-cancelled .pd-status-dot {
+    background: #D58A7E;
+}
+
+/* Progress */
+
+.pd-progress-card {
+    padding: 25px;
+    border: 1px solid var(--pd-border);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.pd-progress-number {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--pd-olive);
+    letter-spacing: -1px;
+}
+
+.pd-progress-track {
+    height: 7px;
+    background: #EEEDE7;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 17px;
+}
+
+.project-detail-progress {
+    height: 100%;
+    background: var(--pd-olive);
+    border-radius: 20px;
+    transition: width .6s ease;
+}
+
+/* Project modules */
+
+.pd-modules-section {
+    margin-top: 30px;
+}
+
+.pd-module-card {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px;
+    border: 1px solid var(--pd-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--pd-ink);
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.pd-module-card:hover {
+    border-color: var(--pd-olive);
+    background: var(--pd-bg);
+    color: var(--pd-ink);
+    transform: translateY(-2px);
+}
+
+.pd-module-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: #F0F1EB;
+    color: var(--pd-olive);
+    font-size: 19px;
+}
+
+.pd-module-icon.overview {
+    background: #E9EEE5;
+    color: var(--pd-olive);
+}
+
+.pd-module-icon.billing {
+    background: #F4EDE8;
+    color: var(--pd-terra);
+}
+
+.pd-module-text {
+    min-width: 0;
+}
+
+.pd-module-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.pd-module-description {
+    color: var(--pd-muted);
+    font-size: 11px;
+}
+
+.pd-module-arrow {
+    margin-left: auto;
+    color: #A5A69F;
+    font-size: 14px;
+}
+
+/* Assigned staff */
+
+.pd-staff-card {
+    margin-top: 30px;
+    border: 1px solid var(--pd-border);
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.pd-staff-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 21px 25px;
+    border-bottom: 1px solid var(--pd-border);
+}
+
+.pd-staff-header h5 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.pd-staff-table {
+    margin: 0;
+    font-size: 13px;
+}
+
+.pd-staff-table thead th {
+    padding: 14px 20px;
+    background: var(--pd-bg);
+    color: var(--pd-muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--pd-border);
+}
+
+.pd-staff-table tbody td {
+    padding: 16px 20px;
+    vertical-align: middle;
+    border-color: #F0EEE9;
+}
+
+.pd-staff-name {
+    font-weight: 600;
+    color: var(--pd-ink);
+}
+
+.pd-role-badge {
+    display: inline-block;
+    background: #EDF0E9;
+    color: var(--pd-olive);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pd-active-badge {
+    color: #52744F;
+    background: #EAF2E8;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pd-empty-state {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.pd-empty-icon {
+    font-size: 30px;
+    color: #A5AA9B;
+    margin-bottom: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .project-heading {
+        flex-direction: column;
+    }
+
+    .project-header-actions {
+        width: 100%;
+    }
+
+    .project-header-actions .btn {
+        flex: 1;
+    }
+
+    .pd-card-body {
+        padding: 19px;
+    }
+
+    .pd-status-card,
+    .pd-progress-card {
+        padding: 20px;
+    }
+
+    .pd-staff-header {
+        padding: 18px;
+    }
+
+    .pd-module-card {
+        padding: 14px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="container-fluid px-0 project-detail-page">
+
+    <!-- PROJECT HEADER -->
+
+    <div class="project-heading">
+
+        <div>
+            <div class="project-code">
+                PROJECT / {{ project.project_code }}
+            </div>
+
+            <h2>{{ project.name }}</h2>
+
+            <div class="text-muted small">
+                <i class="bi bi-geo-alt me-1"></i>
+                {% if project.location %}
+                    {{ project.location }}
+                {% else %}
+                    Location not specified
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="project-header-actions">
+
+            <a
+                href="{% url 'project_edit' project.id %}"
+                class="btn btn-dark pd-btn"
+            >
+                <i class="bi bi-pencil me-1"></i>
+                Edit Project
+            </a>
+
+            <a
+                href="{% url 'project_list' %}"
+                class="btn btn-outline-secondary pd-btn"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Projects
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN PROJECT INFORMATION -->
+
+    <div class="row g-4">
+
+        <!-- INFORMATION -->
+
+        <div class="col-lg-8">
+
+            <div class="pd-card">
+
+                <div class="pd-card-body">
+
+                    <h5 class="pd-section-title">
+                        <i class="bi bi-building me-2"></i>
+                        Project Information
+                    </h5>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <div class="pd-info-item">
+                                <span class="pd-info-label">Project Name</span>
+                                <div class="pd-info-value">{{ project.name }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="pd-info-item">
+                                <span class="pd-info-label">Project Code</span>
+                                <div class="pd-info-value">{{ project.project_code }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="pd-info-item">
+                                <span class="pd-info-label">Client</span>
+                                <div class="pd-info-value">{{ project.client }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="pd-info-item">
+                                <span class="pd-info-label">Location</span>
+                                <div class="pd-info-value">
+                                    {{ project.location|default:"Not specified" }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="pd-info-item">
+                                <span class="pd-info-label">Start Date</span>
+                                <div class="pd-info-value">
+                                    {% if project.start_date %}
+                                        {{ project.start_date|date:"d M Y" }}
+                                    {% else %}
+                                        Not specified
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="pd-info-item">
+                                <span class="pd-info-label">Expected Completion</span>
+                                <div class="pd-info-value">
+                                    {% if project.expected_end_date %}
+                                        {{ project.expected_end_date|date:"d M Y" }}
+                                    {% else %}
+                                        Not specified
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-2">
+
+                        <span class="pd-info-label">Project Description</span>
+
+                        <div class="pd-description">
+                            {% if project.description %}
+                                {{ project.description }}
+                            {% else %}
+                                No project description available.
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- STATUS AND PROGRESS -->
+
+        <div class="col-lg-4">
+
+            <div class="pd-status-card
+                {% if project.status == 'planning' %}pd-status-planning
+                {% elif project.status == 'on_hold' %}pd-status-onhold
+                {% elif project.status == 'completed' %}pd-status-completed
+                {% elif project.status == 'cancelled' %}pd-status-cancelled
+                {% endif %}">
+
+                <div class="pd-status-label">
+                    Project Status
+                </div>
+
+                <div class="pd-status-value">
+
+                    <span class="pd-status-dot"></span>
+
+                    {% if project.status == 'planning' %}
+                        Planning
+                    {% elif project.status == 'ongoing' %}
+                        Ongoing
+                    {% elif project.status == 'on_hold' %}
+                        On Hold
+                    {% elif project.status == 'completed' %}
+                        Completed
+                    {% elif project.status == 'cancelled' %}
+                        Cancelled
+                    {% else %}
+                        {{ project.status|title }}
+                    {% endif %}
+
+                </div>
+
+                <div class="pd-status-description">
+                    Current status of this project
+                </div>
+
+            </div>
+
+
+            <div class="pd-progress-card">
+
+                <div class="pd-info-label">
+                    Overall Project Progress
+                </div>
+
+                <div class="d-flex justify-content-between align-items-end">
+
+                    <div class="pd-progress-number">
+                        {{ project.progress|default:0 }}%
+                    </div>
+
+                    <span class="text-muted small mb-2">
+                        Completion
+                    </span>
+
+                </div>
+
+                <div class="pd-progress-track">
+
+                    <div
+                        class="project-detail-progress"
+                        data-progress="{{ project.progress|default:0 }}"
+                        role="progressbar"
+                        aria-valuenow="{{ project.progress|default:0 }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                    ></div>
+
+                </div>
+
+                <div class="text-muted mt-3" style="font-size:11px;">
+                    Progress based on current project updates.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROJECT MANAGEMENT MODULES -->
+
+    <div class="pd-modules-section">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div>
+                <h5 class="fw-bold mb-1" style="font-size:17px;">
+                    Project Workspace
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Access project tools and management modules.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="row g-3">
+
+            {% if 'view_project_overview' in permissions %}
+            <div class="col-md-6 col-xl-4">
+
+                <a
+                    href="{% url 'project_overview:project_overview_detail' project.id %}"
+                    class="pd-module-card"
+                >
+                    <div class="pd-module-icon overview">
+                        <i class="bi bi-building"></i>
+                    </div>
+
+                    <div class="pd-module-text">
+                        <div class="pd-module-title">Project Overview</div>
+                        <div class="pd-module-description">
+                            2D plans, 3D models and project specifications
+                        </div>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right pd-module-arrow"></i>
+                </a>
+
+            </div>
+            {% endif %}
+
+
+            <div class="col-md-6 col-xl-4">
+
+                <a
+                    href="/staff/stages/project/{{ project.id }}/"
+                    class="pd-module-card"
+                >
+                    <div class="pd-module-icon">
+                        <i class="bi bi-layers"></i>
+                    </div>
+
+                    <div class="pd-module-text">
+                        <div class="pd-module-title">Project Stages</div>
+                        <div class="pd-module-description">
+                            Manage construction stages and progress
+                        </div>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right pd-module-arrow"></i>
+                </a>
+
+            </div>
+
+
+            <div class="col-md-6 col-xl-4">
+
+                <a
+                    href="/staff/tasks/project/{{ project.id }}/"
+                    class="pd-module-card"
+                >
+                    <div class="pd-module-icon">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+
+                    <div class="pd-module-text">
+                        <div class="pd-module-title">Tasks</div>
+                        <div class="pd-module-description">
+                            Track and manage project tasks
+                        </div>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right pd-module-arrow"></i>
+                </a>
+
+            </div>
+
+
+            <div class="col-md-6 col-xl-4">
+
+                <a
+                    href="/staff/assignments/project/{{ project.id }}/"
+                    class="pd-module-card"
+                >
+                    <div class="pd-module-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div class="pd-module-text">
+                        <div class="pd-module-title">Assignments</div>
+                        <div class="pd-module-description">
+                            Manage project staff and responsibilities
+                        </div>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right pd-module-arrow"></i>
+                </a>
+
+            </div>
+
+
+            <div class="col-md-6 col-xl-4">
+
+                <a
+                    href="/staff/documents/project/{{ project.id }}/"
+                    class="pd-module-card"
+                >
+                    <div class="pd-module-icon">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+
+                    <div class="pd-module-text">
+                        <div class="pd-module-title">Documents</div>
+                        <div class="pd-module-description">
+                            Drawings, reports and project files
+                        </div>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right pd-module-arrow"></i>
+                </a>
+
+            </div>
+
+
+            <div class="col-md-6 col-xl-4">
+
+                <a
+                    href="/staff/media/project/{{ project.id }}/"
+                    class="pd-module-card"
+                >
+                    <div class="pd-module-icon">
+                        <i class="bi bi-images"></i>
+                    </div>
+
+                    <div class="pd-module-text">
+                        <div class="pd-module-title">Media Studio</div>
+                        <div class="pd-module-description">
+                            Site photos, videos and visual assets
+                        </div>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right pd-module-arrow"></i>
+                </a>
+
+            </div>
+
+
+            {% if 'manage_billing' in permissions %}
+            <div class="col-md-6 col-xl-4">
+
+                <a
+                    href="/staff/billing/project/{{ project.id }}/"
+                    class="pd-module-card"
+                >
+                    <div class="pd-module-icon billing">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+
+                    <div class="pd-module-text">
+                        <div class="pd-module-title">Billing</div>
+                        <div class="pd-module-description">
+                            Invoices, payments and financial records
+                        </div>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right pd-module-arrow"></i>
+                </a>
+
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSIGNED STAFF -->
+
+    <div class="pd-staff-card">
+
+        <div class="pd-staff-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-people me-2"></i>
+                    Assigned Staff
+                </h5>
+
+                <div class="text-muted small mt-1">
+                    Team members working on this project
+                </div>
+            </div>
+
+            {% if assignments %}
+                <span class="badge text-bg-light">
+                    {{ assignments|length }} Assignment{{ assignments|length|pluralize }}
+                </span>
+            {% endif %}
+
+        </div>
+
+
+        {% if assignments %}
+
+            <div class="table-responsive">
+
+                <table class="table pd-staff-table">
+
+                    <thead>
+                        <tr>
+                            <th>Staff Member</th>
+                            <th>Role</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for assignment in assignments %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="pd-staff-name">
+                                        {{ assignment.user.username }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="pd-role-badge">
+                                        {{ assignment.role.name }}
+                                    </span>
+                                </td>
+
+                                <td class="text-muted">
+                                    {{ assignment.notes|default:"—" }}
+                                </td>
+
+                                <td>
+                                    <span class="pd-active-badge">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Active
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="pd-empty-state">
+
+                <div class="pd-empty-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h6 class="fw-bold">No Staff Assigned</h6>
+
+                <p class="text-muted small mb-3">
+                    There are no staff members assigned to this project yet.
+                </p>
+
+                <a
+                    href="/staff/assignments/project/{{ project.id }}/create/"
+                    class="btn btn-dark btn-sm px-4"
+                >
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Assign Staff
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.project-detail-progress').forEach(function (bar) {
+
+    const value = Number(bar.dataset.progress) || 0;
+    const progress = Math.min(100, Math.max(0, value));
+
+    bar.style.width = progress + '%';
+
+});
+</script>
+{% endblock %}

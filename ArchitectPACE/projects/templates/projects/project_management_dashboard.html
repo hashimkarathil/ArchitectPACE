@@ -1,0 +1,128 @@
+
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Project Management | ArchitectPACE{% endblock %}
+
+{% block topbar_title %}Project Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .project-dashboard {
+        color: #1e293b;
+    }
+
+    .project-dashboard .page-title {
+        font-weight: 700;
+    }
+
+    .project-dashboard .stat-card,
+    .project-dashboard .action-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 24px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+    }
+
+    .project-dashboard .stat-number {
+        font-size: 32px;
+        font-weight: 700;
+        margin: 10px 0 0;
+    }
+
+    .project-dashboard .stat-label {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .project-dashboard .section-title {
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .project-dashboard .action-card h5 {
+        font-weight: 700;
+    }
+
+    .project-dashboard .action-card p {
+        color: #64748b;
+        min-height: 44px;
+    }
+
+    .project-dashboard .btn {
+        border-radius: 8px;
+        padding: 10px 16px;
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="project-dashboard container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="page-title">Project Management Dashboard</h2>
+        <p class="text-secondary">
+            Manage projects, review progress, and access project information.
+        </p>
+    </div>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Total Projects</div>
+                <div class="stat-number">{{ total_projects }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Active Projects</div>
+                <div class="stat-number">{{ active_projects }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Completed Projects</div>
+                <div class="stat-number">{{ completed_projects }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="section-title">Project Actions</h4>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div class="action-card">
+                <h5>All Projects</h5>
+                <p>Browse projects and select a project to view its details.</p>
+
+                <a href="{% url 'project_list' %}"
+                   class="btn btn-primary">
+                    View All Projects
+                </a>
+            </div>
+        </div>
+
+        {% if can_create_project %}
+        <div class="col-md-6">
+            <div class="action-card">
+                <h5>Create Project</h5>
+                <p>Create a new project and enter its basic information.</p>
+
+                <a href="{% url 'project_create' %}"
+                   class="btn btn-success">
+                    Create New Project
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

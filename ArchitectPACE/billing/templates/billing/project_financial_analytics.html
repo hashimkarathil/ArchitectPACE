@@ -1,0 +1,734 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Project Analytics | ArchitectPACE</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .navbar {
+            background: #172554;
+        }
+
+        .summary-card,
+        .chart-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 330px;
+        }
+
+        .metric-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .metric-value {
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .table th {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-dark">
+    <div class="container-fluid px-4">
+        <a
+            class="navbar-brand fw-bold"
+            href="{% url 'financial_reports_projects_dashboard' %}"
+        >
+            ArchitectPACE
+        </a>
+
+        <a
+            href="{% url 'financial_reports_projects_dashboard' %}"
+            class="btn btn-outline-light btn-sm"
+        >
+            ← All Projects
+        </a>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <!-- Project Header -->
+    <div class="mb-4">
+        <h2 class="fw-bold">{{ project.name }}</h2>
+
+        <p class="text-secondary mb-0">
+            Project Code:
+            {{ project.project_code|default:project.id }}
+            · Project Financial & Analytics Dashboard
+        </p>
+    </div>
+
+    <!-- Project Summary -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="card summary-card h-100">
+                <div class="card-body">
+                    <div class="metric-label">Project Progress</div>
+
+                    <div class="metric-value text-primary">
+                        {{ project.progress|default:0 }}%
+                    </div>
+
+
+                        <div
+                            class="progress mt-3"
+                            style="--progress-width: {{ project.progress|default:0 }}%;"
+                        >
+                            <div
+                                class="progress-bar bg-primary"
+                                role="progressbar"
+                                style="width: var(--progress-width);"
+                            ></div>
+                        </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card summary-card h-100">
+                <div class="card-body">
+                    <div class="metric-label">Total Stages</div>
+
+                    <div class="metric-value">
+                        {{ stages|length }}
+                    </div>
+
+                    <small class="text-secondary">
+                        Stages in this project
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card summary-card h-100">
+                <div class="card-body">
+                    <div class="metric-label">Completed Stages</div>
+
+                    <div
+                        class="metric-value text-success"
+                        id="completedCount"
+                    >
+                        0
+                    </div>
+
+                    <small class="text-secondary">
+                        Stages marked as completed
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Stage Progress Chart -->
+    <div class="card chart-card mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="section-title">Project Stage Progress</h5>
+
+            <p class="text-secondary small mb-4">
+                Completion percentage for each project stage.
+            </p>
+
+            {% if stages %}
+                <div class="chart-container">
+                    <canvas id="stageProgressChart"></canvas>
+                </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    No stages have been created for this project yet.
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Stage Status and Details -->
+    <div class="row g-3 mb-5">
+
+        <div class="col-12 col-lg-6">
+            <div class="card chart-card h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="section-title">Stage Status Summary</h5>
+
+                    <p class="text-secondary small">
+                        Distribution of stages by status.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="stageStatusChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card chart-card h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="section-title mb-3">Stage Details</h5>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Stage</th>
+                                    <th>Progress</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for stage in stages %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stage.name }}</strong>
+                                    </td>
+
+                                    <td style="min-width: 130px;">
+                                        <small>
+                                            {{ stage.progress }}%
+                                        </small>
+
+                                        <div
+                                            class="progress mt-1"
+                                            style="--progress-width: {{ stage.progress }}%;"
+                                        >
+                                            <div
+                                                class="progress-bar"
+                                                role="progressbar"
+                                                style="width: var(--progress-width);"
+                                            ></div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {% if stage.status == 'completed' %}
+                                            <span class="badge bg-success">
+                                                Completed
+                                            </span>
+                                        {% elif stage.status == 'in_progress' %}
+                                            <span class="badge bg-primary">
+                                                In Progress
+                                            </span>
+                                        {% elif stage.status == 'on_hold' %}
+                                            <span class="badge bg-warning text-dark">
+                                                On Hold
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                Not Started
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                {% empty %}
+                                <tr>
+                                    <td
+                                        colspan="3"
+                                        class="text-center text-secondary"
+                                    >
+                                        No stage details available.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Resource and Stock Analytics -->
+    <div class="mb-4">
+        <h4 class="section-title">Resource & Stock Analytics</h4>
+
+        <p class="text-secondary">
+            Current inventory, stock valuation and resource distribution
+            for this project.
+        </p>
+    </div>
+
+    <!-- Resource Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="card summary-card h-100">
+                <div class="card-body">
+                    <div class="metric-label">Total Resources</div>
+
+                    <div class="metric-value">
+                        {{ total_resources }}
+                    </div>
+
+                    <small class="text-secondary">
+                        Registered resource items
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card summary-card h-100">
+                <div class="card-body">
+                    <div class="metric-label">Current Stock Value</div>
+
+                    <div class="metric-value text-primary">
+                        ₹{{ stock_value|floatformat:2 }}
+                    </div>
+
+                    <small class="text-secondary">
+                        Current quantity × unit cost
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="card summary-card h-100">
+                <div class="card-body">
+                    <div class="metric-label">Low Stock Items</div>
+
+                    <div class="metric-value text-danger">
+                        {{ low_stock_count }}
+                    </div>
+
+                    <small class="text-secondary">
+                        At or below minimum stock level
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Resource Charts -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-lg-7">
+            <div class="card chart-card h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="section-title">Resource Quantities</h5>
+
+                    <p class="text-secondary small">
+                        Current quantity of each resource.
+                        Units may differ between resources.
+                    </p>
+
+                    {% if stock_labels %}
+                        <div class="chart-container">
+                            <canvas id="resourceQuantityChart"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No resources have been added to this project.
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="card chart-card h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="section-title">Resource Types</h5>
+
+                    <p class="text-secondary small">
+                        Number of resources in each category.
+                    </p>
+
+                    {% if resource_type_labels %}
+                        <div class="chart-container">
+                            <canvas id="resourceTypeChart"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No resource types are available.
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Resource Stock Details -->
+    <div class="card chart-card mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="section-title mb-3">Resource Stock Details</h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Resource</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Unit Cost</th>
+                            <th>Stock Value</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for resource in resources %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ resource.name }}
+                            </td>
+
+                            <td>
+                                {{ resource.get_resource_type_display }}
+                            </td>
+
+                            <td>
+                                {{ resource.quantity|floatformat:2 }}
+                            </td>
+
+                            <td>{{ resource.unit }}</td>
+
+                            <td>
+                                ₹{{ resource.unit_cost|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                ₹{{ resource.total_value|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                {% if resource.is_low_stock %}
+                                    <span class="badge bg-danger">
+                                        Low Stock
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success">
+                                        In Stock
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td
+                                colspan="7"
+                                class="text-center text-secondary py-4"
+                            >
+                                No resources found for this project.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Financial Analytics: Actual financial integration comes next -->
+    <div class="card chart-card mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="section-title">Financial Analytics</h5>
+
+            <p class="text-secondary mb-0">
+                Income, expenses, supplier payments and profit analytics
+                will be connected to the actual invoice, payment and
+                expense records in the next implementation step.
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Safely pass Django data to JavaScript -->
+{{ stage_labels|json_script:"stage-labels-data" }}
+{{ stage_progress|json_script:"stage-progress-data" }}
+{{ stage_statuses|json_script:"stage-statuses-data" }}
+
+{{ stock_labels|json_script:"stock-labels-data" }}
+{{ stock_quantities|json_script:"stock-quantities-data" }}
+{{ resource_type_labels|json_script:"resource-type-labels-data" }}
+{{ resource_type_counts|json_script:"resource-type-counts-data" }}
+
+<script>
+    // Stage analytics data
+    const stageLabels = JSON.parse(
+        document.getElementById("stage-labels-data").textContent
+    );
+
+    const stageProgress = JSON.parse(
+        document.getElementById("stage-progress-data").textContent
+    );
+
+    const stageStatuses = JSON.parse(
+        document.getElementById("stage-statuses-data").textContent
+    );
+
+    // Completed stage count
+    const completedCountElement = document.getElementById(
+        "completedCount"
+    );
+
+    if (completedCountElement) {
+        completedCountElement.textContent = stageStatuses.filter(
+            status => status === "Completed"
+        ).length;
+    }
+
+    // Stage progress chart
+    const stageProgressCanvas = document.getElementById(
+        "stageProgressChart"
+    );
+
+    if (stageProgressCanvas && stageLabels.length > 0) {
+        new Chart(stageProgressCanvas, {
+            type: "bar",
+
+            data: {
+                labels: stageLabels,
+
+                datasets: [{
+                    label: "Completion (%)",
+                    data: stageProgress,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 6,
+                    maxBarThickness: 45
+                }]
+            },
+
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        title: {
+                            display: true,
+                            text: "Completion Percentage"
+                        },
+
+                        ticks: {
+                            callback: value => value + "%"
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                context.parsed.x + "% completed"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Stage status chart
+    const stageStatusCanvas = document.getElementById(
+        "stageStatusChart"
+    );
+
+    if (stageStatusCanvas) {
+        const statusOrder = [
+            "Completed",
+            "In Progress",
+            "Not Started",
+            "On Hold"
+        ];
+
+        const statusCounts = statusOrder.map(
+            status => stageStatuses.filter(
+                item => item === status
+            ).length
+        );
+
+        new Chart(stageStatusCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: statusOrder,
+
+                datasets: [{
+                    data: statusCounts,
+
+                    backgroundColor: [
+                        "#16a34a",
+                        "#3b82f6",
+                        "#94a3b8",
+                        "#f59e0b"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+    // Resource analytics data
+    const stockLabels = JSON.parse(
+        document.getElementById("stock-labels-data").textContent
+    );
+
+    const stockQuantities = JSON.parse(
+        document.getElementById("stock-quantities-data").textContent
+    );
+
+    const resourceTypeLabels = JSON.parse(
+        document.getElementById("resource-type-labels-data").textContent
+    );
+
+    const resourceTypeCounts = JSON.parse(
+        document.getElementById("resource-type-counts-data").textContent
+    );
+
+    // Resource quantity chart
+    const resourceQuantityCanvas = document.getElementById(
+        "resourceQuantityChart"
+    );
+
+    if (resourceQuantityCanvas && stockLabels.length > 0) {
+        new Chart(resourceQuantityCanvas, {
+            type: "bar",
+
+            data: {
+                labels: stockLabels,
+
+                datasets: [{
+                    label: "Current Quantity",
+                    data: stockQuantities,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    // Resource type chart
+    const resourceTypeCanvas = document.getElementById(
+        "resourceTypeChart"
+    );
+
+    if (resourceTypeCanvas && resourceTypeLabels.length > 0) {
+        new Chart(resourceTypeCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: resourceTypeLabels,
+
+                datasets: [{
+                    label: "Resource Count",
+                    data: resourceTypeCounts,
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,412 @@
+
+{% with overview=project.client_overview detail=project.client_overview_detail %}
+
+{% if overview %}
+
+<div class="client-structure-overview mt-4">
+
+    <div class="structure-heading">
+        <div>
+            <span class="structure-eyebrow">
+                TECHNICAL DOCUMENTATION
+            </span>
+            <h4>
+                <i class="bi bi-building-gear me-2"></i>
+                Structure Overview
+            </h4>
+            <p class="mb-0">
+                Project specifications and technical information
+            </p>
+        </div>
+
+        <span class="structure-type">
+            {{ overview.get_project_type_display }}
+        </span>
+    </div>
+
+    <!-- GENERAL INFORMATION -->
+    <div class="structure-section">
+        <h5>
+            <i class="bi bi-info-circle me-2"></i>
+            General Information
+        </h5>
+
+        <div class="structure-grid">
+
+            <div class="structure-item">
+                <span>Project Type</span>
+                <strong>{{ overview.get_project_type_display }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Site Area</span>
+                <strong>
+                    {% if overview.site_area_sqm %}
+                        {{ overview.site_area_sqm }} m²
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Structural System</span>
+                <strong>{{ overview.structural_system|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Foundation Type</span>
+                <strong>{{ overview.foundation_type|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Construction Method</span>
+                <strong>{{ overview.construction_method|default:"Not specified" }}</strong>
+            </div>
+
+        </div>
+
+        {% if overview.overview_description %}
+        <div class="structure-description">
+            <span>Overview Description</span>
+            <p>{{ overview.overview_description }}</p>
+        </div>
+        {% endif %}
+
+        {% if overview.project_scope %}
+        <div class="structure-description">
+            <span>Project Scope</span>
+            <p>{{ overview.project_scope }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+
+    <!-- BUILDING DETAILS -->
+    {% if overview.project_type == 'building' or overview.project_type == 'apartment' or overview.project_type == 'commercial' or overview.project_type == 'industrial' %}
+
+    <div class="structure-section">
+        <h5><i class="bi bi-buildings me-2"></i>Building Specifications</h5>
+
+        {% if detail %}
+        <div class="structure-grid">
+
+            <div class="structure-item">
+                <span>Building Usage</span>
+                <strong>{{ detail.building_usage|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Plot Area</span>
+                <strong>{{ detail.plot_area_sqm|default:"Not specified" }}{% if detail.plot_area_sqm %} m²{% endif %}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Built-up Area</span>
+                <strong>{{ detail.built_up_area_sqm|default:"Not specified" }}{% if detail.built_up_area_sqm %} m²{% endif %}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Number of Floors</span>
+                <strong>{{ detail.number_of_floors|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Building Height</span>
+                <strong>{{ detail.building_height_m|default:"Not specified" }}{% if detail.building_height_m %} m{% endif %}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Total Units</span>
+                <strong>{{ detail.total_units|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Bedrooms</span>
+                <strong>{{ detail.bedrooms|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Bathrooms</span>
+                <strong>{{ detail.bathrooms|default:"Not specified" }}</strong>
+            </div>
+
+            <div class="structure-item">
+                <span>Parking Spaces</span>
+                <strong>{{ detail.parking_spaces|default:"Not specified" }}</strong>
+            </div>
+
+        </div>
+
+        {% if detail.unit_types %}
+        <div class="structure-description">
+            <span>Unit Types</span>
+            <p>{{ detail.unit_types }}</p>
+        </div>
+        {% endif %}
+
+        {% if detail.amenities %}
+        <div class="structure-description">
+            <span>Amenities</span>
+            <p>{{ detail.amenities }}</p>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <p class="text-secondary mb-0">Building specifications have not been added yet.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+
+    <!-- ROAD DETAILS -->
+    {% if overview.project_type == 'road' %}
+    <div class="structure-section">
+        <h5><i class="bi bi-signpost-2 me-2"></i>Road Specifications</h5>
+
+        {% if detail %}
+        <div class="structure-grid">
+            <div class="structure-item">
+                <span>Road Category</span>
+                <strong>{{ detail.road_category|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Road Length</span>
+                <strong>{{ detail.road_length_km|default:"Not specified" }}{% if detail.road_length_km %} km{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Road Width</span>
+                <strong>{{ detail.road_width_m|default:"Not specified" }}{% if detail.road_width_m %} m{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Total Road Area</span>
+                <strong>{{ detail.total_road_area_sqm|default:"Not specified" }}{% if detail.total_road_area_sqm %} m²{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Pavement Type</span>
+                <strong>{{ detail.pavement_type|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Pavement Material</span>
+                <strong>{{ detail.pavement_material|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Shoulder Width</span>
+                <strong>{{ detail.shoulder_width_m|default:"Not specified" }}{% if detail.shoulder_width_m %} m{% endif %}</strong>
+            </div>
+        </div>
+
+        {% if detail.drainage_details %}
+        <div class="structure-description">
+            <span>Drainage Details</span>
+            <p>{{ detail.drainage_details }}</p>
+        </div>
+        {% endif %}
+
+        {% if detail.culvert_details %}
+        <div class="structure-description">
+            <span>Culvert Details</span>
+            <p>{{ detail.culvert_details }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <p class="text-secondary mb-0">Road specifications have not been added yet.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+
+    <!-- BRIDGE DETAILS -->
+    {% if overview.project_type == 'bridge' %}
+    <div class="structure-section">
+        <h5><i class="bi bi-cone-striped me-2"></i>Bridge Specifications</h5>
+
+        {% if detail %}
+        <div class="structure-grid">
+            <div class="structure-item">
+                <span>Bridge Type</span>
+                <strong>{{ detail.bridge_type|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Bridge Length</span>
+                <strong>{{ detail.bridge_length_m|default:"Not specified" }}{% if detail.bridge_length_m %} m{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Bridge Width</span>
+                <strong>{{ detail.bridge_width_m|default:"Not specified" }}{% if detail.bridge_width_m %} m{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Number of Spans</span>
+                <strong>{{ detail.number_of_spans|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Number of Piers</span>
+                <strong>{{ detail.number_of_piers|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Deck Type</span>
+                <strong>{{ detail.deck_type|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Foundation Type</span>
+                <strong>{{ detail.foundation_type|default:"Not specified" }}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Design Load</span>
+                <strong>{{ detail.design_load_tonnes|default:"Not specified" }}{% if detail.design_load_tonnes %} tonnes{% endif %}</strong>
+            </div>
+        </div>
+
+        {% if detail.additional_details %}
+        <div class="structure-description">
+            <span>Additional Details</span>
+            <p>{{ detail.additional_details }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <p class="text-secondary mb-0">Bridge specifications have not been added yet.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+
+    <!-- RENOVATION DETAILS -->
+    {% if overview.project_type == 'renovation' %}
+    <div class="structure-section">
+        <h5><i class="bi bi-tools me-2"></i>Renovation Specifications</h5>
+
+        {% if detail %}
+        <div class="structure-grid">
+            <div class="structure-item">
+                <span>Existing Area</span>
+                <strong>{{ detail.existing_area_sqm|default:"Not specified" }}{% if detail.existing_area_sqm %} m²{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Renovation Area</span>
+                <strong>{{ detail.renovation_area_sqm|default:"Not specified" }}{% if detail.renovation_area_sqm %} m²{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Renovation Type</span>
+                <strong>{{ detail.renovation_type|default:"Not specified" }}</strong>
+            </div>
+        </div>
+
+        {% if detail.scope_of_work %}
+        <div class="structure-description">
+            <span>Scope of Work</span>
+            <p>{{ detail.scope_of_work }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <p class="text-secondary mb-0">Renovation specifications have not been added yet.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+
+    <!-- LANDSCAPING DETAILS -->
+    {% if overview.project_type == 'landscaping' %}
+    <div class="structure-section">
+        <h5><i class="bi bi-flower1 me-2"></i>Landscaping Specifications</h5>
+
+        {% if detail %}
+        <div class="structure-grid">
+            <div class="structure-item">
+                <span>Landscape Area</span>
+                <strong>{{ detail.landscape_area_sqm|default:"Not specified" }}{% if detail.landscape_area_sqm %} m²{% endif %}</strong>
+            </div>
+            <div class="structure-item">
+                <span>Landscape Type</span>
+                <strong>{{ detail.landscape_type|default:"Not specified" }}</strong>
+            </div>
+        </div>
+
+        {% if detail.pathway_details %}
+        <div class="structure-description">
+            <span>Pathway Details</span>
+            <p>{{ detail.pathway_details }}</p>
+        </div>
+        {% endif %}
+
+        {% if detail.planting_details %}
+        <div class="structure-description">
+            <span>Planting Details</span>
+            <p>{{ detail.planting_details }}</p>
+        </div>
+        {% endif %}
+
+        {% if detail.irrigation_details %}
+        <div class="structure-description">
+            <span>Irrigation Details</span>
+            <p>{{ detail.irrigation_details }}</p>
+        </div>
+        {% endif %}
+        {% else %}
+        <p class="text-secondary mb-0">Landscaping specifications have not been added yet.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+
+    <!-- OTHER PROJECT TYPE -->
+    {% if overview.project_type == 'other' %}
+    <div class="structure-section">
+        <h5><i class="bi bi-card-text me-2"></i>Additional Project Information</h5>
+        <p class="mb-0">
+            {{ overview.project_scope|default:"No additional specifications provided." }}
+        </p>
+    </div>
+    {% endif %}
+
+
+    <!-- DRAWINGS -->
+    {% if project.client_drawings or project.client_drawings_2d %}
+    <div class="structure-section">
+        <h5><i class="bi bi-file-earmark-image me-2"></i>2D Drawings</h5>
+
+        <div class="structure-files">
+            {% for drawing in project.client_drawings %}
+            <a href="{{ drawing.file.url }}" target="_blank" rel="noopener">
+                <i class="bi bi-file-earmark-pdf"></i>
+                <span>{{ drawing.title }}</span>
+                <i class="bi bi-box-arrow-up-right ms-auto"></i>
+            </a>
+            {% endfor %}
+
+            {% for drawing in project.client_drawings_2d %}
+            <a href="{{ drawing.file.url }}" target="_blank" rel="noopener">
+                <i class="bi bi-image"></i>
+                <span>{{ drawing.title }}</span>
+                <i class="bi bi-box-arrow-up-right ms-auto"></i>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+
+    <!-- 3D MODELS -->
+    {% if project.client_models_3d %}
+    <div class="structure-section">
+        <h5><i class="bi bi-box me-2"></i>3D Models</h5>
+
+        <div class="structure-files">
+            {% for model in project.client_models_3d %}
+            <a href="{{ model.file.url }}" target="_blank" rel="noopener">
+                <i class="bi bi-box"></i>
+                <span>{{ model.title }}</span>
+                <i class="bi bi-download ms-auto"></i>
+            </a>
+            {% endfor %}
+        </div>
+
+        <p class="small text-secondary mt-2 mb-0">
+            Select a model to open or download the uploaded 3D file.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endif %}
+{% endwith %}

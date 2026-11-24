@@ -1,0 +1,432 @@
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Project Issues | ArchitectPACE{% endblock %}
+
+{% block topbar_title %}Project Issues{% endblock %}
+
+{% block extra_css %}
+<style>
+    .issues-page {
+        color: #303630;
+    }
+
+    /* Page Heading */
+    .issues-page .page-heading {
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+    }
+
+    .issues-page .page-description {
+        color: #748064;
+        font-size: 14px;
+        margin-bottom: 26px;
+    }
+
+    /* Table */
+    .issues-table-wrapper {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        overflow: hidden;
+    }
+
+    .issues-table {
+        width: 100%;
+        margin-bottom: 0;
+        border-collapse: collapse;
+    }
+
+    .issues-table thead th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        padding: 15px 20px;
+        border-bottom: 1px solid #E9E5DC;
+        white-space: nowrap;
+    }
+
+    .issues-table tbody td {
+        padding: 0;
+        border-bottom: 1px solid #E9E5DC;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .issues-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .issues-table tbody tr {
+        transition: background 0.18s ease;
+    }
+
+    .issues-table tbody tr:hover {
+        background: #F8F7F3;
+    }
+
+    /* Clickable Cells */
+    .issues-cell-link {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 100%;
+        min-height: 82px;
+        padding: 17px 20px;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .issues-cell-link:hover {
+        color: inherit;
+    }
+
+    .issues-cell-link:focus-visible {
+        outline: 2px solid #59634F;
+        outline-offset: -3px;
+    }
+
+    /* Project Details */
+    .issues-project-code {
+        color: #A66C4E;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        margin-bottom: 5px;
+    }
+
+    .issues-project-name {
+        color: #303630;
+        font-size: 14px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        transition: color 0.18s ease;
+    }
+
+    .issues-cell-link:hover .issues-project-name {
+        color: #A66C4E;
+    }
+
+    /* Action */
+    .issues-open-link {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: color 0.18s ease;
+    }
+
+    .issues-open-link:hover {
+        color: #A66C4E;
+    }
+
+    /* Empty State */
+    .issues-empty {
+        padding: 55px 20px;
+        text-align: center;
+        color: #748064;
+    }
+
+    .issues-empty i {
+        font-size: 30px;
+        color: #A66C4E;
+        margin-bottom: 12px;
+    }
+
+    .issues-empty h6 {
+        color: #303630;
+    }
+
+    /* Pagination */
+    .issues-pagination {
+        margin-top: 22px;
+    }
+
+    .issues-pagination .pagination {
+        gap: 4px;
+    }
+
+    .issues-pagination .page-link {
+        color: #59634F;
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 0 !important;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: none;
+    }
+
+    .issues-pagination .page-link:hover {
+        color: #303630;
+        background: #F8F7F3;
+        border-color: #748064;
+    }
+
+    .issues-pagination .page-item.active .page-link {
+        color: #fff;
+        background: #59634F;
+        border-color: #59634F;
+    }
+
+    .issues-pagination .page-item.disabled .page-link {
+        color: #A8ADA2;
+        background: #F8F7F3;
+        border-color: #E9E5DC;
+    }
+
+    .issues-pagination-info {
+        color: #748064;
+        font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 767px) {
+        .issues-page .page-heading {
+            font-size: 21px;
+        }
+
+        .issues-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .issues-table {
+            min-width: 550px;
+        }
+
+        .issues-table thead th {
+            padding: 14px 15px;
+        }
+
+        .issues-cell-link {
+            min-height: 76px;
+            padding: 14px 15px;
+        }
+
+        .issues-pagination {
+            align-items: flex-start !important;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="container-fluid px-0 issues-page">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2 class="page-heading">
+            Project Issues
+        </h2>
+
+        <p class="page-description">
+            Select a project to view and manage its issues.
+        </p>
+    </div>
+
+
+    <!-- Projects Table -->
+    <div class="issues-table-wrapper">
+
+        <table class="issues-table">
+
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th style="width: 180px;" class="text-end">
+                        Action
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for project in projects %}
+
+                <tr>
+
+                    <!-- Project Column -->
+                    <td>
+                        <a
+                            href="{% url 'issues:issues_dashboard' project.id %}"
+                            class="issues-cell-link"
+                            aria-label="View issues for {{ project.name }}"
+                        >
+                            <div class="issues-project-code">
+                                Project Code:
+                                {{ project.project_code|default:project.id }}
+                            </div>
+
+                            <div class="issues-project-name">
+                                {{ project.name }}
+                            </div>
+                        </a>
+                    </td>
+
+
+                    <!-- Action Column -->
+                    <td>
+                        <a
+                            href="{% url 'issues:issues_dashboard' project.id %}"
+                            class="issues-cell-link issues-open-link"
+                        >
+                            View Issues
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+
+                {% empty %}
+
+                <!-- Empty State -->
+                <tr>
+                    <td colspan="2">
+
+                        <div class="issues-empty">
+
+                            <i class="bi bi-exclamation-diamond d-block"></i>
+
+                            <h6 class="fw-bold mb-2">
+                                No Projects Available
+                            </h6>
+
+                            <p class="mb-0">
+                                No projects are currently available for your account.
+                            </p>
+
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    {% if projects.has_other_pages %}
+
+    <div class="issues-pagination d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <!-- Pagination Information -->
+        <div class="issues-pagination-info">
+            Showing
+            <strong>{{ projects.start_index }}</strong>
+            –
+            <strong>{{ projects.end_index }}</strong>
+            of
+            <strong>{{ projects.paginator.count }}</strong>
+            projects
+        </div>
+
+
+        <!-- Pagination Controls -->
+        <nav aria-label="Project issues pagination">
+
+            <ul class="pagination pagination-sm mb-0">
+
+                <!-- Previous -->
+                {% if projects.has_previous %}
+
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="?page={{ projects.previous_page_number }}"
+                        aria-label="Previous page"
+                    >
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        <i class="bi bi-chevron-left"></i>
+                        Previous
+                    </span>
+                </li>
+
+                {% endif %}
+
+
+                <!-- Page Numbers -->
+                {% for num in projects.paginator.page_range %}
+
+                    {% if projects.number == num %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            {{ num }}
+                        </span>
+                    </li>
+
+                    {% else %}
+
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?page={{ num }}"
+                        >
+                            {{ num }}
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+                {% endfor %}
+
+
+                <!-- Next -->
+                {% if projects.has_next %}
+
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="?page={{ projects.next_page_number }}"
+                        aria-label="Next page"
+                    >
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        Next
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

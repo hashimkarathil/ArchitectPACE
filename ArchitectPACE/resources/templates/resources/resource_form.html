@@ -1,0 +1,194 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Add Resource | ArchitectPACE{% endblock %}
+{% block topbar_title %}Add Project Resource{% endblock %}
+
+{% block extra_css %}
+<style>
+    .resource-form-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .resource-form-card {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 8px;
+    }
+
+    .resource-form-card .card-header {
+        background: #F8F7F3;
+        border-bottom: 1px solid #E9E5DC;
+        padding: 20px 24px;
+    }
+
+    .resource-form-card .card-body {
+        padding: 28px 24px;
+    }
+
+    .resource-form-card .form-label {
+        color: #303630;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .resource-form-card .form-control,
+    .resource-form-card .form-select {
+        border-color: #D9D7CE;
+        border-radius: 5px;
+        padding: 10px 12px;
+    }
+
+    .resource-form-card .form-control:focus,
+    .resource-form-card .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 0.15rem rgba(116, 128, 100, .15);
+    }
+
+    .btn-studio {
+        background: #59634F;
+        color: #fff;
+        border: 1px solid #59634F;
+    }
+
+    .btn-studio:hover {
+        background: #303630;
+        color: #fff;
+    }
+
+    .form-section-title {
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 18px;
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="resource-form-wrapper">
+
+    <div class="mb-4">
+        <div class="text-muted small mb-1">
+            Project / {{ project.name }}
+        </div>
+        <h4 class="fw-bold mb-1">Add Resource</h4>
+        <p class="text-muted mb-0">
+            Add materials, equipment, tools or other project supplies.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card resource-form-card">
+        <div class="card-header">
+            <h6 class="fw-bold mb-1">Resource Information</h6>
+            <small class="text-muted">
+                Project: {{ project.name }}
+            </small>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <h6 class="form-section-title">Basic Details</h6>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Resource Name *</label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Resource Type *</label>
+                        {{ form.resource_type }}
+                        {{ form.resource_type.errors }}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        {{ form.description }}
+                        {{ form.description.errors }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Unit *</label>
+                        {{ form.unit }}
+                        {{ form.unit.errors }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Supplier</label>
+                        {{ form.supplier }}
+                        {{ form.supplier.errors }}
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <h6 class="form-section-title">Opening Stock & Cost</h6>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Opening Quantity *</label>
+                        {{ form.quantity }}
+                        {{ form.quantity.errors }}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Minimum Stock *</label>
+                        {{ form.minimum_stock }}
+                        {{ form.minimum_stock.errors }}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Unit Cost (₹) *</label>
+                        {{ form.unit_cost }}
+                        {{ form.unit_cost.errors }}
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{% url 'resources:resources_dashboard' project.id %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-studio px-4">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add Resource
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

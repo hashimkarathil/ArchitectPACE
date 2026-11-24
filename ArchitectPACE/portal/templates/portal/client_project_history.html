@@ -1,0 +1,1079 @@
+
+{% extends 'portal/base_client.html' %}
+
+{% block page_title %}Project History{% endblock %}
+{% block topbar_title %}Project History{% endblock %}
+
+{% block extra_css %}
+<style>
+    .history-heading {
+        color: #17243d;
+        font-weight: 750;
+    }
+
+    .history-subtitle {
+        color: #64748b;
+    }
+
+    .history-panel {
+        background: #fff;
+        border: 1px solid #e5eaf1;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+    }
+
+    .history-stat {
+        background: #fff;
+        border: 1px solid #e5eaf1;
+        border-radius: 15px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .history-stat-label {
+        color: #64748b;
+        font-size: .86rem;
+        margin-bottom: 8px;
+    }
+
+    .history-stat-value {
+        color: #17243d;
+        font-size: 1.6rem;
+        font-weight: 750;
+    }
+
+    /* Search */
+
+    .project-search-wrapper {
+        position: relative;
+    }
+
+    .project-search-wrapper .input-group-text {
+        background: #fff;
+        border-color: #dfe5ed;
+        color: #64748b;
+    }
+
+    .project-search-wrapper .form-control {
+        border-color: #dfe5ed;
+        padding: 11px 13px;
+        font-size: .88rem;
+        box-shadow: none;
+    }
+
+    .project-search-wrapper .form-control:focus {
+        border-color: #8098bd;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+    }
+
+    .search-count {
+        color: #64748b;
+        font-size: .82rem;
+    }
+
+    /* Project table */
+
+    .project-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .history-project-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-bottom: 0;
+    }
+
+    .history-project-table thead th {
+        background: #f5f7fa;
+        color: #64748b;
+        font-size: .76rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .45px;
+        padding: 15px 17px;
+        border-bottom: 1px solid #e5eaf1;
+        white-space: nowrap;
+    }
+
+    .history-project-table tbody td {
+        padding: 17px;
+        border-bottom: 1px solid #edf0f4;
+        vertical-align: middle;
+    }
+
+    .history-project-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .clickable-project-row {
+        cursor: pointer;
+        transition: background .2s ease;
+    }
+
+    .clickable-project-row:hover {
+        background: #f5f8fc;
+    }
+
+    .clickable-project-row:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+    }
+
+    .clickable-project-row.selected {
+        background: #edf4ff;
+    }
+
+    .clickable-project-row.selected td:first-child {
+        box-shadow: inset 3px 0 0 #2563eb;
+    }
+
+    .project-name {
+        color: #17243d;
+        font-weight: 700;
+        font-size: .94rem;
+    }
+
+    .project-code {
+        color: #64748b;
+        font-size: .82rem;
+        font-weight: 600;
+    }
+
+    .project-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 11px;
+        border-radius: 30px;
+        font-size: .75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .project-status.completed {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .project-status.ongoing {
+        color: #1d4ed8;
+        background: #dbeafe;
+    }
+
+    .project-status.on_hold {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .project-status.planning {
+        color: #475569;
+        background: #e2e8f0;
+    }
+
+    .project-status.cancelled {
+        color: #991b1b;
+        background: #fee2e2;
+    }
+
+    .view-history-link {
+        color: #243b64;
+        font-size: .82rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .clickable-project-row:hover .view-history-link {
+        color: #2563eb;
+    }
+
+    .selected-project-label {
+        color: #2563eb;
+        font-size: .72rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    /* Pagination */
+
+    .project-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 18px;
+        margin-top: 4px;
+        border-top: 1px solid #edf0f4;
+    }
+
+    .pagination-info {
+        color: #64748b;
+        font-size: .82rem;
+    }
+
+    .pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .pagination-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        background: #fff;
+        color: #475569;
+        font-size: .82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+
+    .pagination-btn.active {
+        background: #243b64;
+        border-color: #243b64;
+        color: #fff;
+    }
+
+    .pagination-btn:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+    }
+
+    .pagination-ellipsis {
+        color: #94a3b8;
+        padding: 0 3px;
+        font-size: .85rem;
+    }
+
+    /* Empty states */
+
+    .empty-history {
+        padding: 38px 16px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .no-search-results {
+        display: none;
+    }
+
+    /* Stage cards */
+
+    .stage-card {
+        border: 1px solid #e5eaf1;
+        border-radius: 13px;
+        padding: 18px;
+        margin-bottom: 13px;
+    }
+
+    .stage-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .stage-progress {
+        height: 8px;
+        border-radius: 20px;
+        background: #e9eef5;
+        overflow: hidden;
+    }
+
+    .stage-progress .progress-bar {
+        border-radius: 20px;
+    }
+
+    .stage-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 30px;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    .stage-status.completed {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .stage-status.in_progress {
+        color: #1d4ed8;
+        background: #dbeafe;
+    }
+
+    .stage-status.on_hold {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .stage-status.not_started {
+        color: #475569;
+        background: #e2e8f0;
+    }
+
+    /* Progress timeline */
+
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline::before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        bottom: 8px;
+        width: 2px;
+        background: #dbe4f0;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding: 0 0 24px 12px;
+    }
+
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -28px;
+        top: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 4px solid #dbeafe;
+        background: #2563eb;
+    }
+
+    .timeline-card {
+        border: 1px solid #e5eaf1;
+        border-radius: 12px;
+        padding: 17px;
+        background: #fff;
+    }
+
+    @media (max-width: 576px) {
+        .history-panel {
+            padding: 16px;
+        }
+
+        .history-stat {
+            padding: 15px;
+        }
+
+        .history-stat-value {
+            font-size: 1.35rem;
+        }
+
+        .project-pagination {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .pagination-controls {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block client_content %}
+<div class="container-fluid px-0">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <h2 class="history-heading mb-2">Project History</h2>
+        <p class="history-subtitle mb-0">
+            Track project stages, previous progress updates and completion status.
+        </p>
+    </div>
+
+
+    <!-- Project Selection Table -->
+    <div class="history-panel">
+
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-2 mb-3">
+
+            <div>
+                <h5 class="fw-bold mb-1">Your Projects</h5>
+                <p class="history-subtitle small mb-0">
+                    Click any project to view its progress history.
+                </p>
+            </div>
+
+            <span class="badge rounded-pill text-bg-light border px-3 py-2">
+                {{ projects|length }} Project{{ projects|length|pluralize }}
+            </span>
+
+        </div>
+
+
+        {% if projects %}
+
+        <!-- Search -->
+        <div class="row g-2 align-items-center mb-3">
+
+            <div class="col-12 col-md-7 col-lg-6">
+                <div class="input-group project-search-wrapper">
+
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="search"
+                           id="projectSearch"
+                           class="form-control"
+                           placeholder="Search project name, code or status..."
+                           autocomplete="off"
+                           aria-label="Search projects">
+
+                </div>
+            </div>
+
+            <div class="col-12 col-md-5 col-lg-6 text-md-end">
+                <span class="search-count" id="projectSearchCount">
+                    Showing {{ projects|length }} projects
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- Table -->
+        <div class="project-table-wrapper">
+
+            <table class="history-project-table">
+
+                <thead>
+                    <tr>
+                        <th style="width: 42%;">Project Name</th>
+                        <th style="width: 22%;">Project Code</th>
+                        <th style="width: 18%;">Status</th>
+                        <th class="text-end" style="width: 18%;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="projectTableBody">
+
+                    {% for project in projects %}
+
+                    <tr class="clickable-project-row
+                        {% if selected_project_id == project.id|stringformat:'s' %}selected{% endif %}"
+                        onclick="window.location.href=this.dataset.url"
+                        role="link"
+                        tabindex="0"
+                        data-search="{{ project.name|lower }} {{ project.project_code|default:''|lower }} {{ project.status|lower }}"
+                        data-url="{% url 'client_project_history_detail' project.id %}">
+
+                        <td>
+                            <div class="project-name">
+                                {{ project.name }}
+                            </div>
+
+                            {% if selected_project_id == project.id|stringformat:'s' %}
+                            <div class="selected-project-label mt-1">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Currently selected
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="project-code">
+                                {% if project.project_code %}
+                                    {{ project.project_code }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="project-status {{ project.status }}">
+                                {{ project.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td class="text-end">
+                            <span class="view-history-link">
+                                View History
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    <!-- No Search Results -->
+                    <tr id="noSearchResults" class="no-search-results">
+                        <td colspan="4">
+                            <div class="empty-history">
+                                <i class="bi bi-search fs-2 d-block mb-2"></i>
+                                <h6 class="fw-bold">No matching projects found</h6>
+                                <p class="mb-0">
+                                    Try searching with another project name, code or status.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Pagination -->
+        <div class="project-pagination" id="projectPagination">
+
+            <div class="pagination-info" id="paginationInfo">
+                Showing 0 projects
+            </div>
+
+            <div class="pagination-controls" id="paginationControls">
+
+                <button type="button"
+                        class="pagination-btn"
+                        id="previousPage"
+                        aria-label="Previous page">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <div id="pageNumbers"
+                     class="d-flex align-items-center gap-1">
+                </div>
+
+                <button type="button"
+                        class="pagination-btn"
+                        id="nextPage"
+                        aria-label="Next page">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-history">
+            <i class="bi bi-building fs-1 d-block mb-3"></i>
+            <h6 class="fw-bold">No projects available</h6>
+            <p class="mb-0">
+                Projects associated with your client account will appear here.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    {% if selected_project %}
+
+    <!-- Selected Project Summary -->
+    <div class="history-panel">
+
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-start gap-3 mb-4">
+
+            <div>
+                <span class="small text-muted">Selected Project</span>
+
+                <h4 class="fw-bold mb-1">
+                    {{ selected_project.name }}
+                </h4>
+
+                {% if selected_project.project_code %}
+                <span class="text-muted small">
+                    Project Code: {{ selected_project.project_code }}
+                </span>
+                {% endif %}
+            </div>
+
+            <a href="{% url 'project_detail' selected_project.id %}"
+               class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-building me-1"></i>
+                Project Details
+            </a>
+
+        </div>
+
+
+        <!-- Project Statistics -->
+        <div class="row g-3">
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="history-stat">
+
+                    <div class="history-stat-label">
+                        Overall Progress
+                    </div>
+
+                    <div class="history-stat-value">
+                        {{ selected_project.progress|default:0 }}%
+                    </div>
+
+                    <div class="progress stage-progress mt-3">
+                        <div class="progress-bar bg-primary"
+                             data-progress="{{ selected_project.progress|default:0 }}">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="history-stat">
+
+                    <div class="history-stat-label">
+                        Visible Stages
+                    </div>
+
+                    <div class="history-stat-value">
+                        {{ stages|length }}
+                    </div>
+
+                    <div class="small text-muted mt-2">
+                        Stages available to you
+                    </div>
+
+                </div>
+            </div>
+
+
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="history-stat">
+
+                    <div class="history-stat-label">
+                        Progress Updates
+                    </div>
+
+                    <div class="history-stat-value">
+                        {{ history_updates|length }}
+                    </div>
+
+                    <div class="small text-muted mt-2">
+                        Recorded history entries
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Project Stage Progress -->
+    <div class="history-panel">
+
+        <h5 class="fw-bold mb-1">Project Stage Progress</h5>
+
+        <p class="history-subtitle small mb-4">
+            Current status of each stage visible to the client.
+        </p>
+
+        {% for stage in stages %}
+
+        <div class="stage-card">
+
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-start gap-2 mb-3">
+
+                <div>
+                    <h6 class="fw-bold mb-1">
+                        {{ forloop.counter }}. {{ stage.name }}
+                    </h6>
+
+                    {% if stage.description %}
+                    <p class="small text-muted mb-0">
+                        {{ stage.description|truncatechars:180 }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <span class="stage-status {{ stage.status }}">
+                    {{ stage.get_status_display }}
+                </span>
+
+            </div>
+
+
+            <div class="d-flex justify-content-between small mb-2">
+                <span class="text-muted">Stage Progress</span>
+                <strong>{{ stage.progress }}%</strong>
+            </div>
+
+            <div class="progress stage-progress">
+                <div class="progress-bar
+                    {% if stage.status == 'completed' %}bg-success
+                    {% elif stage.status == 'on_hold' %}bg-warning
+                    {% else %}bg-primary{% endif %}"
+                    data-progress="{{ stage.progress }}">
+                </div>
+            </div>
+
+
+            <div class="d-flex flex-wrap gap-3 mt-3 small text-muted">
+
+                {% if stage.start_date %}
+                <span>
+                    <i class="bi bi-calendar-event me-1"></i>
+                    Started: {{ stage.start_date|date:"d M Y" }}
+                </span>
+                {% endif %}
+
+                {% if stage.end_date %}
+                <span>
+                    <i class="bi bi-calendar-check me-1"></i>
+                    End date: {{ stage.end_date|date:"d M Y" }}
+                </span>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-history">
+            <i class="bi bi-list-check fs-1 d-block mb-3"></i>
+            <h6 class="fw-bold">No visible stages yet</h6>
+            <p class="mb-0">
+                Project stages will appear here when they are available to clients.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Progress Update Timeline -->
+    <div class="history-panel">
+
+        <h5 class="fw-bold mb-1">Progress Update Timeline</h5>
+
+        <p class="history-subtitle small mb-4">
+            Previous progress updates recorded by the project team.
+        </p>
+
+        {% if history_updates %}
+
+        <div class="timeline">
+
+            {% for update in history_updates %}
+
+            <div class="timeline-item">
+
+                <div class="timeline-dot"></div>
+
+                <div class="timeline-card">
+
+                    <div class="d-flex flex-wrap justify-content-between
+                                align-items-start gap-2 mb-3">
+
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                {{ update.stage.name }}
+                            </h6>
+
+                            <div class="small text-muted">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ update.update_date|date:"d M Y" }}
+                            </div>
+                        </div>
+
+                        <span class="badge rounded-pill text-bg-primary">
+                            {{ update.progress }}% Progress
+                        </span>
+
+                    </div>
+
+
+                    <div class="progress stage-progress mb-3">
+                        <div class="progress-bar bg-primary"
+                             data-progress="{{ update.progress }}">
+                        </div>
+                    </div>
+
+
+                    {% if update.remarks %}
+
+                    <div class="small">
+                        <strong>Remarks:</strong>
+                        {{ update.remarks|linebreaksbr }}
+                    </div>
+
+                    {% else %}
+
+                    <div class="small text-muted">
+                        No additional remarks recorded.
+                    </div>
+
+                    {% endif %}
+
+
+                    {% if update.updated_by %}
+
+                    <div class="small text-muted mt-3">
+                        <i class="bi bi-person me-1"></i>
+                        Updated by:
+                        {{ update.updated_by.get_full_name|default:update.updated_by.username }}
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-history">
+            <i class="bi bi-clock-history fs-1 d-block mb-3"></i>
+            <h6 class="fw-bold">No progress history recorded</h6>
+            <p class="mb-0">
+                Updates will appear here after the project team records progress.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Progress bars
+    document.querySelectorAll('[data-progress]').forEach(function (bar) {
+        const value = Number(bar.dataset.progress || 0);
+        const safeValue = Math.min(100, Math.max(0, value));
+        bar.style.width = safeValue + '%';
+    });
+
+
+    // Project table search and pagination
+    (function () {
+        const searchInput = document.getElementById('projectSearch');
+
+        if (!searchInput) {
+            return;
+        }
+
+        const rows = Array.from(
+            document.querySelectorAll('.clickable-project-row')
+        );
+
+        const noResults = document.getElementById('noSearchResults');
+        const searchCount = document.getElementById('projectSearchCount');
+        const paginationInfo = document.getElementById('paginationInfo');
+        const paginationControls = document.getElementById('paginationControls');
+        const pageNumbers = document.getElementById('pageNumbers');
+        const previousButton = document.getElementById('previousPage');
+        const nextButton = document.getElementById('nextPage');
+
+        const rowsPerPage = 5;
+
+        let currentPage = 1;
+        let filteredRows = rows.slice();
+
+        function getTotalPages() {
+            return Math.ceil(filteredRows.length / rowsPerPage);
+        }
+
+        function createPageButton(page, active) {
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'pagination-btn' + (active ? ' active' : '');
+            button.textContent = page;
+            button.setAttribute('aria-label', 'Page ' + page);
+
+            if (active) {
+                button.setAttribute('aria-current', 'page');
+            }
+
+            button.addEventListener('click', function () {
+                currentPage = page;
+                renderTable();
+            });
+
+            return button;
+        }
+
+        function createEllipsis() {
+            const span = document.createElement('span');
+            span.className = 'pagination-ellipsis';
+            span.textContent = '...';
+            return span;
+        }
+
+        function renderPageNumbers(totalPages) {
+            pageNumbers.innerHTML = '';
+
+            if (totalPages <= 1) {
+                return;
+            }
+
+            let pages = [];
+
+            if (totalPages <= 5) {
+                for (let i = 1; i <= totalPages; i++) {
+                    pages.push(i);
+                }
+            } else {
+                pages.push(1);
+
+                if (currentPage > 3) {
+                    pages.push('ellipsis-left');
+                }
+
+                const start = Math.max(2, currentPage - 1);
+                const end = Math.min(totalPages - 1, currentPage + 1);
+
+                for (let i = start; i <= end; i++) {
+                    pages.push(i);
+                }
+
+                if (currentPage < totalPages - 2) {
+                    pages.push('ellipsis-right');
+                }
+
+                pages.push(totalPages);
+            }
+
+            pages.forEach(function (page) {
+                if (typeof page === 'string') {
+                    pageNumbers.appendChild(createEllipsis());
+                } else {
+                    pageNumbers.appendChild(
+                        createPageButton(page, page === currentPage)
+                    );
+                }
+            });
+        }
+
+        function renderTable() {
+            const totalItems = filteredRows.length;
+            const totalPages = getTotalPages();
+
+            if (totalPages === 0) {
+                currentPage = 1;
+            } else if (currentPage > totalPages) {
+                currentPage = totalPages;
+            }
+
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = Math.min(
+                startIndex + rowsPerPage,
+                totalItems
+            );
+
+            rows.forEach(function (row) {
+                row.style.display = 'none';
+            });
+
+            filteredRows.slice(startIndex, endIndex).forEach(function (row) {
+                row.style.display = '';
+            });
+
+            noResults.style.display = totalItems === 0 ? '' : 'none';
+
+            if (totalItems === 0) {
+                searchCount.textContent = 'Showing 0 projects';
+                paginationInfo.textContent = 'No projects found';
+            } else {
+                searchCount.textContent =
+                    'Showing ' + totalItems + ' of ' + rows.length + ' projects';
+
+                paginationInfo.textContent =
+                    'Showing ' + (startIndex + 1) + '–' +
+                    endIndex + ' of ' + totalItems + ' projects';
+            }
+
+            previousButton.disabled = currentPage <= 1;
+            nextButton.disabled = currentPage >= totalPages || totalPages === 0;
+
+            renderPageNumbers(totalPages);
+
+            paginationControls.style.display =
+                totalPages > 1 ? 'flex' : 'none';
+        }
+
+        function filterProjects() {
+            const query = searchInput.value.trim().toLowerCase();
+
+            filteredRows = rows.filter(function (row) {
+                const searchableText = row.dataset.search || '';
+                return searchableText.includes(query);
+            });
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        searchInput.addEventListener('input', filterProjects);
+
+        previousButton.addEventListener('click', function () {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        });
+
+        nextButton.addEventListener('click', function () {
+            if (currentPage < getTotalPages()) {
+                currentPage++;
+                renderTable();
+            }
+        });
+
+        // Keyboard accessibility for clickable rows
+        rows.forEach(function (row) {
+            row.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    window.location.href = row.dataset.url;
+                }
+            });
+        });
+
+        // Initial table rendering
+        renderTable();
+
+    })();
+</script>
+{% endblock %}

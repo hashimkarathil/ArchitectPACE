@@ -1,0 +1,594 @@
+
+{% extends 'portal/base_client.html' %}
+
+{% block page_title %}My Profile{% endblock %}
+{% block topbar_title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.profile-page {
+    max-width: 1200px;
+    margin: auto;
+    color: #12332b;
+    font-size: .9rem;
+}
+
+.profile-heading {
+    margin-bottom: 20px;
+}
+
+.profile-heading h2 {
+    font-family: "Familjen Grotesk", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.profile-heading p {
+    color: #62736c;
+    font-size: .85rem;
+    margin: 0;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.profile-card {
+    background: #fbfcfa;
+    border: 1px solid #d5dbd3;
+    border-radius: 5px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.card-heading {
+    padding: 13px 17px;
+    border-bottom: 1px solid #d5dbd3;
+    background: #f8faf7;
+}
+
+.card-heading h5 {
+    font-family: "Familjen Grotesk", sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.card-heading h5 i {
+    font-size: .9rem;
+}
+
+.card-heading p {
+    color: #62736c;
+    font-size: .78rem;
+    margin: 3px 0 0;
+}
+
+.card-body {
+    padding: 18px;
+}
+
+.profile-intro {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    background: #12332b;
+    color: white;
+    font-family: "Familjen Grotesk", sans-serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    border-radius: 5px;
+    flex-shrink: 0;
+    object-fit: cover;
+    overflow: hidden;
+}
+
+.profile-photo-wrapper {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+}
+
+.profile-photo-wrapper .profile-avatar {
+    width: 64px;
+    height: 64px;
+}
+
+.profile-photo-edit {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: #d99a00;
+    color: #12332b;
+    border: 2px solid #fbfcfa;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: .7rem;
+}
+
+.profile-name {
+    font-weight: 700;
+    font-size: .82rem;
+    line-height: 1.1;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-email {
+    color: #62736c;
+    font-size: .82rem;
+    overflow-wrap: anywhere;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    margin-top: 8px;
+    background: #e7f3e9;
+    color: #28643a;
+    border-radius: 4px;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.status-pill i {
+    font-size: .7rem;
+}
+
+.status-pill.pending {
+    background: #fff3d9;
+    color: #946300;
+}
+
+.status-pill.inactive {
+    background: #fbe5e5;
+    color: #a52b2b;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.info-item label {
+    display: block;
+    color: #62736c;
+    font-size: .76rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.info-value {
+    min-height: 37px;
+    padding: 8px 10px;
+    background: #f1f3ef;
+    border: 1px solid #d5dbd3;
+    border-radius: 4px;
+    font-size: .83rem;
+    overflow-wrap: anywhere;
+}
+
+.side-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e9e3;
+}
+
+.side-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.side-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: #edf1eb;
+    color: #59634f;
+    border-radius: 4px;
+    font-size: .9rem;
+}
+
+.side-item h6 {
+    font-size: .83rem;
+    font-weight: 700;
+    margin: 0 0 3px;
+}
+
+.side-item p {
+    color: #62736c;
+    font-size: .77rem;
+    line-height: 1.45;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.about-box {
+    background: #12332b;
+    color: white;
+    padding: 18px;
+    border-radius: 5px;
+}
+
+.about-box .about-icon {
+    font-size: 1.25rem;
+    color: #d99a00;
+    margin-bottom: 9px;
+}
+
+.about-box h5 {
+    font-family: "Familjen Grotesk", sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.about-box p {
+    color: #c3d6cf;
+    font-size: .82rem;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.about-box small {
+    font-size: .76rem;
+}
+
+.activity-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e5e9e3;
+    font-size: .82rem;
+}
+
+.activity-row:last-child {
+    border-bottom: 0;
+}
+
+.activity-row span:first-child {
+    color: #62736c;
+}
+
+.activity-row strong {
+    font-size: .82rem;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-body {
+        padding: 15px;
+    }
+
+    .card-heading {
+        padding: 12px 15px;
+    }
+
+    .profile-heading h2 {
+        font-size: 1.25rem;
+    }
+
+    .profile-avatar,
+    .profile-photo-wrapper,
+    .profile-photo-wrapper .profile-avatar {
+        width: 58px;
+        height: 58px;
+    }
+
+    .profile-avatar {
+        font-size: 1.5rem;
+    }
+
+    .profile-name {
+        font-size: 1rem;
+    }
+
+    .profile-email {
+        font-size: .78rem;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block client_content %}
+
+<div class="profile-page">
+
+    <div class="profile-heading">
+        <h2>My Profile</h2>
+        <p>Manage your personal information and account details.</p>
+    </div>
+
+    <div class="profile-layout">
+
+        <!-- LEFT COLUMN -->
+        <div>
+
+            <!-- Profile Overview -->
+            <div class="profile-card">
+                <div class="card-body">
+
+                    <div class="profile-intro">
+
+                        <div class="profile-photo-wrapper">
+
+                            {% if client.profile_photo %}
+                                <img
+                                    src="{{ client.profile_photo.url }}"
+                                    alt="Profile Photo"
+                                    class="profile-avatar"
+                                    id="profilePhotoPreview">
+                            {% else %}
+                                <div class="profile-avatar" id="profilePhotoPreview">
+                                    {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+                        <div>
+                            <div class="profile-name">
+                                {{ request.user.get_full_name|default:request.user.username }}
+                            </div>
+
+                            <div class="profile-email">
+                                {{ request.user.email|default:"Email not provided" }}
+                            </div>
+
+                            {% if client.is_active and client.access_status == 'approved' %}
+                                <span class="status-pill">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Active Client
+                                </span>
+                            {% elif client.access_status == 'pending' %}
+                                <span class="status-pill pending">
+                                    <i class="bi bi-clock-fill"></i>
+                                    Approval Pending
+                                </span>
+                            {% else %}
+                                <span class="status-pill inactive">
+                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                    Account Inactive
+                                </span>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="profile-card">
+
+                <div class="card-heading">
+                    <h5><i class="bi bi-person-lines-fill me-2"></i>Personal Information</h5>
+                    <p>Your registered personal details</p>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="info-grid">
+
+                        <div class="info-item">
+                            <label>First Name</label>
+                            <div class="info-value">
+                                {{ request.user.first_name|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <label>Last Name</label>
+                            <div class="info-value">
+                                {{ request.user.last_name|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <label>Email Address</label>
+                            <div class="info-value">
+                                {{ request.user.email|default:"Not provided" }}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <label>Username</label>
+                            <div class="info-value">
+                                {{ request.user.username }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Account Activity -->
+            <div class="profile-card">
+
+                <div class="card-heading">
+                    <h5><i class="bi bi-clock-history me-2"></i>Account Activity</h5>
+                    <p>Your account activity information</p>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="activity-row">
+                        <span>Member Since</span>
+                        <strong>{{ request.user.date_joined|date:"d M Y" }}</strong>
+                    </div>
+
+                    <div class="activity-row">
+                        <span>Last Login</span>
+                        <strong>
+                            {% if request.user.last_login %}
+                                {{ request.user.last_login|date:"d M Y, h:i A" }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="activity-row">
+                        <span>Account Status</span>
+                        <strong>{{ client.access_status|default:"Unknown"|title }}</strong>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT COLUMN -->
+        <div>
+
+            <!-- Account Settings -->
+            <div class="profile-card">
+
+                <div class="card-heading">
+                    <h5><i class="bi bi-gear me-2"></i>Account Settings</h5>
+                    <p>Important account information</p>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="side-item">
+                        <div class="side-icon">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <div>
+                            <h6>Account Security</h6>
+                            <p>Your account is protected by your login credentials. Never share your password.</p>
+                        </div>
+                    </div>
+
+                    <div class="side-item">
+                        <div class="side-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                        <div>
+                            <h6>Registered Email</h6>
+                            <p>{{ request.user.email|default:"No email registered" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="side-item">
+                        <div class="side-icon">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <div>
+                            <h6>Client Access</h6>
+                            <p>Your portal access is managed by the project administrator.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- About ArchitectPACE -->
+            <div class="about-box mb-4">
+
+                <div class="about-icon">
+                    <i class="bi bi-buildings"></i>
+                </div>
+
+                <h5>About ArchitectPACE</h5>
+
+                <p>
+                    ArchitectPACE is your project management portal.
+                    Stay connected with your project team and follow
+                    your project progress from one place.
+                </p>
+
+                <hr style="border-color:rgba(255,255,255,.2);">
+
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-check2-circle" style="color:#d99a00;"></i>
+                    <small>Project progress updates</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <i class="bi bi-check2-circle" style="color:#d99a00;"></i>
+                    <small>Project documents and media</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <i class="bi bi-check2-circle" style="color:#d99a00;"></i>
+                    <small>Invoices and payment history</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <i class="bi bi-check2-circle" style="color:#d99a00;"></i>
+                    <small>Communication with your team</small>
+                </div>
+
+            </div>
+
+
+            <!-- Profile Help -->
+            <div class="profile-card">
+
+                <div class="card-heading">
+                    <h5><i class="bi bi-headset me-2"></i>Need Assistance?</h5>
+                    <p>We're here to help</p>
+                </div>
+
+                <div class="card-body">
+
+                    <p class="text-muted mb-0" style="font-size:.9rem;line-height:1.6;">
+                        If your registered information needs to be corrected
+                        or you need assistance with your account, contact
+                        your project administrator.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

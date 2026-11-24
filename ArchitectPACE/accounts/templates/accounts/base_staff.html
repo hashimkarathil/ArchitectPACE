@@ -1,0 +1,983 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#001D39">
+
+    <title>
+        {% block page_title %}{{ dashboard_title|default:"Staff Workspace" }}{% endblock %}
+        | ArchitectPACE
+    </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Central Theme -->
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+
+    <!-- Staff Workspace Layout -->
+    <link rel="stylesheet" href="{% static 'css/staff.css' %}">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- ArchitectPACE Deep Ocean Blue theme (self-contained, loads after theme.css / staff.css) -->
+
+<style id="ap-theme">
+:root {
+    /* ArchitectPACE — Warm Architectural Palette */
+    --ap-navy: #252C28;
+    --ap-deep: #303630;
+    --ap-steel: #697665;
+    --ap-teal: #697665;
+    --ap-sea: #858A83;
+    --ap-sky: #AD845B;
+    --ap-pale: #E6E2D9;
+
+    --ap-page: #F6F4EF;
+    --ap-page-grad: none;
+    --ap-surface: #FFFFFF;
+    --ap-surface-muted: #F1EFE9;
+    --ap-line: #E6E2D9;
+    --ap-line-strong: #D2CDC1;
+    --ap-text: #252C28;
+    --ap-muted: #858A83;
+    --ap-accent: #697665;
+    --ap-accent-hover: #53604F;
+    --ap-link: #59634F;
+    --ap-track: #E6E2D9;
+    --ap-hero: #252C28;
+
+    --ap-sidebar-bg: #252C28;
+    --ap-sidebar-line: rgba(255,255,255,.10);
+    --ap-topbar-bg: #F6F4EF;
+    --ap-topbar-shadow: none;
+
+    --ap-shadow: 0 4px 14px rgba(37,44,40,.055);
+    --ap-panel-shadow: 0 1px 3px rgba(37,44,40,.035);
+    --ap-panel-accent: transparent;
+    --ap-card-tint: none;
+
+    --ap-icon-bg: #F1EFE9;
+    --ap-icon-fg: #697665;
+    --ap-icon-border: #E6E2D9;
+
+    --st-planning: #858A83;
+    --st-ongoing: #697665;
+    --st-completed: #52816A;
+    --st-hold: #AD845B;
+    --st-other: #B66B61;
+
+    --badge-planning-bg: #F1EFE9;
+    --badge-planning-fg: #69716A;
+    --badge-ongoing-bg: #E8EDE6;
+    --badge-ongoing-fg: #53604F;
+    --badge-completed-bg: #E5EEE8;
+    --badge-completed-fg: #426C56;
+    --badge-hold-bg: #F3EDE3;
+    --badge-hold-fg: #8D6943;
+    --badge-other-bg: #F4E8E5;
+    --badge-other-fg: #9B554D;
+
+    /* Existing theme.css compatibility */
+    --page-bg: var(--ap-page);
+    --surface: var(--ap-surface);
+    --surface-muted: var(--ap-surface-muted);
+    --border: var(--ap-line);
+    --border-dark: var(--ap-line-strong);
+    --text-main: var(--ap-text);
+    --text-muted: var(--ap-muted);
+    --accent: var(--ap-accent);
+    --accent-hover: var(--ap-accent-hover);
+    --shadow-sm: var(--ap-shadow);
+
+    --bs-body-bg: var(--ap-page);
+    --bs-body-color: var(--ap-text);
+    --bs-border-color: var(--ap-line);
+    --bs-link-color: var(--ap-link);
+    --bs-link-hover-color: var(--ap-accent-hover);
+}
+
+/* Dark mode */
+html[data-theme="dark"] {
+    --ap-page: #1D231F;
+    --ap-page-grad: none;
+    --ap-surface: #272E29;
+    --ap-surface-muted: #303831;
+    --ap-line: #3A423B;
+    --ap-line-strong: #4B554C;
+    --ap-text: #EAE9E2;
+    --ap-muted: #A5AA9F;
+    --ap-accent: #A0AA96;
+    --ap-accent-hover: #B8C1AE;
+    --ap-link: #C1C9B8;
+    --ap-track: #3A423B;
+    --ap-hero: #252C28;
+
+    --ap-sidebar-bg: #191F1B;
+    --ap-sidebar-line: rgba(255,255,255,.08);
+    --ap-topbar-bg: #252C28;
+    --ap-topbar-shadow: none;
+
+    --ap-shadow: 0 5px 18px rgba(0,0,0,.16);
+    --ap-panel-shadow: none;
+    --ap-icon-bg: #303831;
+    --ap-icon-fg: #C1C9B8;
+    --ap-icon-border: #3A423B;
+
+    --st-planning: #A5AA9F;
+    --st-ongoing: #A0AA96;
+    --st-completed: #78A88B;
+    --st-hold: #C49A6C;
+    --st-other: #D18A80;
+
+    --badge-planning-bg: #353D37;
+    --badge-planning-fg: #C4C8BE;
+    --badge-ongoing-bg: #354137;
+    --badge-ongoing-fg: #C2CEB8;
+    --badge-completed-bg: #304438;
+    --badge-completed-fg: #A8D0B5;
+    --badge-hold-bg: #463B2E;
+    --badge-hold-fg: #E1C29B;
+    --badge-other-bg: #493532;
+    --badge-other-fg: #E5B3AA;
+}
+
+/* Page foundation */
+html body {
+    background: var(--ap-page) !important;
+    color: var(--ap-text) !important;
+    font-family: "Manrope", Arial, sans-serif;
+}
+
+html body .main,
+html body .main-content {
+    background: transparent !important;
+    color: var(--ap-text);
+}
+
+html body .main-content {
+    padding: 28px 32px;
+}
+
+::selection {
+    background: rgba(173,132,91,.22);
+}
+
+/* Sidebar */
+html body .sidebar {
+    background: var(--ap-sidebar-bg) !important;
+    border-right: 1px solid var(--ap-sidebar-line) !important;
+    box-shadow: none !important;
+    color: #E6E2D9 !important;
+}
+
+html body .sidebar .brand,
+html body .sidebar .brand:hover {
+    color: #FFFFFF !important;
+    text-decoration: none;
+}
+
+html body .sidebar .brand-icon {
+    background: rgba(173,132,91,.14) !important;
+    color: #C7A47E !important;
+    border: 1px solid rgba(173,132,91,.28) !important;
+    border-radius: 10px;
+}
+
+html body .sidebar .brand-name {
+    color: #FFFFFF !important;
+    letter-spacing: -.3px;
+}
+
+html body .sidebar .brand-caption {
+    color: #A5AA9F !important;
+}
+
+html body .sidebar .nav-label {
+    color: #92998F !important;
+    letter-spacing: 1.1px;
+    font-size: 10px;
+}
+
+html body .sidebar .side-link {
+    color: #D0D3CB !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background .18s ease, color .18s ease;
+}
+
+html body .sidebar .side-link i {
+    color: #A5AA9F !important;
+}
+
+html body .sidebar .side-link:hover {
+    background: rgba(255,255,255,.07) !important;
+    color: #FFFFFF !important;
+}
+
+html body .sidebar .side-link.active {
+    background: rgba(173,132,91,.16) !important;
+    color: #FFFFFF !important;
+    border-color: rgba(173,132,91,.18) !important;
+    box-shadow: inset 3px 0 0 #AD845B;
+}
+
+html body .sidebar .side-link.active i {
+    color: #D0B18E !important;
+}
+
+html body .sidebar .sidebar-footer {
+    border-top: 1px solid var(--ap-sidebar-line) !important;
+}
+
+html body .sidebar .sidebar-footer-brand {
+    color: #D8D8CF !important;
+}
+
+html body .sidebar .sidebar-footer-caption {
+    color: #92998F !important;
+}
+
+html body .sidebar-backdrop {
+    background: rgba(20,26,22,.58) !important;
+}
+
+/* Topbar */
+html body .topbar {
+    background: var(--ap-topbar-bg) !important;
+    border-bottom: 1px solid var(--ap-line) !important;
+    box-shadow: none !important;
+    color: var(--ap-text) !important;
+    backdrop-filter: none !important;
+}
+
+html body .topbar .topbar-title {
+    color: var(--ap-muted) !important;
+}
+
+html body .topbar .topbar-title strong {
+    color: var(--ap-text) !important;
+}
+
+html body .topbar .icon-button,
+html body .topbar .theme-toggle {
+    background: transparent !important;
+    color: var(--ap-text) !important;
+    border: 1px solid var(--ap-line) !important;
+    border-radius: 9px;
+    box-shadow: none !important;
+}
+
+html body .topbar .icon-button:hover,
+html body .topbar .theme-toggle:hover {
+    background: var(--ap-surface-muted) !important;
+    border-color: var(--ap-line-strong) !important;
+    color: var(--ap-accent) !important;
+}
+
+html body .topbar .notification-count {
+    background: #AD845B !important;
+    color: #FFFFFF !important;
+}
+
+html body .topbar .avatar {
+    background: #697665 !important;
+    color: #FFFFFF !important;
+    border: 2px solid var(--ap-line);
+}
+
+html body .topbar .profile-link,
+html body .topbar .profile-name {
+    color: var(--ap-text) !important;
+    text-decoration: none;
+}
+
+html body .topbar .profile-role {
+    color: var(--ap-muted) !important;
+}
+
+html body .topbar .btn-outline-secondary {
+    --bs-btn-color: var(--ap-text);
+    --bs-btn-border-color: var(--ap-line-strong);
+    --bs-btn-hover-bg: var(--ap-deep);
+    --bs-btn-hover-border-color: var(--ap-deep);
+    --bs-btn-hover-color: #FFFFFF;
+    background: transparent;
+    border-radius: 8px;
+}
+
+/* Dropdowns and notifications */
+html body .dropdown-menu {
+    background: var(--ap-surface) !important;
+    border: 1px solid var(--ap-line) !important;
+    border-radius: 10px;
+    color: var(--ap-text);
+    box-shadow: var(--ap-shadow);
+}
+
+html body .notification-menu .notification-heading {
+    color: var(--ap-text) !important;
+    border-bottom: 1px solid var(--ap-line);
+}
+
+html body .notification-menu .notification-item {
+    color: var(--ap-text) !important;
+}
+
+html body .notification-menu .notification-item:hover {
+    background: var(--ap-surface-muted) !important;
+}
+
+html body .notification-menu .notification-item-message,
+html body .notification-menu .notification-date {
+    color: var(--ap-muted) !important;
+}
+
+html body .notification-menu .badge.bg-danger {
+    background: #AD845B !important;
+}
+
+/* Shared Bootstrap elements */
+html body .card {
+    border-color: var(--ap-line);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+html body .btn {
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+html body .form-control,
+html body .form-select {
+    border-color: var(--ap-line-strong);
+    border-radius: 8px;
+    background-color: var(--ap-surface);
+    color: var(--ap-text);
+}
+
+html body .form-control:focus,
+html body .form-select:focus {
+    border-color: var(--ap-accent);
+    box-shadow: 0 0 0 3px rgba(105,118,101,.12);
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #AD845B;
+    outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+    html body .main-content {
+        padding: 20px 16px;
+    }
+}
+</style>
+
+
+    <!-- Restore saved theme before page rendering -->
+    <script>
+        (function () {
+            try {
+                const theme = localStorage.getItem('architectpace-theme');
+                if (theme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (error) {
+                // Default to light theme.
+            }
+        })();
+    </script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+
+<body>
+
+<!-- ==========================================
+     SIDEBAR
+========================================== -->
+
+<aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <a href="{% url 'staff_dashboard' %}" class="brand">
+
+        <span class="brand-icon">
+            <i class="bi bi-buildings"></i>
+        </span>
+
+        <span>
+            <span class="brand-name">ArchitectPACE</span>
+            <span class="brand-caption">Project workspace</span>
+        </span>
+
+    </a>
+
+    <!-- Overview -->
+    <div class="nav-label">Overview</div>
+
+    <a class="side-link {% if active_nav == 'dashboard' %}active{% endif %}"
+       href="{% url 'staff_dashboard' %}">
+
+        <i class="bi bi-grid-1x2"></i>
+        <span>Dashboard</span>
+
+    </a>
+
+    <!-- Project Management -->
+
+    {% if 'view_projects' in permissions or 'manage_stages' in permissions or 'manage_tasks' in permissions %}
+
+        <div class="nav-label">Project Management</div>
+
+    {% endif %}
+
+    {% if 'view_projects' in permissions %}
+
+        <a class="side-link {% if active_nav == 'projects' %}active{% endif %}"
+           href="{% url 'project_list' %}">
+
+            <i class="bi bi-buildings"></i>
+            <span>Projects</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'manage_stages' in permissions %}
+
+        <a class="side-link {% if active_nav == 'stages' %}active{% endif %}"
+           href="{% url 'stages:stages_projects_dashboard' %}">
+
+            <i class="bi bi-diagram-3"></i>
+            <span>Project Stages</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'manage_tasks' in permissions %}
+
+        <a class="side-link {% if active_nav == 'tasks' %}active{% endif %}"
+           href="{% url 'tasks_projects_dashboard' %}">
+
+            <i class="bi bi-list-check"></i>
+            <span>Tasks</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'view_projects' in permissions %}
+
+        <a class="side-link {% if active_nav == 'project_history' %}active{% endif %}"
+           href="{% url 'project_history' %}">
+
+            <i class="bi bi-archive"></i>
+            <span>Project History</span>
+
+        </a>
+
+    {% endif %}
+
+    <!-- Project Resources -->
+
+    {% if 'manage_documents' in permissions or 'manage_media' in permissions or 'view_communication' in permissions or 'manage_reports' in permissions or 'manage_issues' in permissions or 'manage_resources' in permissions %}
+
+        <div class="nav-label">Project Resources</div>
+
+    {% endif %}
+
+    {% if 'manage_documents' in permissions %}
+
+        <a class="side-link {% if active_nav == 'documents' %}active{% endif %}"
+           href="{% url 'documents:documents_projects_dashboard' %}">
+
+            <i class="bi bi-file-earmark-text"></i>
+            <span>Drawings &amp; Documents</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'manage_media' in permissions %}
+
+        <a class="side-link {% if active_nav == 'media' %}active{% endif %}"
+           href="{% url 'media:media_projects_dashboard' %}">
+
+            <i class="bi bi-camera"></i>
+            <span>Project Media</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'view_communication' in permissions %}
+
+        <a class="side-link {% if active_nav == 'communication' %}active{% endif %}"
+           href="{% url 'communication:communication_dashboard' %}">
+
+            <i class="bi bi-chat-left-text"></i>
+            <span>Communication</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'manage_reports' in permissions %}
+
+        <a class="side-link {% if active_nav == 'reports' %}active{% endif %}"
+           href="{% url 'reports:reports_projects_dashboard' %}">
+
+            <i class="bi bi-clipboard-data"></i>
+            <span>Reports</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'manage_issues' in permissions %}
+
+        <a class="side-link {% if active_nav == 'issues' %}active{% endif %}"
+           href="{% url 'issues:issues_projects_dashboard' %}">
+
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Issues</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'manage_resources' in permissions %}
+
+        <a class="side-link {% if active_nav == 'resources' %}active{% endif %}"
+           href="{% url 'resources:resources_projects_dashboard' %}">
+
+            <i class="bi bi-box-seam"></i>
+            <span>Resources</span>
+
+        </a>
+
+    {% endif %}
+
+    <!-- Finance -->
+
+    {% if 'manage_billing' in permissions or 'view_financials' in permissions %}
+
+        <div class="nav-label">Finance</div>
+
+    {% endif %}
+
+    {% if 'manage_billing' in permissions %}
+
+        <a class="side-link {% if active_nav == 'billing' %}active{% endif %}"
+           href="{% url 'billing_dashboard' %}">
+
+            <i class="bi bi-receipt"></i>
+            <span>Billing</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'view_financials' in permissions %}
+
+        <a class="side-link {% if active_nav == 'financial_reports' %}active{% endif %}"
+           href="{% url 'financial_reports_projects_dashboard' %}">
+
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>Financial Reports</span>
+
+        </a>
+
+    {% endif %}
+
+    <!-- Administration -->
+
+    {% if 'manage_assignments' in permissions or 'manage_users' in permissions %}
+
+        <div class="nav-label">Administration</div>
+
+    {% endif %}
+
+    {% if 'manage_assignments' in permissions %}
+
+        <a class="side-link {% if active_nav == 'assignments' %}active{% endif %}"
+           href="{% url 'assignment_list' %}">
+
+            <i class="bi bi-people"></i>
+            <span>Team &amp; Assignments</span>
+
+        </a>
+
+    {% endif %}
+
+    {% if 'manage_users' in permissions %}
+
+        <a class="side-link {% if active_nav == 'activity' %}active{% endif %}"
+           href="{% url 'activity:activity_history' %}">
+
+            <i class="bi bi-clock-history"></i>
+            <span>Activity History</span>
+
+        </a>
+
+        <a class="side-link {% if active_nav == 'users' %}active{% endif %}"
+           href="{% url 'user_list' %}">
+
+            <i class="bi bi-person-gear"></i>
+            <span>User Management</span>
+
+        </a>
+
+        <a href="{% url 'client_management_list' %}"
+           class="side-link {% if active_nav == 'clients' %}active{% endif %}">
+
+            <i class="bi bi-person-vcard"></i>
+            <span>Client Management</span>
+
+        </a>
+
+    {% endif %}
+
+    <!-- Sidebar Footer -->
+
+    <div class="sidebar-footer">
+
+        <div class="sidebar-footer-brand">
+            ARCHITECTPACE
+        </div>
+
+        <div class="sidebar-footer-caption">
+            Built for better project coordination.
+        </div>
+
+    </div>
+
+</aside>
+
+<!-- Mobile backdrop -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<!-- ==========================================
+     MAIN CONTENT
+========================================== -->
+
+<div class="main">
+
+    <!-- Topbar -->
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+
+            <button class="icon-button mobile-menu"
+                    type="button"
+                    id="menuToggle"
+                    aria-label="Toggle navigation"
+                    aria-controls="sidebar"
+                    aria-expanded="false">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+            <div class="topbar-title">
+
+                ArchitectPACE
+
+                <strong>
+                    {% block topbar_title %}Project Workspace{% endblock %}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="topbar-right">
+
+            <!-- Theme Switch -->
+
+            <button type="button"
+                    class="theme-toggle"
+                    id="themeToggle"
+                    aria-label="Switch to dark mode"
+                    title="Switch theme">
+
+                <i class="bi bi-moon-stars" id="themeIcon"></i>
+
+            </button>
+
+            <!-- Notifications -->
+
+            <div class="dropdown notification-wrapper">
+
+                <button class="icon-button position-relative"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Notifications">
+
+                    <i class="bi bi-bell"></i>
+
+                    {% if unread_notification_count > 0 %}
+
+                        <span class="notification-count">
+                            {{ unread_notification_count }}
+                        </span>
+
+                    {% endif %}
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end notification-menu">
+
+                    <li class="notification-heading">
+                        Notifications
+                    </li>
+
+                    {% if notifications %}
+
+                        {% for notification in notifications %}
+
+                            <li>
+
+                                <a href="{% url 'mark_notification_read' notification.id %}"
+                                   class="notification-item">
+
+                                    <div class="notification-item-title">
+
+                                        {{ notification.title }}
+
+                                        {% if not notification.is_read %}
+
+                                            <span class="badge bg-danger ms-1">
+                                                New
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="notification-item-message">
+                                        {{ notification.message }}
+                                    </div>
+
+                                    <div class="notification-date">
+                                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                                    </div>
+
+                                </a>
+
+                            </li>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <li>
+
+                            <div class="notification-item">
+
+                                <div class="notification-item-message">
+                                    You're all caught up. No notifications right now.
+                                </div>
+
+                            </div>
+
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </div>
+
+            <!-- Profile -->
+
+            <a href="{% url 'staff_profile' %}"
+               class="profile-link">
+
+                <div class="avatar">
+                    {{ user.first_name|default:user.username|first|upper }}
+                </div>
+
+                <div>
+
+                    <div class="profile-name">
+                        {{ user.first_name|default:user.username }}
+                    </div>
+
+                    <div class="profile-role">
+                        {{ dashboard_title|default:"Staff" }}
+                    </div>
+
+                </div>
+
+            </a>
+
+            <!-- Logout -->
+
+            <a href="{% url 'staff_logout' %}"
+               class="btn btn-outline-secondary btn-sm">
+
+                <i class="bi bi-box-arrow-right me-1"></i>
+
+                <span class="logout-label">
+                    Logout
+                </span>
+
+            </a>
+
+        </div>
+
+    </header>
+
+    <!-- Page Content -->
+
+    <main class="main-content">
+
+        {% block staff_content %}{% endblock %}
+
+    </main>
+
+</div>
+
+<!-- ==========================================
+     JAVASCRIPT
+========================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    /* =====================================
+       ARCHITECTPACE THEME MANAGER
+    ===================================== */
+
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function applyTheme(theme) {
+
+        const selectedTheme = theme === 'dark' ? 'dark' : 'light';
+
+        document.documentElement.setAttribute('data-theme', selectedTheme);
+        document.body.setAttribute('data-theme', selectedTheme);
+
+        if (selectedTheme === 'dark') {
+
+            themeIcon.className = 'bi bi-sun';
+            themeToggle.setAttribute('aria-label', 'Switch to light mode');
+            themeToggle.setAttribute('title', 'Switch to light mode');
+
+        } else {
+
+            themeIcon.className = 'bi bi-moon-stars';
+            themeToggle.setAttribute('aria-label', 'Switch to dark mode');
+            themeToggle.setAttribute('title', 'Switch to dark mode');
+
+        }
+
+    }
+
+    // Restore saved theme
+
+    let savedTheme = 'light';
+
+    try {
+        savedTheme = localStorage.getItem('architectpace-theme') || 'light';
+    } catch (error) {
+        savedTheme = 'light';
+    }
+
+    applyTheme(savedTheme);
+
+    // Switch themes
+
+    themeToggle.addEventListener('click', function () {
+
+        const currentTheme =
+            document.documentElement.getAttribute('data-theme');
+
+        const newTheme =
+            currentTheme === 'dark' ? 'light' : 'dark';
+
+        applyTheme(newTheme);
+
+        try {
+            localStorage.setItem('architectpace-theme', newTheme);
+        } catch (error) {
+            console.warn('Unable to save theme preference.');
+        }
+
+    });
+
+    /* =====================================
+       MOBILE SIDEBAR
+    ===================================== */
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    function openSidebar() {
+        document.body.classList.add('sidebar-open');
+        menuToggle.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeSidebar() {
+        document.body.classList.remove('sidebar-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    menuToggle.addEventListener('click', function () {
+
+        if (document.body.classList.contains('sidebar-open')) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+
+    });
+
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    // Close mobile sidebar after selecting a navigation link
+
+    document.querySelectorAll('.side-link').forEach(function (link) {
+        link.addEventListener('click', closeSidebar);
+    });
+
+    // Close sidebar when returning to desktop width
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 991) {
+            closeSidebar();
+        }
+    });
+
+    // Escape key closes mobile sidebar
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeSidebar();
+        }
+    });
+
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,316 @@
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Project Reports | ArchitectPACE{% endblock %}
+
+{% block topbar_title %}Project Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reports-projects-page {
+        color: #303630;
+    }
+
+    .reports-projects-page .page-heading {
+        font-size: 25px;
+        font-weight: 650;
+        letter-spacing: -0.5px;
+        margin-bottom: 7px;
+    }
+
+    .reports-projects-page .page-description {
+        color: #748064;
+        font-size: 14px;
+        margin-bottom: 28px;
+    }
+
+    .reports-table-wrapper {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        overflow: hidden;
+    }
+
+    .reports-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+    }
+
+    .reports-table thead th {
+        background: #F8F7F3;
+        color: #748064;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 16px 20px;
+        border-bottom: 1px solid #E9E5DC;
+        white-space: nowrap;
+    }
+
+    .reports-table tbody td {
+        padding: 19px 20px;
+        border-bottom: 1px solid #E9E5DC;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .reports-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .reports-table tbody tr:hover {
+        background: #F8F7F3;
+    }
+
+    .reports-table .project-link {
+        display: block;
+        color: #303630;
+        font-weight: 650;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .reports-table .project-id {
+        display: block;
+        color: #748064;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+    .reports-table .project-link:hover,
+    .reports-table .project-id:hover {
+        color: #A66C4E;
+    }
+
+    .reports-open-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #59634F;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .reports-open-link:hover {
+        color: #A66C4E;
+    }
+
+    .reports-empty {
+        padding: 55px 20px;
+        text-align: center;
+        color: #748064;
+    }
+
+    .reports-empty i {
+        display: block;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .reports-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 17px 20px;
+        border-top: 1px solid #E9E5DC;
+        background: #fff;
+    }
+
+    .reports-pagination-info {
+        color: #748064;
+        font-size: 13px;
+    }
+
+    .reports-pagination .pagination {
+        margin: 0;
+        gap: 5px;
+    }
+
+    .reports-pagination .page-link {
+        color: #59634F;
+        border: 1px solid #E9E5DC;
+        background: #fff;
+        border-radius: 0;
+        font-size: 13px;
+        min-width: 34px;
+        text-align: center;
+    }
+
+    .reports-pagination .page-item.active .page-link {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .reports-pagination .page-item.disabled .page-link {
+        color: #aaa;
+        background: #F8F7F3;
+    }
+
+    @media (max-width: 767px) {
+        .reports-projects-page .page-heading {
+            font-size: 21px;
+        }
+
+        .reports-table thead th,
+        .reports-table tbody td {
+            padding: 14px 12px;
+        }
+
+        .reports-pagination {
+            padding: 15px 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+
+<div class="container-fluid px-0 reports-projects-page">
+
+    <div class="mb-4">
+        <h2 class="page-heading">Project Reports</h2>
+
+        <p class="page-description">
+            Select a project to view, create, and export reports.
+        </p>
+    </div>
+
+    <div class="reports-table-wrapper">
+
+        <div class="table-responsive">
+            <table class="reports-table">
+
+                <thead>
+                    <tr>
+                        <th style="width: 45%;">Project Name</th>
+                        <th style="width: 30%;">Project ID</th>
+                        <th style="width: 25%;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            <a
+                                href="{% url 'reports:reports_dashboard' project.id %}"
+                                class="project-link"
+                            >
+                                {{ project.name }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'reports:reports_dashboard' project.id %}"
+                                class="project-id"
+                            >
+                                #{{ project.id }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'reports:reports_dashboard' project.id %}"
+                                class="reports-open-link"
+                            >
+                                View Reports
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="reports-empty">
+                                <i class="bi bi-file-earmark-bar-graph"></i>
+
+                                <h6 class="fw-semibold mb-2">
+                                    No Projects Available
+                                </h6>
+
+                                <p class="mb-0">
+                                    No projects are currently assigned or available.
+                                    Please contact your administrator if you need access.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% if projects.has_other_pages %}
+        <div class="reports-pagination">
+
+            <div class="reports-pagination-info">
+                Showing {{ projects.start_index }}–{{ projects.end_index }}
+                of {{ projects.paginator.count }} projects
+            </div>
+
+            <nav aria-label="Project pagination">
+                <ul class="pagination">
+
+                    {% if projects.has_previous %}
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?page={{ projects.previous_page_number }}"
+                            aria-label="Previous page"
+                        >
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="bi bi-chevron-left"></i>
+                        </span>
+                    </li>
+                    {% endif %}
+
+                    {% for num in projects.paginator.page_range %}
+                    <li class="page-item {% if projects.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endfor %}
+
+                    {% if projects.has_next %}
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?page={{ projects.next_page_number }}"
+                            aria-label="Next page"
+                        >
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

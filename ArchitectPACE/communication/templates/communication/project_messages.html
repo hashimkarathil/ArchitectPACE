@@ -1,0 +1,749 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Project Communication{% endblock %}
+{% block topbar_title %}Project Communication{% endblock %}
+
+{% block extra_css %}
+<style>
+    .main-content {
+        max-width: 1800px;
+        padding: 22px;
+    }
+
+    .communication-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .chat-panel,
+    .project-panel {
+        background: #fff;
+        border: 1px solid #e7ebf0;
+        border-radius: 15px;
+        overflow: hidden;
+        min-width: 0;
+    }
+
+    .chat-panel {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 145px);
+        min-height: 440px;
+    }
+
+    .chat-project-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid #e7ebf0;
+        flex-shrink: 0;
+    }
+
+    .chat-header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .chat-project-header h5 {
+        font-size: 17px;
+        font-weight: 750;
+        margin: 0 0 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .project-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        font-size: 12px;
+        color: #758195;
+    }
+
+    .project-code {
+        background: #eef2ff;
+        color: #4338ca;
+        border-radius: 6px;
+        padding: 4px 8px;
+    }
+
+    .clear-chat-form {
+        flex-shrink: 0;
+    }
+
+    .clear-chat-button {
+        border: 1px solid #dc3545;
+        background: #fff;
+        color: #dc3545;
+        padding: 8px 11px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .clear-chat-button:hover {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    .chat-messages {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f7f9fc;
+    }
+
+    .message-item {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+    .message-item.own-message {
+        justify-content: flex-end;
+    }
+
+    .message-item.other-message {
+        justify-content: flex-start;
+    }
+
+    .message-card {
+        max-width: 78%;
+        min-width: 100px;
+        padding: 11px 14px;
+        border-radius: 13px;
+        overflow-wrap: anywhere;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+    }
+
+    .own-message .message-card {
+        background: #e7f3ee;
+        border-color: #c9e5d8;
+        border-top-right-radius: 4px;
+    }
+
+    .other-message .message-card {
+        border-top-left-radius: 4px;
+    }
+
+    .sender-name {
+        color: #387c68;
+        font-size: 12px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .message-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .message-time {
+        display: block;
+        text-align: right;
+        font-size: 10px;
+        color: #758195;
+        margin-top: 7px;
+    }
+
+    .attachment-link {
+        display: inline-block;
+        margin-top: 8px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        padding: 7px 9px;
+        border-radius: 7px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .empty-chat {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #758195;
+        padding: 25px;
+    }
+
+    .empty-chat i {
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    .empty-chat h6 {
+        color: #253247;
+        font-weight: 750;
+    }
+
+    .chat-composer {
+        padding: 13px;
+        border-top: 1px solid #e7ebf0;
+        background: #fff;
+        flex-shrink: 0;
+    }
+
+    .chat-form {
+        display: flex;
+        align-items: flex-end;
+        gap: 9px;
+    }
+
+    .message-input-wrap {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .message-input {
+        width: 100%;
+        min-height: 44px;
+        max-height: 110px;
+        resize: none;
+        border: 1px solid #d7dee7;
+        border-radius: 10px;
+        padding: 11px 13px;
+        outline: none;
+        font: inherit;
+        font-size: 14px;
+        background: #f9fafb;
+    }
+
+    .message-input:focus {
+        border-color: #387c68;
+        box-shadow: 0 0 0 3px rgba(56,124,104,.12);
+        background: #fff;
+    }
+
+    .attach-button {
+        width: 43px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #d7dee7;
+        border-radius: 10px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .attach-button input {
+        display: none;
+    }
+
+    .send-button {
+        height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: #387c68;
+        color: #fff;
+        font-weight: 700;
+        padding: 0 16px;
+        flex-shrink: 0;
+    }
+
+    .send-button:hover {
+        background: #286451;
+    }
+
+    .selected-file {
+        display: none;
+        color: #758195;
+        font-size: 11px;
+        padding: 5px 2px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .selected-file.visible {
+        display: block;
+    }
+
+    /* Right-side project list */
+
+    .project-panel {
+        height: calc(100dvh - 145px);
+        min-height: 440px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .project-panel-header {
+        padding: 19px 17px;
+        border-bottom: 1px solid #e7ebf0;
+    }
+
+    .project-panel-header h6 {
+        margin: 0 0 5px;
+        font-weight: 750;
+        color: #253247;
+    }
+
+    .project-panel-header p {
+        margin: 0;
+        color: #758195;
+        font-size: 12px;
+    }
+
+    .project-list {
+        padding: 10px;
+        overflow-y: auto;
+    }
+
+    .project-link {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 12px 10px;
+        margin-bottom: 5px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: #344256;
+        transition: .2s ease;
+        text-decoration: none;
+    }
+
+    .project-link:hover {
+        background: #f5f8f7;
+        color: #253247;
+    }
+
+    .project-link.active {
+        background: #e7f3ee;
+        border-color: #c9e5d8;
+        color: #245e4c;
+    }
+
+    .project-icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        background: #eef2f6;
+        color: #526174;
+        border-radius: 10px;
+        font-size: 17px;
+    }
+
+    .project-link.active .project-icon {
+        background: #387c68;
+        color: #fff;
+    }
+
+    .project-link-content {
+        min-width: 0;
+    }
+
+    .project-link-name {
+        font-size: 13px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .project-link-code {
+        color: #758195;
+        font-size: 11px;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .no-projects {
+        padding: 25px 12px;
+        text-align: center;
+        color: #758195;
+        font-size: 13px;
+    }
+
+    @media (max-width: 1100px) {
+        .communication-layout {
+            grid-template-columns: minmax(0, 1fr) 245px;
+            gap: 12px;
+        }
+
+        .main-content {
+            padding: 18px;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .communication-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .chat-panel {
+            height: 65dvh;
+            min-height: 400px;
+        }
+
+        .project-panel {
+            height: auto;
+            min-height: 0;
+        }
+
+        .project-list {
+            max-height: 260px;
+        }
+
+        .main-content {
+            padding: 13px;
+        }
+
+        .chat-messages {
+            padding: 14px 10px;
+        }
+
+        .message-card {
+            max-width: 90%;
+        }
+
+        .chat-project-header {
+            padding: 15px;
+        }
+
+        .send-button {
+            padding: 0 12px;
+        }
+
+        .chat-header-top {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .send-label {
+            display: none;
+        }
+
+        .send-button {
+            width: 44px;
+            padding: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+
+<div class="communication-layout">
+
+    <!-- CENTER: Selected project's conversation -->
+
+    <section class="chat-panel">
+
+        <div class="chat-project-header">
+
+            <div class="chat-header-top">
+
+                <div>
+                    <h5>{{ project.name }}</h5>
+
+                    <div class="project-meta">
+                        <span class="project-code">
+                            {{ project.project_code|default:"Project" }}
+                        </span>
+
+                        {% if assignment and assignment.role %}
+                            <span>{{ assignment.role.name }}</span>
+                        {% else %}
+                            <span>Project Communication</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Admin-only Clear Chat button -->
+
+
+                    <!-- Admin-only Chat Management Actions -->
+
+                    {% if is_chat_admin %}
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                            <!-- Manage Chat Members -->
+
+                            <a
+                                href="{% url 'communication:manage_chat_access' project.id %}"
+                                class="btn btn-outline-success btn-sm"
+                            >
+                                <i class="bi bi-people me-1"></i>
+                                Manage Members
+                            </a>
+
+                            <!-- Clear Chat -->
+
+                            <form
+                                method="POST"
+                                action="{% url 'communication:clear_project_chat' project.id %}"
+                                class="clear-chat-form"
+                                onsubmit="return confirmClearChat();"
+                            >
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="clear-chat-button"
+                                >
+                                    <i class="bi bi-trash3 me-1"></i>
+                                    Clear Chat
+                                </button>
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+
+            </div>
+        </div>
+
+        <!-- Messages -->
+
+        <div class="chat-messages" id="chatMessages">
+
+            {% for msg in project_messages %}
+
+                <div class="message-item {% if msg.sender_id == request.user.id %}own-message{% else %}other-message{% endif %}">
+
+                    <div class="message-card">
+
+                        <div class="sender-name">
+                            {% if msg.sender_id == request.user.id %}
+                                You
+                            {% else %}
+                                {{ msg.sender.get_full_name|default:msg.sender.username }}
+                            {% endif %}
+                        </div>
+
+                        {% if msg.message %}
+                            <p class="message-text">{{ msg.message }}</p>
+                        {% endif %}
+
+                        {% if msg.attachment %}
+                            <a
+                                href="{{ msg.attachment.url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="attachment-link"
+                            >
+                                <i class="bi bi-paperclip"></i>
+                                View attachment
+                            </a>
+                        {% endif %}
+
+                        <span class="message-time">
+                            {{ msg.sent_at|date:"d M Y, h:i A" }}
+                        </span>
+
+                    </div>
+                </div>
+
+            {% empty %}
+
+                <div class="empty-chat">
+                    <i class="bi bi-chat-dots"></i>
+                    <h6>No messages yet</h6>
+                    <p>Start the conversation for this project.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Message composer -->
+
+        <div class="chat-composer">
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+                class="chat-form"
+                id="chatForm"
+            >
+
+                {% csrf_token %}
+
+                <div class="message-input-wrap">
+
+                    <textarea
+                        name="message"
+                        id="messageInput"
+                        class="message-input"
+                        placeholder="Write a message..."
+                        rows="1"
+                        maxlength="2000"
+                        aria-label="Write a message"
+                    ></textarea>
+
+                    <div class="selected-file" id="selectedFile"></div>
+
+                </div>
+
+                <label class="attach-button" title="Attach a file">
+
+                    <i class="bi bi-paperclip"></i>
+
+                    <input
+                        type="file"
+                        name="attachment"
+                        id="attachmentInput"
+                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
+                    >
+
+                </label>
+
+                <button
+                    type="submit"
+                    class="send-button"
+                    aria-label="Send message"
+                >
+                    <i class="bi bi-send"></i>
+                    <span class="send-label">Send</span>
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- RIGHT: Project chat list -->
+
+    <aside class="project-panel">
+
+        <div class="project-panel-header">
+
+            <h6>
+                <i class="bi bi-chat-square-text me-2"></i>
+                Project Chats
+            </h6>
+
+            <p>Select a project to open its conversation.</p>
+
+        </div>
+
+        <div class="project-list">
+
+            {% for item in projects %}
+
+                <a
+                    href="{% url 'communication:project_messages' item.id %}"
+                    class="project-link {% if item.id == project.id %}active{% endif %}"
+                    {% if item.id == project.id %}aria-current="page"{% endif %}
+                >
+
+                    <span class="project-icon">
+                        <i class="bi bi-building"></i>
+                    </span>
+
+                    <span class="project-link-content">
+
+                        <span class="project-link-name d-block">
+                            {{ item.name }}
+                        </span>
+
+                        <span class="project-link-code d-block">
+                            {{ item.project_code|default:"Project" }}
+                        </span>
+
+                    </span>
+
+                </a>
+
+            {% empty %}
+
+                <div class="no-projects">
+                    No assigned projects are available.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chatMessages = document.getElementById("chatMessages");
+    const messageInput = document.getElementById("messageInput");
+    const attachmentInput = document.getElementById("attachmentInput");
+    const selectedFile = document.getElementById("selectedFile");
+    const chatForm = document.getElementById("chatForm");
+
+    // Scroll to the latest message.
+    if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Auto-grow the message input.
+    if (messageInput) {
+
+        messageInput.addEventListener("input", function () {
+            this.style.height = "auto";
+            this.style.height =
+                Math.min(this.scrollHeight, 110) + "px";
+        });
+
+        // Enter sends; Shift + Enter adds a new line.
+        messageInput.addEventListener("keydown", function (event) {
+
+            if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.isComposing
+            ) {
+                event.preventDefault();
+
+                if (chatForm) {
+                    chatForm.requestSubmit();
+                }
+            }
+        });
+    }
+
+    // Display selected attachment name.
+    if (attachmentInput && selectedFile) {
+
+        attachmentInput.addEventListener("change", function () {
+
+            if (this.files && this.files.length > 0) {
+                selectedFile.textContent =
+                    "📎 " + this.files[0].name;
+
+                selectedFile.classList.add("visible");
+
+            } else {
+                selectedFile.textContent = "";
+                selectedFile.classList.remove("visible");
+            }
+        });
+    }
+});
+
+// Confirm before clearing the conversation.
+function confirmClearChat() {
+
+    return window.confirm(
+        "Are you sure you want to clear this project's chat?\n\n" +
+        "All existing messages will be hidden from the conversation. " +
+        "They will remain in the database and cannot be restored through this chat page.\n\n" +
+        "This action affects only the current project."
+    );
+}
+</script>
+{% endblock %}

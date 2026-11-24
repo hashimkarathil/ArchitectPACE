@@ -1,0 +1,423 @@
+
+{% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Project Management{% endblock %}
+{% block topbar_title %}Project Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .project-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .project-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+
+    .project-table th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        padding: 16px 14px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .project-table td {
+        padding: 17px 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid #E9E5DC;
+        color: #303630;
+        font-size: 14px;
+    }
+
+    .project-table tbody tr {
+        cursor: pointer;
+        transition: background .2s ease;
+    }
+
+    .project-table tbody tr:hover {
+        background: #F8F7F3;
+    }
+
+    .project-name {
+        font-weight: 650;
+        color: #303630;
+    }
+
+    .project-code {
+        color: #748064;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .project-table .progress {
+        height: 7px;
+        min-width: 100px;
+        background: #E9E5DC;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .project-progress-bar {
+        background: #748064;
+        transition: width .4s ease;
+    }
+
+    .project-status {
+        display: inline-block;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #F0EFEA;
+        color: #59634F;
+        border-radius: 3px;
+    }
+
+    .project-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .project-actions .btn {
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 3px;
+    }
+
+    .project-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 18px 0;
+        border-top: 1px solid #E9E5DC;
+    }
+
+    .project-pagination .page-link {
+        color: #59634F;
+        border-color: #E9E5DC;
+        border-radius: 3px;
+        font-size: 13px;
+    }
+
+    .project-pagination .page-item.active .page-link {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .project-pagination .page-item.disabled .page-link {
+        color: #aaa;
+    }
+
+    .empty-projects {
+        padding: 65px 20px;
+        text-align: center;
+        color: #748064;
+    }
+
+    @media (max-width: 768px) {
+        .project-pagination {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+<div class="container-fluid px-0">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Project Management</h2>
+            <p class="text-muted mb-0">
+                Manage and monitor ArchitectPACE projects
+            </p>
+        </div>
+
+        {% if request.user.roles.all %}
+            {% for role in request.user.roles.all %}
+                {% if role.name == "Admin" or role.name == "Project Manager" %}
+                    <a href="{% url 'project_create' %}"
+                       class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        New Project
+                    </a>
+                    {% endif %}
+            {% endfor %}
+        {% endif %}
+
+    </div>
+
+
+    <!-- Project Table -->
+    {% if projects %}
+
+        <div class="project-table-wrapper">
+
+            <table class="table project-table">
+
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Code</th>
+                        <th>Client</th>
+                        <th>Status</th>
+                        <th style="min-width: 150px;">Progress</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for project in projects %}
+
+                        <tr
+                            data-project-url="{% url 'staff_project_detail' project.id %}"
+                            tabindex="0"
+                            role="link"
+                            aria-label="Open {{ project.name }}"
+                        >
+
+                            <td>
+                                <span class="project-name">
+                                    {{ project.name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="project-code">
+                                    {{ project.project_code }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ project.client }}
+                            </td>
+
+                            <td>
+                                <span class="project-status">
+                                    {{ project.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+
+                                    <div class="progress flex-grow-1">
+                                        <div
+                                            class="progress-bar project-progress-bar"
+                                            role="progressbar"
+                                            data-progress="{{ project.progress }}"
+                                            aria-valuenow="{{ project.progress }}"
+                                            aria-valuemin="0"
+                                            aria-valuemax="100">
+                                        </div>
+                                    </div>
+
+                                    <small class="fw-semibold">
+                                        {{ project.progress }}%
+                                    </small>
+
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="project-actions">
+
+                                    <a
+                                        href="{% url 'staff_project_detail' project.id %}"
+                                        class="btn btn-sm btn-outline-primary"
+                                        onclick="event.stopPropagation();"
+                                    >
+                                        View
+                                    </a>
+
+                                    {% for role in request.user.roles.all %}
+                                        {% if role.name == "Admin" or role.name == "Project Manager" %}
+
+                                            <a
+                                                href="{% url 'project_edit' project.id %}"
+                                                class="btn btn-sm btn-outline-warning"
+                                                onclick="event.stopPropagation();"
+                                            >
+                                                Edit
+                                            </a>
+
+                                            <a
+                                                href="{% url 'project_delete' project.id %}"
+                                                class="btn btn-sm btn-outline-danger"
+                                                onclick="event.stopPropagation();"
+                                            >
+                                                Delete
+                                            </a>
+
+                                        {% endif %}
+                                    {% endfor %}
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Pagination -->
+        {% if projects.has_other_pages %}
+
+            <div class="project-pagination">
+
+                <div class="text-muted small">
+                    Page {{ projects.number }} of {{ projects.paginator.num_pages }}
+                    · {{ projects.paginator.count }} projects
+                </div>
+
+                <nav aria-label="Project pagination">
+
+                    <ul class="pagination pagination-sm mb-0">
+
+                        {% if projects.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page=1">
+                                    First
+                                </a>
+                            </li>
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ projects.previous_page_number }}">
+                                    Previous
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">First</span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+                        {% endif %}
+
+
+                        {% for num in projects.paginator.page_range %}
+
+                            {% if projects.number == num %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+
+                            {% elif num >= projects.number|add:"-2" and num <= projects.number|add:"2" %}
+
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+
+                        {% if projects.has_next %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ projects.next_page_number }}">
+                                    Next
+                                </a>
+                            </li>
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ projects.paginator.num_pages }}">
+                                    Last
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">Last</span>
+                            </li>
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        {% endif %}
+
+
+    {% else %}
+
+        <div class="empty-projects">
+            <i class="bi bi-building fs-1"></i>
+            <h5 class="mt-3">No projects found</h5>
+            <p class="mb-0">No active projects are available.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Project progress bars
+    document.querySelectorAll('.project-progress-bar').forEach(function(bar) {
+        const value = Number(bar.dataset.progress) || 0;
+        const progress = Math.min(100, Math.max(0, value));
+
+        bar.style.width = progress + '%';
+    });
+
+    // Make the entire project row clickable
+    document.querySelectorAll('[data-project-url]').forEach(function(row) {
+
+        row.addEventListener('click', function(event) {
+
+            if (event.target.closest('a, button')) {
+                return;
+            }
+
+            window.location.href = row.dataset.projectUrl;
+        });
+
+        row.addEventListener('keydown', function(event) {
+
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                window.location.href = row.dataset.projectUrl;
+            }
+
+        });
+
+    });
+</script>
+{% endblock %}

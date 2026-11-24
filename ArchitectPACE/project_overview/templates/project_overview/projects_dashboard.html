@@ -1,0 +1,234 @@
+
+{% extends "accounts/base_staff.html" %}
+{% load static %}
+
+{% block page_title %}Project Structure Overview{% endblock %}
+{% block topbar_title %}Project Structure Overview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/modules/project_overview.css' %}">
+{% endblock %}
+
+
+{% block staff_content %}
+<div class="overview-page">
+
+    <!-- Page Header -->
+    <div class="overview-header">
+        <div class="overview-heading-group">
+            <div class="overview-eyebrow">
+                Project Information / Technical Data
+            </div>
+
+            <h1 class="overview-heading">Structure Overview</h1>
+
+            <p class="overview-description">
+                Review and manage the technical specifications,
+                physical characteristics and structural information
+                of your projects.
+            </p>
+        </div>
+
+        <div class="overview-project-count">
+            {{ projects.paginator.count }} Projects
+        </div>
+    </div>
+
+
+    <!-- Project List -->
+    <div class="overview-project-list">
+
+        {% if projects %}
+
+            {% for project in projects %}
+
+                <div class="overview-project-row">
+
+                    <!-- Project -->
+                    <div class="overview-project-identity">
+                        <a
+                            href="{% if project.structure_overview %}{% url 'project_overview:project_overview_detail' project.id %}{% elif 'manage_project_overview' in permissions %}{% url 'project_overview:project_overview_create' project.id %}{% else %}#{% endif %}"
+                            class="overview-project-name"
+                        >
+                            {{ project.name }}
+                        </a>
+
+                        <div class="overview-project-code">
+                            {{ project.project_code|default:"No project code" }}
+                        </div>
+                    </div>
+
+
+                    <!-- Client -->
+                    <div class="overview-project-column">
+                        <div class="overview-column-label">Client</div>
+                        <div class="overview-column-value">
+                            {{ project.client|default:"Not assigned" }}
+                        </div>
+                    </div>
+
+
+                    <!-- Status -->
+                    <div class="overview-project-column">
+                        <div class="overview-column-label">Project Status</div>
+
+                        <span class="overview-status-label">
+                            {{ project.get_status_display|default:project.status }}
+                        </span>
+                    </div>
+
+
+                    <!-- Progress -->
+                    <div class="overview-project-column">
+                        <div class="overview-column-label">Progress</div>
+
+                        <div class="overview-progress-value">
+                            {{ project.progress|default:0 }}%
+                        </div>
+
+                        <div class="overview-progress-track">
+                            <div
+                                class="overview-progress-fill"
+                                data-progress="{{ project.progress|default:0 }}"
+                            ></div>
+                        </div>
+                    </div>
+
+
+                    <!-- Action -->
+                    <div class="overview-project-action">
+
+                        {% if project.structure_overview %}
+
+                            <div class="overview-state available">
+                                <i class="bi bi-check-circle"></i>
+                                Overview Available
+                            </div>
+
+                            <a
+                                href="{% url 'project_overview:project_overview_detail' project.id %}"
+                                class="overview-action-link"
+                            >
+                                View Overview
+                                <i class="bi bi-arrow-up-right"></i>
+                            </a>
+
+                        {% elif 'manage_project_overview' in permissions %}
+
+                            <div class="overview-state missing">
+                                <i class="bi bi-exclamation-circle"></i>
+                                Not Created
+                            </div>
+
+                            <a
+                                href="{% url 'project_overview:project_overview_create' project.id %}"
+                                class="overview-action-link"
+                            >
+                                Create Overview
+                                <i class="bi bi-plus-lg"></i>
+                            </a>
+
+                        {% else %}
+
+                            <div class="overview-state missing">
+                                <i class="bi bi-dash-circle"></i>
+                                Not Available
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- Pagination -->
+            {% if projects.has_other_pages %}
+
+                <div class="overview-pagination">
+
+                    <div class="overview-pagination-info">
+                        Page {{ projects.number }} of {{ projects.paginator.num_pages }}
+                    </div>
+
+                    <nav class="overview-pagination-links" aria-label="Project pagination">
+
+                        {% if projects.has_previous %}
+                            <a
+                                href="?page={{ projects.previous_page_number }}"
+                                aria-label="Previous page"
+                            >
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        {% endif %}
+
+                        {% for page_number in projects.paginator.page_range %}
+
+                            {% if page_number == projects.number %}
+
+                                <span class="current" aria-current="page">
+                                    {{ page_number }}
+                                </span>
+
+                            {% elif page_number > projects.number|add:'-3' and page_number < projects.number|add:'3' %}
+
+                                <a href="?page={{ page_number }}">
+                                    {{ page_number }}
+                                </a>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        {% if projects.has_next %}
+                            <a
+                                href="?page={{ projects.next_page_number }}"
+                                aria-label="Next page"
+                            >
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        {% endif %}
+
+                    </nav>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <!-- Empty State -->
+            <div class="overview-empty-state">
+                <i class="bi bi-building"></i>
+
+                <h5>No Projects Available</h5>
+
+                <p>
+                    Projects assigned to you will appear here.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.overview-progress-fill[data-progress]').forEach(function (bar) {
+        const progress = Math.min(
+            100,
+            Math.max(0, Number(bar.dataset.progress) || 0)
+        );
+
+        bar.style.width = progress + '%';
+    });
+});
+</script>
+{% endblock %}

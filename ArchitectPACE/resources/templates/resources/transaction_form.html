@@ -1,0 +1,162 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Stock Transaction | ArchitectPACE{% endblock %}
+{% block topbar_title %}Record Stock Transaction{% endblock %}
+
+{% block extra_css %}
+<style>
+    .transaction-wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .transaction-card {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 8px;
+    }
+
+    .transaction-card .card-header {
+        background: #F8F7F3;
+        border-bottom: 1px solid #E9E5DC;
+        padding: 20px 24px;
+    }
+
+    .transaction-card .card-body {
+        padding: 26px 24px;
+    }
+
+    .transaction-card .form-label {
+        color: #303630;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .transaction-card .form-control,
+    .transaction-card .form-select {
+        border-color: #D9D7CE;
+        border-radius: 5px;
+        padding: 10px 12px;
+    }
+
+    .transaction-card .form-control:focus,
+    .transaction-card .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 0.15rem rgba(116, 128, 100, .15);
+    }
+
+    .btn-studio {
+        background: #59634F;
+        color: #fff;
+        border: 1px solid #59634F;
+    }
+
+    .btn-studio:hover {
+        background: #303630;
+        color: #fff;
+    }
+
+    .stock-information {
+        background: #F8F7F3;
+        border: 1px solid #E9E5DC;
+        border-radius: 6px;
+        padding: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="transaction-wrapper">
+
+    <div class="mb-4">
+        <div class="text-muted small mb-1">
+            {{ project.name }} / {{ resource.name }}
+        </div>
+
+        <h4 class="fw-bold mb-1">Record Stock Transaction</h4>
+
+        <p class="text-muted mb-0">
+            Record received materials, issued materials or stock adjustments.
+        </p>
+    </div>
+
+    <div class="stock-information mb-4">
+        <div class="text-muted small">Current Available Stock</div>
+        <h3 class="fw-bold mb-0">
+            {{ resource.quantity }} {{ resource.unit }}
+        </h3>
+        <div class="text-muted small mt-1">
+            Resource: {{ resource.name }}
+        </div>
+    </div>
+
+    <div class="card transaction-card">
+
+        <div class="card-header">
+            <h6 class="fw-bold mb-1">Transaction Details</h6>
+            <small class="text-muted">
+                Project: {{ project.name }}
+            </small>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">Transaction Type *</label>
+                    {{ form.transaction_type }}
+                    {{ form.transaction_type.errors }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Quantity *</label>
+                    {{ form.quantity }}
+                    {{ form.quantity.errors }}
+
+                    <small class="text-muted">
+                        For adjustments, enter the new total stock quantity.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Transaction Date *</label>
+                    {{ form.transaction_date }}
+                    {{ form.transaction_date.errors }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Remarks</label>
+                    {{ form.remarks }}
+                    {{ form.remarks.errors }}
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{% url 'resources:resources_dashboard' project.id %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-studio px-4">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Save Transaction
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

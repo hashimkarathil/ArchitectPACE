@@ -1,0 +1,185 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Transfer Project{% endblock %}
+{% block topbar_title %}Transfer Project{% endblock %}
+
+{% block extra_css %}
+<style>
+    .transfer-panel {
+        max-width: 750px;
+        background: #fff;
+        border: 1px solid #e9e5dc;
+        border-radius: 10px;
+        padding: 26px;
+    }
+
+    .detail-label {
+        color: #748064;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #303630;
+        font-weight: 600;
+    }
+
+    .project-summary {
+        background: #f8f7f3;
+        border: 1px solid #e9e5dc;
+        border-radius: 8px;
+        padding: 18px;
+        margin-bottom: 24px;
+    }
+
+    .form-label {
+        color: #59634f;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .form-select {
+        padding: 11px;
+        border-color: #e9e5dc;
+    }
+
+    .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 3px rgba(116, 128, 100, .12);
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="mb-4">
+    <h4 class="fw-bold mb-1">Transfer Project</h4>
+    <p class="text-muted mb-0">
+        Move this project from one client to another.
+    </p>
+</div>
+
+
+<div class="transfer-panel">
+
+    {% if error %}
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+    {% endif %}
+
+
+    <!-- PROJECT INFORMATION -->
+
+    <div class="project-summary">
+
+        <div class="detail-label">Project Name</div>
+
+        <h5 class="fw-bold mb-3">
+            {{ project.name }}
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="detail-label">Project Code</div>
+                <div class="detail-value">
+                    {{ project.project_code }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-label">Status</div>
+                <div class="detail-value">
+                    {{ project.get_status_display }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-label">Current Client</div>
+                <div class="detail-value">
+                    {{ client.user.get_full_name|default:client.user.username }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSFER FORM -->
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="mb-4">
+
+            <label for="new_client" class="form-label">
+                Select New Client
+            </label>
+
+            <select name="new_client"
+                    id="new_client"
+                    class="form-select"
+                    required>
+
+                <option value="">Choose a client</option>
+
+                {% for available_client in available_clients %}
+
+                    <option value="{{ available_client.id }}">
+                        {{ available_client.user.get_full_name|default:available_client.user.username }}
+                        {% if available_client.company_name %}
+                            — {{ available_client.company_name }}
+                        {% endif %}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            <strong>Important:</strong>
+
+            This action changes the project's client association.
+            Existing stages, tasks, documents, invoices, payments
+            and staff assignments will remain attached to the project.
+
+        </div>
+
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+
+            <a href="{% url 'client_management_detail' client.id %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn btn-dark"
+                    {% if not available_clients %}disabled{% endif %}
+                    onclick="return confirm('Are you sure you want to transfer this project to the selected client?');">
+
+                <i class="bi bi-arrow-left-right me-1"></i>
+                Transfer Project
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

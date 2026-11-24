@@ -1,0 +1,308 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Activity History{% endblock %}
+{% block topbar_title %}Activity History{% endblock %}
+
+{% block extra_css %}
+<style>
+    .activity-page {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .activity-heading {
+        margin-bottom: 24px;
+    }
+
+    .activity-heading h2 {
+        color: #303630;
+        font-weight: 650;
+        font-size: 25px;
+        margin-bottom: 6px;
+    }
+
+    .activity-heading p {
+        color: #777b72;
+        margin: 0;
+    }
+
+    .activity-panel {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .activity-toolbar {
+        padding: 18px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .activity-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .activity-table th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        font-weight: 650;
+        padding: 15px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .activity-table td {
+        padding: 15px;
+        border-top: 1px solid #E9E5DC;
+        color: #303630;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .activity-table tr:hover {
+        background: #FAF9F6;
+    }
+
+    .action-label {
+        display: inline-block;
+        padding: 5px 9px;
+        background: #EEF0E9;
+        color: #59634F;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .activity-description {
+        min-width: 220px;
+        max-width: 420px;
+    }
+
+    .activity-muted {
+        color: #85877F;
+    }
+
+    .activity-pagination {
+        padding: 16px 18px;
+        border-top: 1px solid #E9E5DC;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .activity-pagination a {
+        color: #59634F;
+        text-decoration: none;
+        border: 1px solid #E9E5DC;
+        padding: 7px 12px;
+        border-radius: 4px;
+        margin-left: 4px;
+    }
+
+    .activity-pagination a:hover {
+        background: #59634F;
+        color: white;
+    }
+
+    .activity-empty {
+        padding: 45px 20px;
+        text-align: center;
+        color: #85877F;
+    }
+
+    @media (max-width: 768px) {
+        .activity-table {
+            min-width: 850px;
+        }
+
+        .activity-toolbar form {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+
+<div class="activity-page">
+
+    <div class="activity-heading">
+        <h2>Activity History</h2>
+        <p>Monitor actions and changes across ArchitectPACE.</p>
+    </div>
+
+    <div class="activity-panel">
+
+        <div class="activity-toolbar">
+
+            <form method="GET"
+                  class="d-flex align-items-center gap-2 flex-wrap">
+
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    class="form-control"
+                    placeholder="Search user, project or activity..."
+                    style="max-width: 320px;"
+                >
+
+                <select name="action"
+                        class="form-select"
+                        style="max-width: 190px;">
+
+                    <option value="">All Activities</option>
+
+                    {% for value, label in action_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_action == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit" class="btn btn-dark">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+
+                <a href="{% url 'activity:activity_history' %}"
+                   class="btn btn-outline-secondary">
+                    Reset
+                </a>
+
+            </form>
+
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center px-3 py-3">
+            <strong>Recorded Activities</strong>
+            <span class="activity-muted small">
+                {{ total_activities }} records
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="activity-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>Project</th>
+                        <th>IP Address</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for activity in activities %}
+
+                    <tr>
+                        <td>
+                            {{ activities.start_index|add:forloop.counter0 }}
+                        </td>
+
+                        <td>
+                            {% if activity.user %}
+                                <strong>{{ activity.user.username }}</strong>
+                            {% else %}
+                                <span class="activity-muted">System</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="action-label">
+                                {{ activity.get_action_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="activity-description">
+                                {{ activity.description }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if activity.project %}
+                                {{ activity.project.name }}
+                            {% else %}
+                                <span class="activity-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ activity.ip_address|default:"—" }}
+                        </td>
+
+                        <td style="white-space: nowrap;">
+                            {{ activity.created_at|date:"d M Y, h:i A" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            <div class="activity-empty">
+                                <i class="bi bi-clock-history fs-2"></i>
+                                <p class="mt-2 mb-0">
+                                    No activity records found.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if activities.has_other_pages %}
+
+        <div class="activity-pagination">
+
+            <span class="small activity-muted">
+                Page {{ activities.number }} of {{ activities.paginator.num_pages }}
+            </span>
+
+            <div>
+
+                {% if activities.has_previous %}
+                    <a href="?search={{ search|urlencode }}&action={{ selected_action|urlencode }}&page={{ activities.previous_page_number }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                {% if activities.has_next %}
+                    <a href="?search={{ search|urlencode }}&action={{ selected_action|urlencode }}&page={{ activities.next_page_number }}">
+                        Next
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

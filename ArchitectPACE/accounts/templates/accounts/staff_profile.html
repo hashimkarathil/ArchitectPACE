@@ -1,0 +1,742 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}My Profile | ArchitectPACE{% endblock %}
+{% block topbar_title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    .staff-profile {
+        color: var(--text-main);
+    }
+
+    /* Profile Hero */
+    .staff-profile .profile-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 30px;
+        background: var(--navy);
+        color: var(--sidebar-text);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+    }
+
+    .staff-profile .profile-hero::after {
+        position: absolute;
+        content: "";
+        width: 230px;
+        height: 230px;
+        right: -75px;
+        top: -110px;
+        border: 1px solid rgba(255,255,255,.12);
+        transform: rotate(35deg);
+        pointer-events: none;
+    }
+
+    .staff-profile .profile-photo,
+    .staff-profile .avatar-placeholder {
+        width: 108px;
+        height: 108px;
+        min-width: 108px;
+        border: 3px solid rgba(255,255,255,.85);
+        border-radius: 50%;
+    }
+
+    .staff-profile .profile-photo {
+        object-fit: cover;
+        background: var(--surface-muted);
+    }
+
+    .staff-profile .avatar-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-light);
+        color: var(--text-main);
+        font-size: 2.3rem;
+        font-weight: 700;
+    }
+
+    .staff-profile .profile-eyebrow {
+        color: var(--sidebar-label);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .staff-profile .profile-name {
+        color: var(--sidebar-text);
+        font-size: clamp(1.4rem, 3vw, 1.9rem);
+        font-weight: 700;
+        letter-spacing: -.03em;
+    }
+
+    .staff-profile .profile-email {
+        color: var(--sidebar-muted);
+        overflow-wrap: anywhere;
+    }
+
+    .staff-profile .profile-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        background: var(--navy-light);
+        color: var(--sidebar-text);
+        border: 1px solid rgba(255,255,255,.16);
+        font-size: .76rem;
+        font-weight: 600;
+    }
+
+    /* Main Panel */
+    .staff-profile .profile-panel {
+        height: 100%;
+        padding: 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+    }
+
+    .staff-profile .panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 16px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .staff-profile .panel-heading-icon {
+        display: inline-flex;
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-light);
+        color: var(--accent);
+    }
+
+    .staff-profile .panel-title {
+        color: var(--text-main);
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    /* Personal Details */
+    .staff-profile .detail-item {
+        margin-bottom: 19px;
+    }
+
+    .staff-profile .detail-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .staff-profile .detail-label {
+        color: var(--text-muted);
+        font-size: .75rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .staff-profile .detail-value {
+        color: var(--text-main);
+        font-size: .9rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    /* Roles */
+    .staff-profile .role-badge {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 5px 7px 0;
+        padding: 8px 11px;
+        background: var(--accent-light);
+        color: var(--accent);
+        border: 1px solid var(--border);
+        font-size: .77rem;
+        font-weight: 700;
+    }
+
+    /* Projects */
+    .staff-profile .project-item {
+        padding: 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        transition: border-color var(--transition),
+                    background-color var(--transition);
+    }
+
+    .staff-profile .project-item:hover {
+        border-color: var(--accent);
+        background: var(--surface-muted);
+    }
+
+    .staff-profile .project-name {
+        color: var(--text-main);
+        font-size: .92rem;
+        font-weight: 700;
+    }
+
+    .staff-profile .project-role {
+        color: var(--text-muted);
+        font-size: .8rem;
+    }
+
+    .staff-profile .project-progress {
+        height: 7px;
+        background: var(--surface-muted);
+        border-radius: 0;
+        overflow: hidden;
+    }
+
+    .staff-profile .project-progress .progress-bar {
+        background: var(--accent);
+    }
+
+    /* Permissions */
+    .staff-profile .permission-badge {
+        display: inline-block;
+        margin: 0 5px 7px 0;
+        padding: 6px 9px;
+        background: var(--surface-muted);
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        font-size: .72rem;
+        font-weight: 600;
+    }
+
+    /* Empty State */
+    .staff-profile .empty-state {
+        padding: 28px 15px;
+        text-align: center;
+        background: var(--surface-muted);
+        border: 1px dashed var(--border-dark);
+    }
+
+    .staff-profile .empty-state i {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--text-muted);
+        font-size: 1.6rem;
+    }
+
+    .staff-profile .muted {
+        color: var(--text-muted);
+    }
+
+    /* Pagination */
+    .staff-profile .pagination {
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+
+    .staff-profile .pagination .page-link {
+        color: var(--text-main);
+        background: var(--surface);
+        border-color: var(--border);
+        border-radius: 2px;
+        font-size: .78rem;
+    }
+
+    .staff-profile .pagination .page-item.active .page-link {
+        color: #FFFFFF;
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+
+    .staff-profile .pagination .page-item.disabled .page-link {
+        color: var(--text-muted);
+        background: var(--surface-muted);
+    }
+
+    .staff-profile .profile-footer {
+        color: var(--text-muted);
+        font-size: .76rem;
+    }
+
+    @media (max-width: 575.98px) {
+        .staff-profile .profile-hero {
+            padding: 23px 18px;
+        }
+
+        .staff-profile .profile-photo,
+        .staff-profile .avatar-placeholder {
+            width: 88px;
+            height: 88px;
+            min-width: 88px;
+        }
+
+        .staff-profile .avatar-placeholder {
+            font-size: 1.9rem;
+        }
+
+        .staff-profile .profile-panel {
+            padding: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+<div class="staff-profile">
+
+    <!-- Profile Header -->
+    <section class="profile-hero mb-4">
+
+        <div class="d-flex flex-column flex-md-row align-items-center gap-4">
+
+            {% if profile_user.profile_photo %}
+                <img
+                    src="{{ profile_user.profile_photo.url }}"
+                    alt="Profile photo"
+                    class="profile-photo">
+            {% else %}
+                <div class="avatar-placeholder">
+                    {{ profile_user.first_name|default:profile_user.username|first|upper }}
+                </div>
+            {% endif %}
+
+            <div class="text-center text-md-start">
+
+                <div class="profile-eyebrow mb-2">
+                    Staff Profile
+                </div>
+
+                <h1 class="profile-name mb-2">
+                    {{ profile_user.get_full_name|default:profile_user.username }}
+                </h1>
+
+                <p class="profile-email mb-3">
+                    {{ profile_user.email|default:"Email not provided" }}
+                </p>
+
+                <span class="profile-count">
+                    <i class="bi bi-person-badge"></i>
+                    {{ roles|length }} Assigned Role{{ roles|length|pluralize }}
+                </span>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <div class="row g-4">
+
+        <!-- LEFT COLUMN: Complete Profile Information -->
+        <div class="col-lg-5">
+
+            <section class="profile-panel">
+
+                <!-- Personal Information -->
+                <div class="panel-heading">
+
+                    <span class="panel-heading-icon">
+                        <i class="bi bi-person"></i>
+                    </span>
+
+                    <h2 class="panel-title">
+                        Personal Information
+                    </h2>
+
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Username</div>
+                    <div class="detail-value">
+                        {{ profile_user.username }}
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Full Name</div>
+                    <div class="detail-value">
+                        {{ profile_user.get_full_name|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Email Address</div>
+                    <div class="detail-value">
+                        {{ profile_user.email|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Phone Number</div>
+                    <div class="detail-value">
+                        {{ profile_user.phone|default:"Not provided" }}
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <div class="detail-label">Date Joined</div>
+                    <div class="detail-value">
+                        {{ profile_user.date_joined|date:"d M Y" }}
+                    </div>
+                </div>
+
+
+                <!-- Assigned Roles -->
+                <div class="panel-heading mt-4">
+
+                    <span class="panel-heading-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </span>
+
+                    <h2 class="panel-title">
+                        Assigned Roles
+                    </h2>
+
+                </div>
+
+                {% for role in roles %}
+
+                    <span class="role-badge">
+                        {{ role.name }}
+                    </span>
+
+                {% empty %}
+
+                    <p class="muted mb-0">
+                        No roles assigned.
+                    </p>
+
+                {% endfor %}
+
+
+                <!-- Account Information -->
+                <div class="panel-heading mt-4">
+
+                    <span class="panel-heading-icon">
+                        <i class="bi bi-gear"></i>
+                    </span>
+
+                    <h2 class="panel-title">
+                        Account Information
+                    </h2>
+
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-sm-6">
+
+                        <div class="detail-label">
+                            Account Status
+                        </div>
+
+                        {% if profile_user.is_active %}
+                            <span class="badge text-bg-success">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">
+                                Inactive
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="col-sm-6">
+
+                        <div class="detail-label">
+                            Permissions Available
+                        </div>
+
+                        <div class="detail-value">
+                            {{ permissions|length }}
+                        </div>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <div class="detail-label mb-3">
+                            Available Permissions
+                        </div>
+
+                        {% for permission in permissions %}
+
+                            <span class="permission-badge">
+                                {{ permission }}
+                            </span>
+
+                        {% empty %}
+
+                            <p class="muted mb-0">
+                                No permissions available.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- RIGHT COLUMN: Project Assignments -->
+        <div class="col-lg-7">
+
+            <section class="profile-panel mb-4">
+
+                <div class="panel-heading">
+
+                    <span class="panel-heading-icon">
+                        <i class="bi bi-building"></i>
+                    </span>
+
+                    <h2 class="panel-title">
+                        Project Assignments
+                    </h2>
+
+                </div>
+
+                <p class="muted small mb-4">
+                    Projects currently assigned to your account.
+                </p>
+
+                <div class="d-flex flex-column gap-3">
+
+                    {% for assignment in assignments %}
+
+                        <div class="project-item">
+
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                                <div>
+
+                                    <h3 class="project-name mb-1">
+                                        {{ assignment.project.name }}
+                                    </h3>
+
+                                    <p class="project-role mb-0">
+                                        {{ assignment.role.name }}
+                                    </p>
+
+                                </div>
+
+                                <span class="badge text-bg-success">
+                                    Active
+                                </span>
+
+                            </div>
+
+                            {% if assignment.project.progress is not None %}
+
+                                <div class="d-flex justify-content-between align-items-center small mt-3 mb-2">
+
+                                    <span class="muted">
+                                        Project Progress
+                                    </span>
+
+                                    <strong class="detail-value">
+                                        {{ assignment.project.progress }}%
+                                    </strong>
+
+                                </div>
+
+                                <div class="progress project-progress mb-3">
+
+                                    <div
+                                        class="progress-bar"
+                                        role="progressbar"
+                                        data-progress="{{ assignment.project.progress }}"
+                                        aria-valuenow="{{ assignment.project.progress }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100">
+                                    </div>
+
+                                </div>
+
+                            {% endif %}
+
+                            <a
+                                href="{% url 'staff_project_detail' assignment.project.id %}"
+                                class="btn btn-outline-secondary btn-sm">
+
+                                View Project
+                                <i class="bi bi-arrow-up-right ms-1"></i>
+
+                            </a>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-folder2-open"></i>
+
+                            <h3 class="h6 fw-bold">
+                                No Active Assignments
+                            </h3>
+
+                            <p class="muted small mb-0">
+                                No active projects are assigned to your account.
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- Project Assignments Pagination -->
+                {% if assignments.has_other_pages %}
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+
+                        <div class="small muted">
+
+                            Showing
+                            {{ assignments.start_index }}–{{ assignments.end_index }}
+                            of {{ assignments.paginator.count }} projects
+
+                        </div>
+
+                        <nav aria-label="Project assignments pagination">
+
+                            <ul class="pagination pagination-sm mb-0">
+
+                                {% if assignments.has_previous %}
+
+                                    <li class="page-item">
+
+                                        <a
+                                            class="page-link"
+                                            href="?page={{ assignments.previous_page_number }}">
+
+                                            <i class="bi bi-chevron-left"></i>
+                                            Previous
+
+                                        </a>
+
+                                    </li>
+
+                                {% else %}
+
+                                    <li class="page-item disabled">
+
+                                        <span class="page-link">
+                                            <i class="bi bi-chevron-left"></i>
+                                            Previous
+                                        </span>
+
+                                    </li>
+
+                                {% endif %}
+
+
+                                {% for page_num in assignments.paginator.page_range %}
+
+                                    {% if assignments.number == page_num %}
+
+                                        <li class="page-item active">
+                                            <span class="page-link">
+                                                {{ page_num }}
+                                            </span>
+                                        </li>
+
+                                    {% else %}
+
+                                        <li class="page-item">
+
+                                            <a
+                                                class="page-link"
+                                                href="?page={{ page_num }}">
+
+                                                {{ page_num }}
+
+                                            </a>
+
+                                        </li>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+
+                                {% if assignments.has_next %}
+
+                                    <li class="page-item">
+
+                                        <a
+                                            class="page-link"
+                                            href="?page={{ assignments.next_page_number }}">
+
+                                            Next
+                                            <i class="bi bi-chevron-right"></i>
+
+                                        </a>
+
+                                    </li>
+
+                                {% else %}
+
+                                    <li class="page-item disabled">
+
+                                        <span class="page-link">
+                                            Next
+                                            <i class="bi bi-chevron-right"></i>
+                                        </span>
+
+                                    </li>
+
+                                {% endif %}
+
+                            </ul>
+
+                        </nav>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="profile-footer text-center mt-4">
+        ArchitectPACE
+        <span class="mx-1">·</span>
+        Staff Profile
+    </footer>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll(
+        '.staff-profile .progress-bar[data-progress]'
+    ).forEach(function (bar) {
+
+        const progress = Number(bar.dataset.progress);
+
+        if (Number.isFinite(progress)) {
+
+            const safeProgress = Math.min(100, Math.max(0, progress));
+
+            bar.style.width = safeProgress + '%';
+
+        }
+
+    });
+</script>
+{% endblock %}

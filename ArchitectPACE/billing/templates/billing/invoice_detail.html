@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ invoice.invoice_number }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            margin-top: 0;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f3f5;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #0d6efd;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>
+            Invoice {{ invoice.invoice_number }}
+        </h1>
+
+        <p>
+            <strong>Project:</strong>
+            {{ project.name }}
+        </p>
+
+        <p>
+            <strong>Invoice Date:</strong>
+            {{ invoice.invoice_date }}
+        </p>
+
+        <p>
+            <strong>Due Date:</strong>
+            {{ invoice.due_date }}
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            {{ invoice.get_status_display }}
+        </p>
+
+    </div>
+
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>Total</h3>
+            <div class="amount">
+                ₹{{ invoice.total_amount }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Paid</h3>
+            <div class="amount">
+                ₹{{ invoice.amount_paid }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Balance</h3>
+            <div class="amount">
+                ₹{{ invoice.balance_due }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Invoice Items</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in items %}
+
+                <tr>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ item.amount }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">
+                        No invoice items found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Payment History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for payment in payments %}
+
+                <tr>
+                    <td>{{ payment.payment_date }}</td>
+
+                    <td>
+                        ₹{{ payment.amount }}
+                    </td>
+
+                    <td>
+                        {{ payment.payment_method }}
+                    </td>
+
+                    <td>
+                        {{ payment.transaction_reference|default:"-" }}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4">
+                        No payments recorded.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <div class="card">
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        <a
+            href="{% url 'invoice_pdf' project.id invoice.id %}"
+            class="btn btn-danger"
+            target="_blank"
+        >
+            Download PDF
+        </a>
+
+        {% if invoice.balance_due > 0 %}
+
+            <a
+                href="{% url 'create_payment' project.id invoice.id %}"
+                class="btn btn-primary"
+            >
+                Add Payment
+            </a>
+
+        {% else %}
+
+            <span class="text-success fw-semibold align-self-center">
+                Fully Paid
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</div>
+
+</body>
+</html>

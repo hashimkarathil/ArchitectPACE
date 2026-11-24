@@ -1,0 +1,607 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Client Details{% endblock %}
+{% block topbar_title %}Client Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .main-content {
+        max-width: 1800px;
+    }
+
+    .client-header {
+        background: #fff;
+        border: 1px solid #e9e5dc;
+        padding: 24px;
+        border-radius: 10px;
+        margin-bottom: 24px;
+    }
+
+    .section-panel {
+        background: #fff;
+        border: 1px solid #e9e5dc;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .detail-label {
+        color: #748064;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #303630;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    /* Client Profile Photo */
+
+    .client-profile-photo {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e9e5dc;
+        flex-shrink: 0;
+    }
+
+    .client-profile-placeholder {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background: #59634F;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: 700;
+        flex-shrink: 0;
+        border: 3px solid #e9e5dc;
+    }
+
+    .project-item {
+        border: 1px solid #e9e5dc;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+    .project-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .progress {
+        height: 8px;
+        background: #e9e5dc;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar-dynamic {
+        background: #748064;
+        height: 100%;
+        transition: width .4s ease;
+    }
+
+    .stage-item {
+        border-left: 3px solid #a66c4e;
+        padding: 12px 14px;
+        margin: 12px 0;
+        background: #f8f7f3;
+        border-radius: 0 6px 6px 0;
+    }
+
+    .muted-text {
+        color: #777;
+        font-size: 13px;
+    }
+
+    .team-member {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e9e5dc;
+    }
+
+    .team-member:last-child {
+        border-bottom: none;
+    }
+
+    .section-heading {
+        color: #303630;
+        font-weight: 700;
+    }
+
+    @media (max-width: 576px) {
+
+        .client-header,
+        .section-panel {
+            padding: 16px;
+        }
+
+        .project-item {
+            padding: 15px;
+        }
+
+        .team-member {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .client-profile-photo,
+        .client-profile-placeholder {
+            width: 65px;
+            height: 65px;
+        }
+
+        .client-profile-placeholder {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+        <h4 class="fw-bold mb-1">Client Details</h4>
+        <p class="text-muted mb-0">
+            Complete client profile and associated projects.
+        </p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        <a href="{% url 'client_management_edit' client.id %}"
+           class="btn btn-dark">
+            <i class="bi bi-pencil-square me-1"></i>
+            Edit Client
+        </a>
+
+        <a href="{% url 'client_management_list' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Clients
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- CLIENT PROFILE -->
+
+<div class="client-header">
+
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <!-- CLIENT PROFILE PHOTO -->
+
+            {% if client.profile_photo %}
+
+                <img
+                    src="{{ client.profile_photo.url }}"
+                    alt="{{ client.user.get_full_name|default:client.user.username }}"
+                    class="client-profile-photo">
+
+            {% else %}
+
+                <div class="client-profile-placeholder">
+                    {{ client.user.first_name|default:client.user.username|slice:":1"|upper }}
+                </div>
+
+            {% endif %}
+
+
+            <!-- CLIENT NAME -->
+
+            <div>
+
+                <h4 class="fw-bold mb-1">
+                    {{ client.user.get_full_name|default:client.user.username }}
+                </h4>
+
+                <p class="text-muted mb-0">
+                    @{{ client.user.username }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        {% if client.is_active and client.user.is_active %}
+            <span class="badge bg-success">Active</span>
+        {% else %}
+            <span class="badge bg-secondary">Inactive</span>
+        {% endif %}
+
+    </div>
+
+
+    <!-- CLIENT INFORMATION -->
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+
+            <div class="detail-label">Email Address</div>
+
+            <div class="detail-value">
+                {{ client.user.email|default:"Not provided" }}
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="detail-label">Phone Number</div>
+
+            <div class="detail-value">
+                {{ client.user.phone|default:"Not provided" }}
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="detail-label">Company</div>
+
+            <div class="detail-value">
+                {{ client.company_name|default:"Not provided" }}
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="detail-label">City</div>
+
+            <div class="detail-value">
+                {{ client.city|default:"Not provided" }}
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="detail-label">State</div>
+
+            <div class="detail-value">
+                {{ client.state|default:"Not provided" }}
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="detail-label">Country</div>
+
+            <div class="detail-value">
+                {{ client.country|default:"Not provided" }}
+            </div>
+
+        </div>
+
+
+        <div class="col-12">
+
+            <div class="detail-label">Address</div>
+
+            <div class="detail-value">
+                {{ client.address|default:"Not provided"|linebreaksbr }}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CLIENT PROJECTS -->
+
+<div class="section-panel">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+        <div>
+            <h5 class="section-heading mb-1">Client Projects</h5>
+
+            <p class="muted-text mb-0">
+                Projects registered under this client.
+            </p>
+        </div>
+
+        <span class="badge bg-secondary">
+            {{ projects|length }} Projects
+        </span>
+
+    </div>
+
+
+    {% for project in projects %}
+
+        <div class="project-item">
+
+            <!-- PROJECT HEADER -->
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                <div>
+
+                    <h6 class="fw-bold mb-1">
+                        {{ project.name }}
+                    </h6>
+
+                    <div class="muted-text">
+                        {{ project.project_code }}
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                    <span class="badge bg-secondary">
+                        {{ project.get_status_display }}
+                    </span>
+
+
+                    <!-- EDIT PROJECT -->
+
+                    <a href="{% url 'project_edit' project.id %}"
+                       class="btn btn-sm btn-outline-dark">
+
+                        <i class="bi bi-pencil-square me-1"></i>
+                        Edit Project
+
+                    </a>
+
+
+                    <!-- REMOVE PROJECT ACCESS -->
+
+                    <a href="{% url 'client_project_remove_access' client.id project.id %}"
+                       class="btn btn-sm btn-outline-danger">
+
+                        <i class="bi bi-person-dash me-1"></i>
+                        Remove Project Access
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROJECT DESCRIPTION -->
+
+            <p class="text-muted small mt-3 mb-3">
+                {{ project.description|default:"No project description." }}
+            </p>
+
+
+            <!-- PROJECT PROGRESS -->
+
+            <div class="d-flex justify-content-between small mb-2">
+
+                <strong>Project Progress</strong>
+
+                <strong>
+                    {{ project.progress|default:0 }}%
+                </strong>
+
+            </div>
+
+
+            <div class="progress mb-4">
+
+                <div class="progress-bar progress-bar-dynamic"
+                     data-progress="{{ project.progress|default:0 }}"
+                     role="progressbar"
+                     aria-valuenow="{{ project.progress|default:0 }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+
+            </div>
+
+
+            <!-- PROJECT INFORMATION -->
+
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-4">
+
+                    <div class="detail-label">Location</div>
+
+                    <div class="detail-value">
+                        {{ project.location|default:"Not provided" }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="detail-label">Start Date</div>
+
+                    <div class="detail-value">
+                        {{ project.start_date|default:"Not set" }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="detail-label">Expected Completion</div>
+
+                    <div class="detail-value">
+                        {{ project.expected_end_date|default:"Not set" }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- PROJECT STAGES -->
+
+            <h6 class="section-heading mb-3">
+
+                <i class="bi bi-diagram-3 me-2"></i>
+                Project Stages
+
+            </h6>
+
+
+            {% for stage in project.stages.all %}
+
+                <div class="stage-item">
+
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+
+                        <strong>{{ stage.name }}</strong>
+
+                        <span class="small fw-semibold">
+                            {{ stage.progress|default:0 }}%
+                        </span>
+
+                    </div>
+
+
+                    <div class="progress mt-2">
+
+                        <div class="progress-bar progress-bar-dynamic"
+                             data-progress="{{ stage.progress|default:0 }}"
+                             role="progressbar"
+                             aria-valuenow="{{ stage.progress|default:0 }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p class="muted-text">
+                    No stages have been added to this project.
+                </p>
+
+            {% endfor %}
+
+
+            <hr>
+
+
+            <!-- ASSIGNED STAFF -->
+
+            <h6 class="section-heading mb-3">
+
+                <i class="bi bi-people me-2"></i>
+                Assigned Staff
+
+            </h6>
+
+
+            {% for assignment in project.assignments.all %}
+
+                {% if assignment.is_active %}
+
+                    <div class="team-member">
+
+                        <div>
+
+                            <strong>
+                                {{ assignment.user.get_full_name|default:assignment.user.username }}
+                            </strong>
+
+                            <div class="muted-text">
+                                {{ assignment.user.email|default:"No email provided" }}
+                            </div>
+
+                        </div>
+
+
+                        <span class="badge bg-light text-dark border">
+                            {{ assignment.role.name }}
+                        </span>
+
+                    </div>
+
+                {% endif %}
+
+            {% empty %}
+
+                <p class="muted-text">
+                    No staff assignments found.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="text-center py-5">
+
+            <i class="bi bi-folder2-open fs-1 text-muted"></i>
+
+            <h6 class="mt-3">No Projects Found</h6>
+
+            <p class="text-muted small">
+                This client does not have any registered projects.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- DYNAMIC PROGRESS BARS -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('[data-progress]').forEach(function (bar) {
+
+        const progress = Math.min(
+            100,
+            Math.max(0, Number(bar.dataset.progress) || 0)
+        );
+
+        bar.style.width = progress + '%';
+
+    });
+
+});
+</script>
+
+{% endblock %}

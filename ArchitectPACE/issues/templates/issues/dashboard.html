@@ -1,0 +1,838 @@
+
+{% extends "accounts/base_staff.html" %}
+
+{% block page_title %}Project Issues{% endblock %}
+{% block topbar_title %}Project Issues{% endblock %}
+
+{% block extra_css %}
+<style>
+    .issues-page {
+        max-width: 1800px;
+        margin: 0 auto;
+    }
+
+    .page-heading {
+        margin-bottom: 28px;
+    }
+
+    .page-heading h2 {
+        color: #303630;
+        font-size: 25px;
+        font-weight: 650;
+        margin-bottom: 6px;
+    }
+
+    .page-heading p {
+        color: #777c73;
+        margin: 0;
+    }
+
+    .studio-card {
+        background: #ffffff;
+        border: 1px solid #E9E5DC;
+        border-radius: 8px;
+    }
+
+    .summary-card {
+        padding: 20px;
+        height: 100%;
+    }
+
+    .summary-label {
+        color: #777c73;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .summary-value {
+        color: #303630;
+        font-size: 24px;
+        font-weight: 650;
+        margin-bottom: 5px;
+    }
+
+    .summary-note {
+        color: #8b9087;
+        font-size: 12px;
+    }
+
+    .section-title {
+        color: #303630;
+        font-weight: 650;
+        font-size: 16px;
+    }
+
+    .form-label {
+        color: #41483f;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-control,
+    .form-select {
+        border-color: #deded5;
+        border-radius: 5px;
+        padding: 10px 12px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 3px rgba(116, 128, 100, 0.12);
+    }
+
+    .btn-studio {
+        background: #59634F;
+        color: #ffffff;
+        border: 1px solid #59634F;
+        border-radius: 5px;
+        padding: 9px 16px;
+    }
+
+    .btn-studio:hover {
+        background: #303630;
+        color: #ffffff;
+    }
+
+    .btn-outline-studio {
+        background: #ffffff;
+        color: #59634F;
+        border: 1px solid #E9E5DC;
+        border-radius: 5px;
+        padding: 9px 16px;
+    }
+
+    .btn-outline-studio:hover {
+        background: #F8F7F3;
+        color: #303630;
+    }
+
+    .issue-title {
+        color: #303630;
+        font-weight: 650;
+        margin-bottom: 5px;
+    }
+
+    .issue-description {
+        color: #858a80;
+        font-size: 12px;
+        max-width: 320px;
+    }
+
+    .table th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+        padding: 15px 12px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .table td {
+        color: #41483f;
+        font-size: 13px;
+        padding: 15px 12px;
+        vertical-align: middle;
+        border-color: #efeee9;
+    }
+
+    .table tbody tr:hover {
+        background: #FBFAF7;
+    }
+
+    .badge-priority,
+    .badge-status {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .priority-critical {
+        background: #FCE8E6;
+        color: #A33B32;
+    }
+
+    .priority-high {
+        background: #F8EBDD;
+        color: #A66C4E;
+    }
+
+    .priority-medium {
+        background: #E8EDF0;
+        color: #536878;
+    }
+
+    .priority-low {
+        background: #ECEFE8;
+        color: #59634F;
+    }
+
+    .status-open {
+        background: #FCE8E6;
+        color: #A33B32;
+    }
+
+    .status-progress {
+        background: #E8EDF0;
+        color: #536878;
+    }
+
+    .status-resolved {
+        background: #E8EFE7;
+        color: #4F7052;
+    }
+
+    .status-closed {
+        background: #ECECE9;
+        color: #65685F;
+    }
+
+    .action-link {
+        color: #59634F;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .action-link:hover {
+        color: #303630;
+        text-decoration: underline;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+
+    .pagination .page-link {
+        color: #59634F;
+        border-color: #E9E5DC;
+        border-radius: 4px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: #59634F;
+        border-color: #59634F;
+        color: #ffffff;
+    }
+
+    .pagination .page-link:focus {
+        box-shadow: 0 0 0 3px rgba(89, 99, 79, 0.12);
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-state i {
+        font-size: 38px;
+        color: #A4A99D;
+    }
+
+    @media (max-width: 768px) {
+        .summary-value {
+            font-size: 21px;
+        }
+
+        .page-heading h2 {
+            font-size: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="issues-page">
+
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <div class="text-muted small mb-2">
+                    ARCHITECTPACE / ISSUES
+                </div>
+
+                <h2>Project Issues</h2>
+
+                <p>
+                    Track and monitor issues for
+                    <strong>{{ project.name }}</strong>.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'issues:issue_create' project.id %}"
+                   class="btn btn-studio">
+
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add New Issue
+
+                </a>
+
+                <a href="{% url 'issues:issues_projects_dashboard' %}"
+                   class="btn btn-outline-studio">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Projects
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="studio-card summary-card">
+
+                <div class="summary-label">
+                    Matching Issues
+                </div>
+
+                <div class="summary-value">
+                    {{ total_issues }}
+                </div>
+
+                <div class="summary-note">
+                    Based on current filters
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-lg-3">
+            <div class="studio-card summary-card">
+
+                <div class="summary-label">
+                    Current Page
+                </div>
+
+                <div class="summary-value">
+                    {{ issues.number }}
+                </div>
+
+                <div class="summary-note">
+                    Of {{ issues.paginator.num_pages }} pages
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-lg-3">
+            <div class="studio-card summary-card">
+
+                <div class="summary-label">
+                    Project
+                </div>
+
+                <div class="summary-value fs-5">
+                    {{ project.name }}
+                </div>
+
+                <div class="summary-note">
+                    Selected project
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-lg-3">
+            <div class="studio-card summary-card">
+
+                <div class="summary-label">
+                    Active Filters
+                </div>
+
+                <div class="summary-value fs-5">
+
+                    {% if search or selected_status or selected_priority %}
+                        Applied
+                    {% else %}
+                        None
+                    {% endif %}
+
+                </div>
+
+                <div class="summary-note">
+                    Search and filters
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTERS -->
+    <div class="studio-card mb-4">
+
+        <div class="p-4">
+
+            <h5 class="section-title mb-3">
+                Search and Filter Issues
+            </h5>
+
+            <form method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <label for="search" class="form-label">
+                            Search
+                        </label>
+
+                        <input type="search"
+                               id="search"
+                               name="search"
+                               class="form-control"
+                               placeholder="Search title or description"
+                               value="{{ search }}">
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label for="status" class="form-label">
+                            Status
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select">
+
+                            <option value="">All statuses</option>
+
+                            <option value="open"
+                                {% if selected_status == 'open' %}selected{% endif %}>
+                                Open
+                            </option>
+
+                            <option value="in_progress"
+                                {% if selected_status == 'in_progress' %}selected{% endif %}>
+                                In Progress
+                            </option>
+
+                            <option value="resolved"
+                                {% if selected_status == 'resolved' %}selected{% endif %}>
+                                Resolved
+                            </option>
+
+                            <option value="closed"
+                                {% if selected_status == 'closed' %}selected{% endif %}>
+                                Closed
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label for="priority" class="form-label">
+                            Priority
+                        </label>
+
+                        <select id="priority"
+                                name="priority"
+                                class="form-select">
+
+                            <option value="">All priorities</option>
+
+                            <option value="low"
+                                {% if selected_priority == 'low' %}selected{% endif %}>
+                                Low
+                            </option>
+
+                            <option value="medium"
+                                {% if selected_priority == 'medium' %}selected{% endif %}>
+                                Medium
+                            </option>
+
+                            <option value="high"
+                                {% if selected_priority == 'high' %}selected{% endif %}>
+                                High
+                            </option>
+
+                            <option value="critical"
+                                {% if selected_priority == 'critical' %}selected{% endif %}>
+                                Critical
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+
+                    <button type="submit" class="btn btn-studio">
+
+                        <i class="bi bi-search me-1"></i>
+                        Apply Filters
+
+                    </button>
+
+                    <a href="{% url 'issues:issues_dashboard' project.id %}"
+                       class="btn btn-outline-studio">
+
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ISSUE REGISTER -->
+    <div class="studio-card">
+
+        <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+            <div>
+                <h5 class="section-title mb-1">
+                    Issue Register
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Issues associated with {{ project.name }}
+                </p>
+            </div>
+
+            <span class="badge bg-light text-dark border">
+                {{ total_issues }} result{{ total_issues|pluralize }}
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover mb-0">
+
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Issue</th>
+                        <th>Type</th>
+                        <th>Stage</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Due Date</th>
+                        <th>Reported By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for issue in issues %}
+
+                        <tr>
+
+                            <td class="ps-4">
+                                {{ issues.start_index|add:forloop.counter0 }}
+                            </td>
+
+
+                            <td>
+
+                                <div class="issue-title">
+                                    {{ issue.title }}
+                                </div>
+
+                                <div class="issue-description">
+                                    {{ issue.description|truncatechars:100 }}
+                                </div>
+
+                            </td>
+
+
+                            <td>
+                                {{ issue.get_issue_type_display }}
+                            </td>
+
+
+                            <td>
+
+                                {% if issue.stage %}
+                                    {{ issue.stage }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- PRIORITY -->
+                            <td>
+
+                                {% if issue.priority == 'critical' %}
+
+                                    <span class="badge-priority priority-critical">
+                                        Critical
+                                    </span>
+
+                                {% elif issue.priority == 'high' %}
+
+                                    <span class="badge-priority priority-high">
+                                        High
+                                    </span>
+
+                                {% elif issue.priority == 'medium' %}
+
+                                    <span class="badge-priority priority-medium">
+                                        Medium
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge-priority priority-low">
+                                        Low
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+                            <td>
+
+                                {% if issue.status == 'open' %}
+
+                                    <span class="badge-status status-open">
+                                        Open
+                                    </span>
+
+                                {% elif issue.status == 'in_progress' %}
+
+                                    <span class="badge-status status-progress">
+                                        In Progress
+                                    </span>
+
+                                {% elif issue.status == 'resolved' %}
+
+                                    <span class="badge-status status-resolved">
+                                        Resolved
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge-status status-closed">
+                                        Closed
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                {{ issue.assigned_to|default:"Unassigned" }}
+                            </td>
+
+
+                            <td>
+
+                                {% if issue.due_date %}
+                                    {{ issue.due_date|date:"d M Y" }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                {{ issue.reported_by|default:"—" }}
+                            </td>
+
+
+                            <!-- ACTION -->
+                            <td>
+
+                                <a href="{% url 'issues:issue_update' project.id issue.id %}"
+                                   class="action-link">
+
+                                    <i class="bi bi-pencil-square me-1"></i>
+                                    Edit
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="10">
+
+                                <div class="empty-state">
+
+                                    <i class="bi bi-inbox"></i>
+
+                                    <h6 class="mt-3">
+                                        No issues found
+                                    </h6>
+
+                                    <p class="text-muted small mb-0">
+                                        No issues match this project and your selected filters.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+        {% if issues.paginator.num_pages > 1 %}
+
+            <div class="p-4 border-top">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                    <div class="text-muted small">
+
+                        Showing
+                        <strong>{{ issues.start_index }}</strong>
+                        to
+                        <strong>{{ issues.end_index }}</strong>
+                        of
+                        <strong>{{ total_issues }}</strong>
+                        issues
+
+                    </div>
+
+
+                    <nav aria-label="Issue pagination">
+
+                        <ul class="pagination pagination-sm mb-0">
+
+                            {% if issues.has_previous %}
+
+                                <li class="page-item">
+
+                                    <a class="page-link"
+                                       href="?page={{ issues.previous_page_number }}&search={{ search|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}">
+
+                                        <i class="bi bi-chevron-left"></i>
+                                        Previous
+
+                                    </a>
+
+                                </li>
+
+                            {% else %}
+
+                                <li class="page-item disabled">
+                                    <span class="page-link">Previous</span>
+                                </li>
+
+                            {% endif %}
+
+
+                            {% for page_num in issues.paginator.page_range %}
+
+                                {% if page_num == issues.number %}
+
+                                    <li class="page-item active">
+                                        <span class="page-link">
+                                            {{ page_num }}
+                                        </span>
+                                    </li>
+
+                                {% else %}
+
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                           href="?page={{ page_num }}&search={{ search|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}">
+
+                                            {{ page_num }}
+
+                                        </a>
+
+                                    </li>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+
+                            {% if issues.has_next %}
+
+                                <li class="page-item">
+
+                                    <a class="page-link"
+                                       href="?page={{ issues.next_page_number }}&search={{ search|urlencode }}&status={{ selected_status|urlencode }}&priority={{ selected_priority|urlencode }}">
+
+                                        Next
+                                        <i class="bi bi-chevron-right"></i>
+
+                                    </a>
+
+                                </li>
+
+                            {% else %}
+
+                                <li class="page-item disabled">
+                                    <span class="page-link">Next</span>
+                                </li>
+
+                            {% endif %}
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
