@@ -14,7 +14,8 @@ from notifications.models import Notification
 from activity.utils import log_activity
 from clients.models import Client
 from assignments.models import ProjectAssignment
-
+from clients.models import ( Client,ClientPasswordResetRequest,)
+from clients.services import (approve_and_send_password_reset,PasswordResetEmailError,)
 
 # --------------------------------------------------
 # STAFF ROLE CHECK
@@ -787,6 +788,70 @@ def client_management_list(request):
     page_number = request.GET.get('page')
     clients = paginator.get_page(page_number)
 
+        # ----------------------------------------------
+    # PASSWORD RESET REQUEST MANAGEMENT
+    # ----------------------------------------------
+
+    reset_status_filter = request.GET.get(
+        'reset_status',
+        'all'
+    )
+
+    valid_reset_statuses = [
+        'pending',
+        'approved',
+        'rejected',
+        'used',
+    ]
+
+    password_reset_requests = (
+        ClientPasswordResetRequest.objects
+        .select_related(
+            'client',
+            'client__user',
+            'reviewed_by',
+        )
+        .order_by('-requested_at')
+    )
+
+    if reset_status_filter in valid_reset_statuses:
+
+        password_reset_requests = password_reset_requests.filter(
+            status=reset_status_filter
+        )
+
+    else:
+        reset_status_filter = 'all'
+
+    password_reset_counts = {
+        'all': ClientPasswordResetRequest.objects.count(),
+
+        'pending': ClientPasswordResetRequest.objects.filter(
+            status='pending'
+        ).count(),
+
+        'approved': ClientPasswordResetRequest.objects.filter(
+            status='approved'
+        ).count(),
+
+        'rejected': ClientPasswordResetRequest.objects.filter(
+            status='rejected'
+        ).count(),
+
+        'used': ClientPasswordResetRequest.objects.filter(
+            status='used'
+        ).count(),
+    }
+
+    reset_paginator = Paginator(
+        password_reset_requests,
+        10
+    )
+
+    password_reset_requests = reset_paginator.get_page(
+        request.GET.get('reset_page')
+    )
+
     context = {
         'clients': clients,
         'client_counts': client_counts,
@@ -794,6 +859,9 @@ def client_management_list(request):
         'permissions': get_user_permissions(request.user),
         'active_nav': 'clients',
         'dashboard_title': 'Client Management',
+        'password_reset_requests': password_reset_requests,
+        'password_reset_counts': password_reset_counts,
+        'reset_status_filter': reset_status_filter,
     }
 
     return render(
@@ -1034,6 +1102,114 @@ def client_management_status(request, client_id):
     messages.success(
         request,
         message
+    )
+
+    return redirect('client_management_list')
+
+
+# --------------------------------------------------
+# APPROVE CLIENT PASSWORD RESET REQUEST
+# --------------------------------------------------
+
+@login_required(login_url='/staff/')
+@user_passes_test(is_admin_user, login_url='/staff/')
+@require_POST
+def client_password_reset_approve(request, request_id):
+
+    reset_request = get_object_or_404(
+        ClientPasswordResetRequest.objects.select_related(
+            'client',
+            'client__user',
+        ),
+        id=request_id
+    )
+
+    try:
+
+        approve_and_send_password_reset(
+            reset_request=reset_request,
+            reviewed_by=request.user,
+            http_request=request,
+        )
+
+        log_activity(
+            user=request.user,
+            action='update',
+            description=(
+                'Approved password reset request and sent email for '
+                f'{reset_request.client.user.email}'
+            ),
+            request=request
+        )
+
+        messages.success(
+            request,
+            f'Password reset email sent successfully to '
+            f'{reset_request.client.user.email}.'
+        )
+
+    except PasswordResetEmailError as exc:
+
+        messages.error(
+            request,
+            str(exc)
+        )
+
+    return redirect('client_management_list')
+
+
+# --------------------------------------------------
+# REJECT CLIENT PASSWORD RESET REQUEST
+# --------------------------------------------------
+
+@login_required(login_url='/staff/')
+@user_passes_test(is_admin_user, login_url='/staff/')
+@require_POST
+def client_password_reset_reject(request, request_id):
+
+    reset_request = get_object_or_404(
+        ClientPasswordResetRequest.objects.select_related(
+            'client',
+            'client__user',
+        ),
+        id=request_id
+    )
+
+    if reset_request.status != 'pending':
+
+        messages.error(
+            request,
+            'Only pending password reset requests can be rejected.'
+        )
+
+        return redirect('client_management_list')
+
+    reset_request.status = 'rejected'
+    reset_request.reviewed_at = timezone.now()
+    reset_request.reviewed_by = request.user
+
+    reset_request.save(
+        update_fields=[
+            'status',
+            'reviewed_at',
+            'reviewed_by',
+        ]
+    )
+
+    log_activity(
+        user=request.user,
+        action='update',
+        description=(
+            'Rejected password reset request for '
+            f'{reset_request.client.user.email}'
+        ),
+        request=request
+    )
+
+    messages.warning(
+        request,
+        f'Password reset request for '
+        f'{reset_request.client.user.email} was rejected.'
     )
 
     return redirect('client_management_list')

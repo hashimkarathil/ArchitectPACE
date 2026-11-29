@@ -5,525 +5,555 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#12332b">
+    <meta name="theme-color" content="#001D39">
 
     <title>{% block page_title %}Client Portal{% endblock %} | ArchitectPACE</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
+    <style>
+        :root {
+            /* ArchitectPACE Deep Ocean Blue Palette */
+            --client-sidebar-width: 264px;
 
-<style>
-    :root {
-        --client-sidebar-width: 264px;
-        --ink: #12332b;
-        --ink-soft: #2f4d44;
-        --paper: #f1f3ef;
-        --sheet: #fbfcfa;
-        --line: #d5dbd3;
-        --muted: #62736c;
-        --accent: #d99a00;
-        --accent-soft: #fbf0d3;
-        --head: "Familjen Grotesk", "Segoe UI", sans-serif;
-    }
+            --navy: #001D39;
+            --deep-blue: #0A4174;
+            --steel-blue: #49769F;
+            --teal: #4E8EA2;
+            --sea-blue: #6EA2B3;
+            --sky-blue: #7BBDE8;
+            --pale-blue: #BDD8E9;
 
-    * {
-        box-sizing: border-box;
-    }
+            --ink: #001D39;
+            --primary: #0A4174;
+            --primary-dark: #062F58;
+            --primary-light: #49769F;
+            --primary-tint: #E4EEF7;
 
-    html {
-        scroll-behavior: smooth;
-    }
+            --accent: #4E8EA2;
+            --accent-dark: #3A7284;
+            --accent-soft: #E3F0F4;
 
-    body {
-        margin: 0;
-        background: var(--paper);
-        color: var(--ink);
-        font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
-        font-size: 1rem;
-    }
+            --paper: #F2F6FA;
+            --sheet: #FFFFFF;
+            --surface-muted: #F8FAFC;
+            --line: #DCE6EF;
+            --line-strong: #C3D4E3;
 
-    .skip-link {
-        position: absolute;
-        left: -9999px;
-        top: 8px;
-        z-index: 2000;
-        padding: 8px 14px;
-        background: var(--accent);
-        color: var(--ink);
-        font-weight: 700;
-        border-radius: 4px;
-        text-decoration: none;
-    }
+            --muted: #5E7389;
+            --text-muted: #8FA2B5;
 
-    .skip-link:focus {
-        left: 8px;
-    }
+            --success: #2E8B6E;
+            --warning: #C98A1B;
+            --danger: #C0453F;
 
-    /* Sidebar */
+            --head: "Familjen Grotesk", "Segoe UI", sans-serif;
+            --body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+        }
 
-    .client-sidebar {
-        position: fixed;
-        inset: 0 auto 0 0;
-        width: var(--client-sidebar-width);
-        display: flex;
-        flex-direction: column;
-        background: var(--ink);
-        color: #fff;
-        padding: 22px 14px 16px;
-        overflow-y: auto;
-        z-index: 1040;
-        transition: transform .28s ease;
-        scrollbar-width: thin;
-        scrollbar-color: #3d5c52 transparent;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .client-brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 4px 10px 24px;
-        color: #fff;
-        text-decoration: none;
-    }
+        html {
+            scroll-behavior: smooth;
+        }
 
-    .client-brand:hover {
-        color: #fff;
-    }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--body);
+            font-size: 1rem;
+        }
 
-    .brand-mark {
-        display: grid;
-        place-items: center;
-        width: 38px;
-        height: 38px;
-        border-radius: 6px;
-        background: var(--accent);
-        color: var(--ink);
-        font-size: 1.2rem;
-        flex-shrink: 0;
-    }
+        /* Accessibility */
 
-    .brand-name {
-        font-family: var(--head);
-        font-size: 1.2rem;
-        font-weight: 700;
-        line-height: 1.1;
-        letter-spacing: -.2px;
-    }
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 8px;
+            z-index: 2000;
+            padding: 8px 14px;
+            background: var(--sky-blue);
+            color: var(--navy);
+            font-weight: 700;
+            border-radius: 4px;
+            text-decoration: none;
+        }
 
-    .brand-sub {
-        display: block;
-        color: #8fb0a4;
-        font-family: "Source Sans 3", sans-serif;
-        font-size: .78rem;
-        font-weight: 500;
-        margin-top: 2px;
-    }
+        .skip-link:focus {
+            left: 8px;
+        }
 
-    .client-nav-label {
-        color: #8fb0a4;
-        font-size: .82rem;
-        font-weight: 600;
-        padding: 14px 12px 6px;
-    }
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--sky-blue);
+            outline-offset: 3px;
+        }
 
-    .client-nav-link {
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px 10px 14px;
-        margin-bottom: 2px;
-        border-radius: 4px;
-        color: #c3d6cf;
-        text-decoration: none;
-        font-size: .97rem;
-        font-weight: 500;
-        transition: background .15s ease, color .15s ease;
-    }
+        /* Sidebar */
 
-    .client-nav-link i {
-        width: 20px;
-        font-size: 1.1rem;
-        text-align: center;
-        flex-shrink: 0;
-    }
-
-    .client-nav-link:hover {
-        background: rgba(255, 255, 255, .07);
-        color: #fff;
-    }
-
-    .client-nav-link.active {
-        background: rgba(255, 255, 255, .10);
-        color: #fff;
-        font-weight: 700;
-    }
-
-    .client-nav-link.active::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 8px;
-        bottom: 8px;
-        width: 4px;
-        border-radius: 2px;
-        background: var(--accent);
-    }
-
-    .client-nav-link.active i {
-        color: var(--accent);
-    }
-
-    .sidebar-footer {
-        margin-top: auto;
-        padding-top: 18px;
-    }
-
-    .help-box {
-        padding: 14px;
-        border: 1px solid rgba(255, 255, 255, .14);
-        border-radius: 6px;
-        font-size: .88rem;
-        line-height: 1.5;
-        color: #b8cdc5;
-    }
-
-    .help-box strong {
-        display: block;
-        color: #fff;
-        font-family: var(--head);
-        font-size: .98rem;
-        margin-bottom: 3px;
-    }
-
-    /* Main layout */
-
-    .client-main {
-        margin-left: var(--client-sidebar-width);
-        min-height: 100vh;
-        min-width: 0;
-        transition: margin-left .28s ease;
-    }
-
-    .client-topbar {
-        position: sticky;
-        top: 0;
-        z-index: 1020;
-        min-height: 68px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 12px 24px;
-        background: rgba(251, 252, 250, .96);
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid var(--line);
-    }
-
-    .topbar-title {
-        margin: 0;
-        font-family: var(--head);
-        font-size: 1.2rem;
-        font-weight: 700;
-        letter-spacing: -.2px;
-        color: var(--ink);
-    }
-
-    .topbar-sub {
-        color: var(--muted);
-        font-size: .82rem;
-    }
-
-    .client-content {
-        padding: 28px;
-        min-width: 0;
-    }
-
-    /* Icon buttons */
-
-    .icon-btn {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        background: var(--sheet);
-        color: var(--ink);
-        font-size: .9rem;
-        flex-shrink: 0;
-        transition: background .15s, border-color .15s;
-    }
-
-    .icon-btn:hover {
-        background: var(--accent-soft);
-        border-color: var(--accent);
-        color: var(--ink);
-    }
-
-    /* Notifications */
-
-    .client-topbar .dropdown-menu {
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 0;
-        overflow: hidden;
-        box-shadow: 0 12px 32px rgba(18, 51, 43, .14);
-    }
-
-    .notif-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 14px;
-        border-bottom: 1px solid var(--line);
-        background: var(--paper);
-        font-family: var(--head);
-        font-size: .9rem;
-        font-weight: 700;
-    }
-
-    .notif-list {
-        max-height: 360px;
-        overflow-y: auto;
-    }
-
-    .notif-item {
-        display: block;
-        padding: 10px 14px;
-        border-bottom: 1px solid var(--line);
-        color: var(--ink);
-        text-decoration: none;
-        white-space: normal;
-    }
-
-    .notif-item:last-child {
-        border-bottom: 0;
-    }
-
-    .notif-item:hover {
-        background: #f6f8f4;
-        color: var(--ink);
-    }
-
-    .notif-item.unread {
-        border-left: 4px solid var(--accent);
-        padding-left: 10px;
-        background: #fffaf0;
-    }
-
-    .notif-title {
-        font-weight: 700;
-        font-size: .88rem;
-    }
-
-    .notif-msg {
-        color: var(--muted);
-        font-size: .82rem;
-        margin-top: 2px;
-    }
-
-    .notif-time {
-        color: var(--muted);
-        font-size: .75rem;
-        margin-top: 4px;
-    }
-
-    .notif-empty {
-        padding: 20px 14px;
-        text-align: center;
-        color: var(--muted);
-        font-size: .85rem;
-    }
-
-    /* Profile */
-
-    .profile-chip {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 2px 8px 2px 2px;
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        background: var(--sheet);
-        color: var(--ink);
-        text-decoration: none;
-        flex-shrink: 0;
-        transition: border-color .15s, background .15s;
-    }
-
-    .profile-chip:hover {
-        border-color: var(--accent);
-        background: #fffdf7;
-        color: var(--ink);
-    }
-
-    .avatar {
-        display: block;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: var(--ink);
-        color: #fff;
-        font-family: var(--head);
-        font-weight: 700;
-        font-size: .85rem;
-        flex-shrink: 0;
-        object-fit: cover;
-    }
-
-    .profile-name {
-        font-weight: 700;
-        font-size: .82rem;
-        line-height: 1.1;
-        max-width: 130px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .profile-role {
-        color: var(--muted);
-        font-size: .7rem;
-    }
-
-    /* Logout */
-
-    .btn-logout {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        height: 34px;
-        padding: 0 10px;
-        border: 1px solid var(--ink);
-        border-radius: 4px;
-        background: transparent;
-        color: var(--ink);
-        font-weight: 600;
-        font-size: .8rem;
-        text-decoration: none;
-        white-space: nowrap;
-        flex-shrink: 0;
-        transition: background .15s, color .15s;
-    }
-
-    .btn-logout:hover {
-        background: var(--ink);
-        color: #fff;
-    }
-
-    /* Mobile controls */
-
-    .client-menu-toggle {
-        display: none;
-    }
-
-    .client-overlay {
-        display: none;
-    }
-
-    a:focus-visible,
-    button:focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 2px;
-    }
-
-    @media (max-width: 991px) {
         .client-sidebar {
-            transform: translateX(-100%);
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--client-sidebar-width);
+            display: flex;
+            flex-direction: column;
+            background: var(--navy);
+            color: #fff;
+            padding: 22px 14px 16px;
+            overflow-y: auto;
+            z-index: 1040;
+            transition: transform .28s ease;
+            scrollbar-width: thin;
+            scrollbar-color: var(--steel-blue) transparent;
         }
 
-        .client-sidebar.show {
-            transform: translateX(0);
-            box-shadow: 10px 0 35px rgba(0, 0, 0, .25);
+        .client-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 10px 24px;
+            color: #fff;
+            text-decoration: none;
         }
+
+        .client-brand:hover {
+            color: #fff;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 5px;
+            background: var(--sky-blue);
+            color: var(--navy);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-family: var(--head);
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -.2px;
+        }
+
+        .brand-sub {
+            display: block;
+            color: var(--pale-blue);
+            font-family: var(--body);
+            font-size: .78rem;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .client-nav-label {
+            color: var(--pale-blue);
+            font-size: .82rem;
+            font-weight: 600;
+            padding: 14px 12px 6px;
+        }
+
+        .client-nav-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px 10px 14px;
+            margin-bottom: 2px;
+            border-radius: 4px;
+            color: #D1E0EC;
+            text-decoration: none;
+            font-size: .97rem;
+            font-weight: 500;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .client-nav-link i {
+            width: 20px;
+            font-size: 1.1rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .client-nav-link:hover {
+            background: rgba(255, 255, 255, .09);
+            color: #fff;
+        }
+
+        .client-nav-link.active {
+            background: rgba(123, 189, 232, .16);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .client-nav-link.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 4px;
+            border-radius: 2px;
+            background: var(--sky-blue);
+        }
+
+        .client-nav-link.active i {
+            color: var(--sky-blue);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 18px;
+        }
+
+        .help-box {
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 5px;
+            font-size: .88rem;
+            line-height: 1.5;
+            color: #D1E0EC;
+        }
+
+        .help-box strong {
+            display: block;
+            color: #fff;
+            font-family: var(--head);
+            font-size: .98rem;
+            margin-bottom: 3px;
+        }
+
+        /* Main layout */
 
         .client-main {
-            margin-left: 0;
-        }
-
-        .client-menu-toggle {
-            display: inline-flex;
-        }
-
-        .client-overlay.show {
-            display: block;
-            position: fixed;
-            inset: 0;
-            background: rgba(10, 25, 21, .55);
-            z-index: 1030;
+            margin-left: var(--client-sidebar-width);
+            min-height: 100vh;
+            min-width: 0;
+            transition: margin-left .28s ease;
         }
 
         .client-topbar {
-            padding: 10px 16px;
-        }
-
-        .client-content {
-            padding: 20px 18px;
-        }
-    }
-
-    @media (max-width: 575px) {
-        .client-sidebar {
-            width: min(284px, 86vw);
-        }
-
-        .client-topbar {
-            gap: 8px;
-            padding: 9px 10px;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, .96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line);
         }
 
         .topbar-title {
-            font-size: 1.05rem;
+            margin: 0;
+            font-family: var(--head);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -.2px;
+            color: var(--navy);
         }
 
         .topbar-sub {
-            display: none;
+            color: var(--muted);
+            font-size: .82rem;
         }
 
         .client-content {
-            padding: 16px 12px;
+            padding: 28px;
+            min-width: 0;
         }
+
+        /* Icon buttons */
+
+        .icon-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--sheet);
+            color: var(--primary);
+            font-size: .9rem;
+            flex-shrink: 0;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary-tint);
+            border-color: var(--steel-blue);
+            color: var(--navy);
+        }
+
+        /* Notifications */
 
         .client-topbar .dropdown-menu {
-            min-width: 260px !important;
-            max-width: calc(100vw - 24px) !important;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 29, 57, .12);
         }
+
+        .notif-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--line);
+            background: var(--primary-tint);
+            color: var(--navy);
+            font-family: var(--head);
+            font-size: .9rem;
+            font-weight: 700;
+        }
+
+        .notif-list {
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            display: block;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink);
+            text-decoration: none;
+            white-space: normal;
+        }
+
+        .notif-item:last-child {
+            border-bottom: 0;
+        }
+
+        .notif-item:hover {
+            background: var(--surface-muted);
+            color: var(--navy);
+        }
+
+        .notif-item.unread {
+            border-left: 4px solid var(--teal);
+            padding-left: 10px;
+            background: #F0F7FA;
+        }
+
+        .notif-title {
+            font-weight: 700;
+            font-size: .88rem;
+        }
+
+        .notif-msg {
+            color: var(--muted);
+            font-size: .82rem;
+            margin-top: 2px;
+        }
+
+        .notif-time {
+            color: var(--text-muted);
+            font-size: .75rem;
+            margin-top: 4px;
+        }
+
+        .notif-empty {
+            padding: 20px 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        /* Profile */
 
         .profile-chip {
-            padding-right: 2px;
-            gap: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 2px 8px 2px 2px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--sheet);
+            color: var(--ink);
+            text-decoration: none;
+            flex-shrink: 0;
+            transition: border-color .15s, background .15s;
         }
 
-        .profile-name,
-        .profile-role {
-            display: none !important;
+        .profile-chip:hover {
+            border-color: var(--steel-blue);
+            background: var(--primary-tint);
+            color: var(--navy);
         }
+
+        .avatar {
+            display: block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-family: var(--head);
+            font-weight: 700;
+            font-size: .85rem;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-weight: 700;
+            font-size: .82rem;
+            line-height: 1.1;
+            max-width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-role {
+            color: var(--muted);
+            font-size: .7rem;
+        }
+
+        /* Logout */
 
         .btn-logout {
-            width: 34px;
-            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 36px;
+            padding: 0 10px;
+            border: 1px solid var(--primary);
+            border-radius: 4px;
+            background: transparent;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: .8rem;
+            text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background .15s, color .15s;
         }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-            scroll-behavior: auto !important;
-            transition-duration: .01ms !important;
-            animation-duration: .01ms !important;
+        .btn-logout:hover {
+            background: var(--primary);
+            color: #fff;
         }
-    }
-</style>
 
+
+        /* Mobile controls */
+
+        .client-menu-toggle {
+            display: none;
+        }
+
+        .client-overlay {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .client-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .client-sidebar.show {
+                transform: translateX(0);
+                box-shadow: 10px 0 35px rgba(0, 29, 57, .25);
+            }
+
+            .client-main {
+                margin-left: 0;
+            }
+
+            .client-menu-toggle {
+                display: inline-flex;
+            }
+
+            .client-overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 29, 57, .55);
+                z-index: 1030;
+            }
+
+            .client-topbar {
+                padding: 10px 16px;
+            }
+
+            .client-content {
+                padding: 20px 18px;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .client-sidebar {
+                width: min(284px, 86vw);
+            }
+
+            .client-topbar {
+                gap: 8px;
+                padding: 9px 10px;
+            }
+
+            .topbar-title {
+                font-size: 1.05rem;
+            }
+
+            .topbar-sub {
+                display: none;
+            }
+
+            .client-content {
+                padding: 16px 12px;
+                padding-bottom: 90px;
+            }
+
+            .client-topbar .dropdown-menu {
+                min-width: 260px !important;
+                max-width: calc(100vw - 24px) !important;
+            }
+
+            .profile-chip {
+                padding-right: 2px;
+                gap: 0;
+            }
+
+            .profile-name,
+            .profile-role {
+                display: none !important;
+            }
+
+            .btn-logout {
+                width: 36px;
+                padding: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
 
     {% block extra_css %}{% endblock %}
 </head>
@@ -556,12 +586,11 @@
         </a>
 
         <a href="{% url 'client_projects' %}"
-            class="client-nav-link {% if active_nav == 'projects' %}active{% endif %}"
-            {% if active_nav == 'projects' %}aria-current="page"{% endif %}>
-                <i class="bi bi-building"></i>
-                My Projects
-            </a>
-
+           class="client-nav-link {% if active_nav == 'projects' %}active{% endif %}"
+           {% if active_nav == 'projects' %}aria-current="page"{% endif %}>
+            <i class="bi bi-building"></i>
+            My Projects
+        </a>
 
         {% if primary_project_id %}
         <a href="{% url 'client_project_messages' primary_project_id %}"
@@ -585,10 +614,6 @@
             <i class="bi bi-clock-history"></i>
             Project history
         </a>
-
-
-
-
 
     </aside>
 
@@ -622,125 +647,120 @@
 
             </div>
 
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
 
-<div class="d-flex align-items-center gap-2 gap-sm-3">
+                <!-- Notifications -->
+                <div class="dropdown">
 
+                    <button class="icon-btn position-relative"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside"
+                            aria-expanded="false"
+                            aria-label="Notifications">
 
+                        <i class="bi bi-bell fs-5"></i>
 
-    <!-- Notifications -->
-    <div class="dropdown">
+                        {% if unread_notification_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ unread_notification_count }}
+                            </span>
+                        {% endif %}
 
-        <button class="icon-btn position-relative"
-                type="button"
-                data-bs-toggle="dropdown"
-                data-bs-auto-close="outside"
-                aria-expanded="false"
-                aria-label="Notifications">
+                    </button>
 
-            <i class="bi bi-bell fs-5"></i>
+                    <div class="dropdown-menu dropdown-menu-end"
+                         style="min-width:320px;max-width:360px;">
 
-            {% if unread_notification_count > 0 %}
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                    {{ unread_notification_count }}
-                </span>
-            {% endif %}
+                        <div class="notif-head">
+                            <span>Notifications</span>
 
-        </button>
-
-        <div class="dropdown-menu dropdown-menu-end"
-             style="min-width:320px;max-width:360px;">
-
-            <div class="notif-head">
-                <span>Notifications</span>
-
-                {% if unread_notification_count > 0 %}
-                    <span class="badge bg-danger">
-                        {{ unread_notification_count }} new
-                    </span>
-                {% endif %}
-            </div>
-
-            <div class="notif-list">
-
-                {% for notification in notifications %}
-
-                    <a href="{% url 'mark_client_notification_read' notification.id %}"
-                       class="notif-item {% if not notification.is_read %}unread{% endif %}">
-
-                        <div class="notif-title">
-                            {{ notification.title }}
+                            {% if unread_notification_count > 0 %}
+                                <span class="badge bg-danger">
+                                    {{ unread_notification_count }} new
+                                </span>
+                            {% endif %}
                         </div>
 
-                        <div class="notif-msg">
-                            {{ notification.message }}
+                        <div class="notif-list">
+
+                            {% for notification in notifications %}
+
+                                <a href="{% url 'mark_client_notification_read' notification.id %}"
+                                   class="notif-item {% if not notification.is_read %}unread{% endif %}">
+
+                                    <div class="notif-title">
+                                        {{ notification.title }}
+                                    </div>
+
+                                    <div class="notif-msg">
+                                        {{ notification.message }}
+                                    </div>
+
+                                    <div class="notif-time">
+                                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                                    </div>
+
+                                </a>
+
+                            {% empty %}
+
+                                <div class="notif-empty">
+                                    <i class="bi bi-bell-slash d-block fs-4 mb-1"></i>
+                                    You're all caught up.
+                                </div>
+
+                            {% endfor %}
+
                         </div>
-
-                        <div class="notif-time">
-                            {{ notification.created_at|date:"d M Y, h:i A" }}
-                        </div>
-
-                    </a>
-
-                {% empty %}
-
-                    <div class="notif-empty">
-                        <i class="bi bi-bell-slash d-block fs-4 mb-1"></i>
-                        You're all caught up.
                     </div>
+                </div>
 
-                {% endfor %}
+                <!-- Client Profile -->
+                <a href="{% url 'client_profile' %}"
+                   class="profile-chip"
+                   aria-label="View my profile">
+
+                    {% if request.user.client_profile.profile_photo %}
+
+                        <img src="{{ request.user.client_profile.profile_photo.url }}"
+                             alt="Profile"
+                             class="avatar">
+
+                    {% else %}
+
+                        <span class="avatar d-grid place-items-center">
+                            {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+                        </span>
+
+                    {% endif %}
+
+                    <span class="d-none d-sm-block">
+                        <span class="profile-name d-block">
+                            {{ request.user.first_name|default:request.user.username }}
+                        </span>
+
+                        <span class="profile-role d-block">
+                            Client
+                        </span>
+                    </span>
+
+                </a>
+
+                <!-- Logout -->
+                <a href="{% url 'client_logout' %}"
+                   class="btn-logout js-logout"
+                   aria-label="Log out">
+
+                    <i class="bi bi-box-arrow-right"></i>
+
+                    <span class="d-none d-md-inline">
+                        Logout
+                    </span>
+
+                </a>
 
             </div>
-        </div>
-    </div>
-
-    <!-- Client Profile -->
-    <a href="{% url 'client_profile' %}"
-       class="profile-chip"
-       aria-label="View my profile">
-
-        {% if request.user.client_profile.profile_photo %}
-
-            <img src="{{ request.user.client_profile.profile_photo.url }}"
-                 alt="Profile"
-                 class="avatar">
-
-        {% else %}
-
-            <span class="avatar d-grid place-items-center">
-                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
-            </span>
-
-        {% endif %}
-
-        <span class="d-none d-sm-block">
-            <span class="profile-name d-block">
-                {{ request.user.first_name|default:request.user.username }}
-            </span>
-
-            <span class="profile-role d-block">
-                Client
-            </span>
-        </span>
-
-    </a>
-
-    <!-- Logout -->
-    <a href="{% url 'client_logout' %}"
-       class="btn-logout js-logout"
-       aria-label="Log out">
-
-        <i class="bi bi-box-arrow-right"></i>
-
-        <span class="d-none d-md-inline">
-            Logout
-        </span>
-
-    </a>
-
-</div>
-
-
         </header>
 
         <!-- Page content -->
@@ -749,6 +769,8 @@
         </main>
 
     </div>
+
+
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -820,8 +842,6 @@
                     closeClientSidebar();
                 }
             });
-
-
 
         });
     </script>

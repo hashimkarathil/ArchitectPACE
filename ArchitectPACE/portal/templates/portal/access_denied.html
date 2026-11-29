@@ -1,37 +1,170 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Access Denied - ArchitectPACE</title>
+
+    <title>Access Denied | ArchitectPACE</title>
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --navy: #001D39;
+            --primary: #0A4174;
+            --primary-dark: #062F58;
+            --steel: #49769F;
+            --teal: #4E8EA2;
+            --background: #F2F6FA;
+            --border: #DCE6EF;
+            --text-secondary: #5E7389;
+            --error: #C0453F;
+            --error-bg: #FCEDEC;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: var(--background);
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--navy);
+        }
+
+        .access-card {
+            width: 100%;
+            max-width: 470px;
+            padding: 48px 42px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .brand {
+            margin-bottom: 36px;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--navy);
+        }
+
+        .brand span {
+            color: var(--teal);
+        }
+
+        .icon-wrapper {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--error-bg);
+            color: var(--error);
+            font-size: 34px;
+        }
+
+        .access-card h1 {
+            margin-bottom: 14px;
+            font-size: 27px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .access-card p {
+            margin-bottom: 30px;
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .btn-login {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 25px;
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-login:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: #FFFFFF;
+        }
+
+        .footer-text {
+            margin-top: 38px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .access-card {
+                padding: 36px 24px;
+            }
+
+            .access-card h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-5">
-    <div class="card shadow-sm text-center">
-        <div class="card-body p-5">
+    <main class="access-card">
 
-            <h2 class="text-danger">
-                Access Denied
-            </h2>
-
-            <p class="text-muted">
-                Your account does not have a client profile.
-            </p>
-
-            <a href="/admin/" class="btn btn-dark">
-                Go to Login
-            </a>
-
+        <div class="brand">
+            Architect<span>PACE</span>
         </div>
-    </div>
-</div>
+
+        <div class="icon-wrapper">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+
+        <h1>Access Denied</h1>
+
+        <p>
+            Your account does not have a client profile.
+            Please contact your administrator if you believe
+            this is an error.
+        </p>
+
+        <a href="/admin/" class="btn-login">
+            <i class="bi bi-box-arrow-in-right"></i>
+            Go to Admin Login
+        </a>
+
+        <div class="footer-text">
+            &copy; 2026 ArchitectPACE. All rights reserved.
+        </div>
+
+    </main>
 
 </body>
 </html>

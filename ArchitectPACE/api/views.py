@@ -4028,14 +4028,37 @@ class ResourceTransactionDeleteAPIView(APIView):
 # COMMON BILLING ACCESS
 # --------------------------------------------------
 
-def check_billing_project_access(request, project_id):
+def check_billing_project_access(request, project_id, allow_client=False):
 
     user = request.user
 
     is_admin = user.roles.filter(name='Admin').exists()
-
     permissions = get_user_permissions(user)
 
+    # Client read-only access
+    if allow_client and not is_admin and 'manage_billing' not in permissions:
+
+        client_profile = getattr(user, 'client_profile', None)
+
+        if (
+            not user.is_active
+            or client_profile is None
+            or not client_profile.is_active
+            or client_profile.access_status != 'approved'
+        ):
+            return None, Response(
+                {'error': 'You do not have permission to view billing.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        project = get_object_or_404(
+            Project.objects.filter(client=client_profile),
+            pk=project_id
+        )
+
+        return project, None
+
+    # Existing Admin / Staff access
     if not is_admin and 'manage_billing' not in permissions:
         return None, Response(
             {'error': 'You do not have permission to manage billing.'},
@@ -4048,6 +4071,7 @@ def check_billing_project_access(request, project_id):
     )
 
     if not is_admin:
+
         has_assignment = ProjectAssignment.objects.filter(
             user=user,
             project=project,
@@ -4068,20 +4092,20 @@ def get_accessible_invoices(request):
     user = request.user
 
     is_admin = user.roles.filter(name='Admin').exists()
-
     permissions = get_user_permissions(user)
 
-    if not is_admin and 'manage_billing' not in permissions:
-        return None, Response(
-            {'error': 'You do not have permission to view invoices.'},
-            status=status.HTTP_403_FORBIDDEN
+    # Admin access
+    if is_admin:
+        invoices = Invoice.objects.exclude(
+            project__status='completed'
         )
 
-    invoices = Invoice.objects.exclude(
-        project__status='completed'
-    )
+    # Staff access
+    elif 'manage_billing' in permissions:
 
-    if not is_admin:
+        invoices = Invoice.objects.exclude(
+            project__status='completed'
+        )
 
         assigned_project_ids = ProjectAssignment.objects.filter(
             user=user,
@@ -4093,6 +4117,26 @@ def get_accessible_invoices(request):
 
         invoices = invoices.filter(
             project_id__in=assigned_project_ids
+        )
+
+    # Client read access
+    else:
+
+        client_profile = getattr(user, 'client_profile', None)
+
+        if (
+            not user.is_active
+            or client_profile is None
+            or not client_profile.is_active
+            or client_profile.access_status != 'approved'
+        ):
+            return None, Response(
+                {'error': 'You do not have permission to view invoices.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        invoices = Invoice.objects.filter(
+            project__client=client_profile
         )
 
     return invoices.select_related(
@@ -4128,6 +4172,14 @@ def can_manage_payments(user):
     return (
         user.roles.filter(name='Admin').exists()
         or user.roles.filter(name='Accountant').exists()
+    )
+
+
+def can_manage_invoice_records(user):
+
+    return (
+        user.roles.filter(name='Admin').exists()
+        or 'manage_billing' in get_user_permissions(user)
     )
 
 
@@ -4310,9 +4362,15 @@ class InvoiceDetailAPIView(APIView):
             request,
             invoice_id,
             partial=True
-        )
+            )
 
     def update_invoice(self, request, invoice_id, partial):
+
+        if not can_manage_invoice_records(request.user):
+            return Response(
+                {'error': 'You do not have permission to update invoices.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
 
         invoice, error = self.get_invoice(
             request,
@@ -4452,6 +4510,13 @@ class InvoiceItemListCreateAPIView(APIView):
         })
 
     def post(self, request, invoice_id):
+        if not can_manage_invoice_records(request.user):
+            return Response(
+                {'error': 'You do not have permission to add invoice items.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+
 
         invoice, error = self.get_invoice(
             request,
@@ -4547,6 +4612,11 @@ class InvoiceItemDetailAPIView(APIView):
         )
 
     def update_item(self, request, item_id, partial):
+        if not can_manage_invoice_records(request.user):
+            return Response(
+                {'error': 'You do not have permission to update invoice items.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
 
         item, error = self.get_item(
             request,
@@ -4595,6 +4665,12 @@ class InvoiceItemDetailAPIView(APIView):
         })
 
     def delete(self, request, item_id):
+
+        if not can_manage_invoice_records(request.user):
+            return Response(
+                {'error': 'You do not have permission to delete invoice items.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
 
         item, error = self.get_item(
             request,
@@ -4959,7 +5035,8 @@ class ProjectBillingSummaryAPIView(APIView):
 
         project, error = check_billing_project_access(
             request,
-            project_id
+            project_id,
+            allow_client=True
         )
 
         if error:

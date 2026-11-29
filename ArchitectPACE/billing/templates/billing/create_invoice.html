@@ -1,338 +1,387 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
+{% extends "accounts/base_staff.html" %}
 
-    <meta charset="UTF-8">
+{% block page_title %}Create Invoice | ArchitectPACE{% endblock %}
+{% block topbar_title %}Create Invoice{% endblock %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1"
-    >
+{% block extra_css %}
+<style>
+    .invoice-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
 
-    <title>
-        Create Invoice - {{ project.name }}
-    </title>
+    .page-header {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    .page-header h2 {
+        color: #303630;
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
 
-</head>
+    .page-subtitle {
+        color: #748064;
+        font-size: 13px;
+        margin: 0;
+    }
 
-<body class="bg-light">
+    .invoice-card {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        margin-bottom: 24px;
+    }
 
-<nav class="navbar navbar-dark bg-dark">
+    .invoice-card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #E9E5DC;
+    }
 
-    <div class="container-fluid">
+    .invoice-card-header h5 {
+        color: #303630;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
 
-        <a
-            href="/staff/"
-            class="navbar-brand"
-        >
-            ArchitectPACE
-        </a>
+    .invoice-card-body {
+        padding: 24px;
+    }
 
-        <a
-            href="/staff/billing/project/{{ project.id }}/"
-            class="btn btn-outline-light btn-sm"
-        >
-            Back to Billing
-        </a>
+    .form-label {
+        color: #454B43;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
 
-    </div>
+    .form-control,
+    .form-select {
+        border: 1px solid #D9DDD4;
+        border-radius: 2px;
+        min-height: 42px;
+        font-size: 14px;
+    }
 
-</nav>
+    textarea.form-control {
+        min-height: 110px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 0.15rem rgba(116, 128, 100, 0.15);
+    }
+
+    .form-text {
+        color: #858B80;
+        font-size: 12px;
+    }
+
+    .section-divider {
+        border-color: #E9E5DC;
+        margin: 26px 0;
+    }
+
+    .item-heading {
+        color: #303630;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .btn-architect {
+        background: #59634F;
+        border: 1px solid #59634F;
+        color: #fff;
+        border-radius: 2px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #fff;
+    }
+
+    .btn-outline-architect {
+        background: #fff;
+        border: 1px solid #59634F;
+        color: #59634F;
+        border-radius: 2px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-outline-architect:hover {
+        background: #59634F;
+        color: #fff;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .errorlist {
+        color: #B42318;
+        font-size: 12px;
+        padding-left: 18px;
+        margin: 6px 0 0;
+    }
+
+    .required-note {
+        color: #858B80;
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header,
+        .invoice-card-body {
+            padding: 18px;
+        }
+
+        .invoice-card-header {
+            padding: 16px 18px;
+        }
+
+        .form-actions {
+            justify-content: stretch;
+        }
+
+        .form-actions a,
+        .form-actions button {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
 
 
-<div class="container py-4">
+{% block staff_content %}
+<div class="invoice-page">
 
-    <!-- Header -->
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
 
-    <div class="card shadow-sm mb-4">
+            <div>
+                <h2>
+                    <i class="bi bi-file-earmark-plus me-2"></i>
+                    Create Invoice
+                </h2>
 
-        <div class="card-body">
+                <p class="page-subtitle">
+                    Project:
+                    <strong>{{ project.name }}</strong>
 
-            <h3 class="mb-1">
-                Create Invoice
-            </h3>
+                    <span class="mx-2">•</span>
 
-            <p class="text-muted mb-0">
+                    Client:
+                    <strong>{{ project.client }}</strong>
+                </p>
+            </div>
 
-                Project:
-                <strong>
-                    {{ project.name }}
-                </strong>
-
-                <span class="mx-2">•</span>
-
-                Client:
-                <strong>
-                    {{ project.client }}
-                </strong>
-
-            </p>
+            <a href="{% url 'billing:project_billing_dashboard' project.id %}"
+               class="btn btn-outline-architect btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Billing
+            </a>
 
         </div>
-
     </div>
 
 
     <!-- Invoice Form -->
+    <form method="post">
+        {% csrf_token %}
 
-    <div class="card shadow-sm">
+        {% if form.non_field_errors or item_form.non_field_errors %}
+            <div class="alert alert-danger">
+                <strong>Please correct the following errors:</strong>
 
-        <div class="card-header">
+                {{ form.non_field_errors }}
+                {{ item_form.non_field_errors }}
+            </div>
+        {% endif %}
 
-            <h5 class="mb-0">
-                Invoice Information
-            </h5>
+        <!-- Invoice Information -->
+        <div class="invoice-card">
 
-        </div>
+            <div class="invoice-card-header">
+                <h5>
+                    <i class="bi bi-receipt me-2"></i>
+                    Invoice Information
+                </h5>
+            </div>
 
+            <div class="invoice-card-body">
 
-        <div class="card-body">
-
-            <form method="post">
-
-                {% csrf_token %}
-
-
-                {% if form.non_field_errors %}
-
-                    <div class="alert alert-danger">
-
-                        {{ form.non_field_errors }}
-
-                    </div>
-
-                {% endif %}
-
+                <p class="required-note">
+                    Enter the invoice details below. Fields marked as required must be completed.
+                </p>
 
                 <div class="row g-3">
 
-
                     <!-- Invoice Number -->
-
                     <div class="col-md-6">
-
-                        <label class="form-label">
-
+                        <label class="form-label" for="{{ form.invoice_number.id_for_label }}">
                             Invoice Number
-
                         </label>
 
                         {{ form.invoice_number }}
 
-                        {% if form.invoice_number.errors %}
-
-                            <div class="text-danger small mt-1">
-
-                                {{ form.invoice_number.errors }}
-
-                            </div>
-
-                        {% endif %}
-
+                        {{ form.invoice_number.errors }}
                     </div>
 
-
                     <!-- Invoice Date -->
-
                     <div class="col-md-3">
-
-                        <label class="form-label">
-
+                        <label class="form-label" for="{{ form.invoice_date.id_for_label }}">
                             Invoice Date
-
                         </label>
 
                         {{ form.invoice_date }}
 
-                        {% if form.invoice_date.errors %}
-
-                            <div class="text-danger small mt-1">
-
-                                {{ form.invoice_date.errors }}
-
-                            </div>
-
-                        {% endif %}
-
+                        {{ form.invoice_date.errors }}
                     </div>
 
-
                     <!-- Due Date -->
-
                     <div class="col-md-3">
-
-                        <label class="form-label">
-
+                        <label class="form-label" for="{{ form.due_date.id_for_label }}">
                             Due Date
-
                         </label>
 
                         {{ form.due_date }}
 
-                        {% if form.due_date.errors %}
-
-                            <div class="text-danger small mt-1">
-
-                                {{ form.due_date.errors }}
-
-                            </div>
-
-                        {% endif %}
-
+                        {{ form.due_date.errors }}
                     </div>
 
-
                     <!-- Description -->
-
                     <div class="col-12">
-
-                        <label class="form-label">
-
+                        <label class="form-label" for="{{ form.description.id_for_label }}">
                             Description
-
                         </label>
 
                         {{ form.description }}
 
+                        {{ form.description.errors }}
                     </div>
 
-
                     <!-- Tax -->
-
                     <div class="col-md-6">
-
-                        <label class="form-label">
-
+                        <label class="form-label" for="{{ form.tax_percentage.id_for_label }}">
                             Tax Percentage (%)
-
                         </label>
 
                         {{ form.tax_percentage }}
 
+                        {{ form.tax_percentage.errors }}
                     </div>
 
-
                     <!-- Discount -->
-
                     <div class="col-md-6">
-
-                        <label class="form-label">
-
+                        <label class="form-label" for="{{ form.discount.id_for_label }}">
                             Discount (₹)
-
                         </label>
 
                         {{ form.discount }}
 
+                        {{ form.discount.errors }}
                     </div>
 
                 </div>
 
-                <hr class="my-4">
+            </div>
+        </div>
 
 
-                    <h5 class="mb-3">
-                        Invoice Item
-                    </h5>
+        <!-- Invoice Item -->
+        <div class="invoice-card">
 
+            <div class="invoice-card-header">
+                <h5>
+                    <i class="bi bi-list-check me-2"></i>
+                    Invoice Item
+                </h5>
+            </div>
 
-                    <div class="row g-3">
+            <div class="invoice-card-body">
 
-                        <div class="col-md-6">
+                <div class="row g-3">
 
-                            <label class="form-label">
-                                Item Description
-                            </label>
+                    <!-- Item Description -->
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ item_form.description.id_for_label }}">
+                            Item Description
+                        </label>
 
-                            {{ item_form.description }}
+                        {{ item_form.description }}
 
-                            {% if item_form.description.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ item_form.description.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="col-md-3">
-
-                            <label class="form-label">
-                                Quantity
-                            </label>
-
-                            {{ item_form.quantity }}
-
-                            {% if item_form.quantity.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ item_form.quantity.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="col-md-3">
-
-                            <label class="form-label">
-                                Unit Price (₹)
-                            </label>
-
-                            {{ item_form.unit_price }}
-
-                            {% if item_form.unit_price.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ item_form.unit_price.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
+                        {{ item_form.description.errors }}
                     </div>
 
-                <hr class="my-4">
+                    <!-- Quantity -->
+                    <div class="col-md-3">
+                        <label class="form-label" for="{{ item_form.quantity.id_for_label }}">
+                            Quantity
+                        </label>
+
+                        {{ item_form.quantity }}
+
+                        {{ item_form.quantity.errors }}
+                    </div>
+
+                    <!-- Unit Price -->
+                    <div class="col-md-3">
+                        <label class="form-label" for="{{ item_form.unit_price.id_for_label }}">
+                            Unit Price (₹)
+                        </label>
+
+                        {{ item_form.unit_price }}
+
+                        {{ item_form.unit_price.errors }}
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
 
 
-                <div class="d-flex justify-content-end gap-2">
+        <!-- Form Actions -->
+        <div class="invoice-card">
+            <div class="invoice-card-body">
 
-                    <a
-                        href="/staff/billing/project/{{ project.id }}/"
-                        class="btn btn-secondary"
-                    >
+                <div class="form-actions">
+
+                    <a href="{% url 'billing:project_billing_dashboard' project.id %}"
+                       class="btn btn-outline-architect">
+                        <i class="bi bi-x-lg me-1"></i>
                         Cancel
                     </a>
 
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                    >
+                    <button type="submit" class="btn btn-architect">
+                        <i class="bi bi-check-lg me-1"></i>
                         Create Invoice
                     </button>
 
                 </div>
 
-
-            </form>
-
+            </div>
         </div>
 
-    </div>
+    </form>
 
 </div>
-
-
-</body>
-
-</html>
+{% endblock %}

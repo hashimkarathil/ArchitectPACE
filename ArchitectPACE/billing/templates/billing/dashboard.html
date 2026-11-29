@@ -1,187 +1,270 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
+{% extends "accounts/base_staff.html" %}
 
-    <meta charset="UTF-8">
+{% block page_title %}Billing | ArchitectPACE{% endblock %}
+{% block topbar_title %}Project Billing{% endblock %}
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
+{% block extra_css %}
+<style>
+    .billing-page {
+        max-width: 1250px;
+        margin: 0 auto;
+    }
 
-    <title>
-        Billing - {{ project.name }}
-    </title>
+    .project-header {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    .project-header h2 {
+        color: #303630;
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
 
-</head>
+    .project-code {
+        color: #748064;
+        font-size: 13px;
+    }
 
-<body class="bg-light">
+    .billing-label {
+        background: #59634F;
+        color: #fff;
+        padding: 7px 13px;
+        font-size: 12px;
+        font-weight: 600;
+    }
 
-<nav class="navbar navbar-dark bg-dark">
+    .summary-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        padding: 22px;
+    }
 
-    <div class="container-fluid">
+    .summary-label {
+        color: #748064;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
 
-        <a
-            href="/staff/projects/{{ project.id }}/"
-            class="navbar-brand"
-        >
-            ArchitectPACE
-        </a>
+    .summary-value {
+        color: #303630;
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0;
+    }
 
-        <a
-            href="/staff/projects/{{ project.id }}/"
-            class="btn btn-outline-light btn-sm"
-        >
-            Back to Project
-        </a>
+    .summary-value.paid {
+        color: #596F50;
+    }
 
-    </div>
+    .summary-value.balance {
+        color: #A66C4E;
+    }
 
-</nav>
+    .billing-section {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        margin-bottom: 24px;
+    }
 
+    .section-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #E9E5DC;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
 
-<div class="container py-4">
+    .section-header h5 {
+        color: #303630;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .section-body {
+        padding: 0;
+    }
+
+    .table {
+        font-size: 13px;
+    }
+
+    .table thead th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-weight: 700;
+        font-size: 12px;
+        white-space: nowrap;
+        padding: 14px 12px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .table tbody td {
+        padding: 14px 12px;
+        color: #454B43;
+        vertical-align: middle;
+    }
+
+    .invoice-number {
+        color: #303630;
+        font-weight: 700;
+    }
+
+    .btn-architect {
+        background: #59634F;
+        border: 1px solid #59634F;
+        color: #fff;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #fff;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .empty-state i {
+        font-size: 38px;
+        color: #A6AC9B;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h5 {
+        color: #303630;
+        font-weight: 700;
+    }
+
+    .empty-state p {
+        color: #748064;
+        font-size: 14px;
+    }
+
+    .payment-section {
+        padding: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .project-header {
+            padding: 18px;
+        }
+
+        .summary-value {
+            font-size: 21px;
+        }
+
+        .section-header {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="billing-page">
 
     <!-- Project Header -->
+    <div class="project-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-    <div class="card shadow-sm mb-4">
+            <div>
+                <h2>{{ project.name }}</h2>
 
-        <div class="card-body">
-
-            <div class="d-flex justify-content-between align-items-center">
-
-                <div>
-
-                    <h3 class="mb-1">
-                        {{ project.name }}
-                    </h3>
-
-                    <p class="text-muted mb-0">
-                        Project Code:
-                        <strong>
-                            {{ project.project_code }}
-                        </strong>
-                    </p>
-
+                <div class="project-code">
+                    Project Code:
+                    <strong>{{ project.project_code }}</strong>
                 </div>
-
-                <span class="badge bg-primary fs-6">
-                    Billing
-                </span>
-
             </div>
 
-        </div>
+            <span class="billing-label">
+                <i class="bi bi-receipt me-1"></i>
+                Billing
+            </span>
 
+        </div>
     </div>
 
-
     <!-- Financial Summary -->
-
     <div class="row g-3 mb-4">
 
         <div class="col-md-4">
-
-            <div class="card shadow-sm h-100">
-
-                <div class="card-body">
-
-                    <p class="text-muted mb-1">
-                        Total Invoiced
-                    </p>
-
-                    <h3 class="mb-0">
-                        ₹{{ total_invoiced|floatformat:2 }}
-                    </h3>
-
+            <div class="summary-card">
+                <div class="summary-label">
+                    <i class="bi bi-file-earmark-text me-1"></i>
+                    Total Invoiced
                 </div>
 
+                <h3 class="summary-value">
+                    ₹{{ total_invoiced|floatformat:2 }}
+                </h3>
             </div>
-
         </div>
 
-
         <div class="col-md-4">
-
-            <div class="card shadow-sm h-100">
-
-                <div class="card-body">
-
-                    <p class="text-muted mb-1">
-                        Total Paid
-                    </p>
-
-                    <h3 class="mb-0 text-success">
-                        ₹{{ total_paid|floatformat:2 }}
-                    </h3>
-
+            <div class="summary-card">
+                <div class="summary-label">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Total Paid
                 </div>
 
+                <h3 class="summary-value paid">
+                    ₹{{ total_paid|floatformat:2 }}
+                </h3>
             </div>
-
         </div>
 
-
         <div class="col-md-4">
-
-            <div class="card shadow-sm h-100">
-
-                <div class="card-body">
-
-                    <p class="text-muted mb-1">
-                        Balance Due
-                    </p>
-
-                    <h3 class="mb-0 text-danger">
-                        ₹{{ total_balance|floatformat:2 }}
-                    </h3>
-
+            <div class="summary-card">
+                <div class="summary-label">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Balance Due
                 </div>
 
+                <h3 class="summary-value balance">
+                    ₹{{ total_balance|floatformat:2 }}
+                </h3>
             </div>
-
         </div>
 
     </div>
 
-
     <!-- Invoices -->
+    <div class="billing-section">
 
-    <div class="card shadow-sm">
-
-        <div class="card-header d-flex justify-content-between align-items-center">
-
-            <h5 class="mb-0">
+        <div class="section-header">
+            <h5>
+                <i class="bi bi-receipt me-2"></i>
                 Invoices
             </h5>
 
             {% if 'manage_billing' in permissions %}
-
-                <a
-                    href="/staff/billing/project/{{ project.id }}/create/"
-                    class="btn btn-primary btn-sm"
-                >
-                    + Create Invoice
+                <a href="{% url 'billing:create_invoice' project.id %}"
+                   class="btn btn-architect btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Create Invoice
                 </a>
-
             {% endif %}
-
         </div>
 
-
-        <div class="card-body p-0">
+        <div class="section-body">
 
             {% if invoices %}
-
                 <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
 
-                   <table class="table table-hover align-middle mb-0">
-
-                        <thead class="table-light">
+                        <thead>
                             <tr>
                                 <th>Invoice</th>
                                 <th>Date</th>
@@ -195,260 +278,160 @@
                         </thead>
 
                         <tbody>
-
                             {% for invoice in invoices %}
-
                                 <tr>
 
-                                    <!-- Invoice Number -->
                                     <td>
-                                        <strong>
+                                        <span class="invoice-number">
                                             {{ invoice.invoice_number }}
-                                        </strong>
+                                        </span>
                                     </td>
 
-
-                                    <!-- Invoice Date -->
                                     <td>
-                                        {{ invoice.invoice_date }}
+                                        {{ invoice.invoice_date|date:"d M Y" }}
                                     </td>
 
-
-                                    <!-- Due Date -->
                                     <td>
-                                        {{ invoice.due_date }}
+                                        {{ invoice.due_date|date:"d M Y" }}
                                     </td>
 
-
-                                    <!-- Total -->
                                     <td>
                                         ₹{{ invoice.total_amount|floatformat:2 }}
                                     </td>
 
-
-                                    <!-- Paid -->
                                     <td class="text-success">
                                         ₹{{ invoice.amount_paid|floatformat:2 }}
                                     </td>
 
-
-                                    <!-- Balance -->
                                     <td class="text-danger">
                                         ₹{{ invoice.balance_due|floatformat:2 }}
                                     </td>
 
-
-                                    <!-- Status -->
                                     <td>
-
                                         {% if invoice.status == 'paid' %}
-
-                                            <span class="badge bg-success">
-                                                Paid
-                                            </span>
+                                            <span class="badge bg-success">Paid</span>
 
                                         {% elif invoice.status == 'partially_paid' %}
-
                                             <span class="badge bg-warning text-dark">
                                                 Partially Paid
                                             </span>
 
                                         {% elif invoice.status == 'overdue' %}
-
-                                            <span class="badge bg-danger">
-                                                Overdue
-                                            </span>
+                                            <span class="badge bg-danger">Overdue</span>
 
                                         {% elif invoice.status == 'cancelled' %}
-
-                                            <span class="badge bg-secondary">
-                                                Cancelled
-                                            </span>
+                                            <span class="badge bg-secondary">Cancelled</span>
 
                                         {% elif invoice.status == 'sent' %}
-
-                                            <span class="badge bg-primary">
-                                                Sent
-                                            </span>
+                                            <span class="badge bg-primary">Sent</span>
 
                                         {% else %}
-
-                                            <span class="badge bg-secondary">
-                                                Draft
-                                            </span>
-
+                                            <span class="badge bg-secondary">Draft</span>
                                         {% endif %}
-
                                     </td>
 
-
-                                    <!-- Actions -->
                                     <td>
-
                                         {% if 'manage_billing' in permissions %}
-
                                             <div class="d-flex gap-2 flex-wrap">
 
-                                                <!-- View Invoice -->
-                                                <a
-                                                    href="{% url 'invoice_detail' project.id invoice.id %}"
-                                                    class="btn btn-sm btn-outline-primary"
-                                                >
-                                                    View Invoice
+                                                <a href="{% url 'billing:invoice_detail' project.id invoice.id %}"
+                                                   class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-eye me-1"></i>
+                                                    View
                                                 </a>
 
-
-                                                <!-- Record Payment -->
                                                 {% if invoice.balance_due > 0 %}
-
-                                                    <a
-                                                        href="/staff/billing/project/{{ project.id }}/invoice/{{ invoice.id }}/payment/"
-                                                        class="btn btn-sm btn-primary"
-                                                    >
+                                                    <a href="{% url 'billing:create_payment' project.id invoice.id %}"
+                                                       class="btn btn-sm btn-architect">
+                                                        <i class="bi bi-cash me-1"></i>
                                                         Record Payment
                                                     </a>
-
                                                 {% else %}
-
                                                     <span class="text-success fw-semibold align-self-center">
+                                                        <i class="bi bi-check-circle me-1"></i>
                                                         Fully Paid
                                                     </span>
-
                                                 {% endif %}
 
                                             </div>
-
+                                        {% else %}
+                                            <span class="text-muted">—</span>
                                         {% endif %}
-
                                     </td>
 
                                 </tr>
-
-                            {% empty %}
-
-                                <tr>
-
-                                    <td
-                                        colspan="8"
-                                        class="text-center text-muted py-4"
-                                    >
-                                        No invoices found for this project.
-                                    </td>
-
-                                </tr>
-
                             {% endfor %}
-
                         </tbody>
 
                     </table>
-
                 </div>
 
             {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-receipt"></i>
 
-                <div class="text-center py-5">
+                    <h5>No Invoices Found</h5>
 
-                    <div class="fs-1 mb-3">
-                        🧾
-                    </div>
-
-                    <h5>
-                        No Invoices Found
-                    </h5>
-
-                    <p class="text-muted mb-3">
+                    <p>
                         No invoices have been created for
-                        <strong>{{ project.name }}</strong>
-                        yet.
+                        <strong>{{ project.name }}</strong> yet.
                     </p>
 
                     {% if 'manage_billing' in permissions %}
-
-                        <a
-                            href="/staff/billing/project/{{ project.id }}/create/"
-                            class="btn btn-primary"
-                        >
-                            + Create First Invoice
+                        <a href="{% url 'billing:create_invoice' project.id %}"
+                           class="btn btn-architect">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Create First Invoice
                         </a>
-
                     {% endif %}
-
                 </div>
-
             {% endif %}
 
         </div>
-
     </div>
 
-
     <!-- Payments -->
+    <div class="billing-section">
 
-    <div class="card shadow-sm mt-4">
-
-        <div class="card-header">
-
-            <h5 class="mb-0">
+        <div class="section-header">
+            <h5>
+                <i class="bi bi-wallet2 me-2"></i>
                 Payments
             </h5>
-
         </div>
 
-        <div class="card-body">
+        <div class="section-body">
 
             {% if invoices %}
-
                 <div class="table-responsive">
-
-                    <table class="table table-hover align-middle">
+                    <table class="table table-hover align-middle mb-0">
 
                         <thead>
-
                             <tr>
-
-                                <th>
-                                    Invoice
-                                </th>
-
-                                <th>
-                                    Payment Date
-                                </th>
-
-                                <th>
-                                    Amount
-                                </th>
-
-                                <th>
-                                    Method
-                                </th>
-
-                                <th>
-                                    Reference
-                                </th>
-
+                                <th>Invoice</th>
+                                <th>Payment Date</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Reference</th>
                             </tr>
-
                         </thead>
 
-
                         <tbody>
-
                             {% for invoice in invoices %}
-
                                 {% for payment in invoice.payments.all %}
-
                                     <tr>
 
                                         <td>
-                                            {{ invoice.invoice_number }}
+                                            <span class="invoice-number">
+                                                {{ invoice.invoice_number }}
+                                            </span>
                                         </td>
 
                                         <td>
-                                            {{ payment.payment_date }}
+                                            {{ payment.payment_date|date:"d M Y" }}
                                         </td>
 
-                                        <td class="text-success">
+                                        <td class="text-success fw-semibold">
                                             ₹{{ payment.amount|floatformat:2 }}
                                         </td>
 
@@ -457,39 +440,27 @@
                                         </td>
 
                                         <td>
-                                            {% if payment.transaction_reference %}
-                                                {{ payment.transaction_reference }}
-                                            {% else %}
-                                                —
-                                            {% endif %}
+                                            {{ payment.transaction_reference|default:"—" }}
                                         </td>
 
                                     </tr>
-
                                 {% endfor %}
-
                             {% endfor %}
-
                         </tbody>
 
                     </table>
-
                 </div>
 
             {% else %}
-
-                <p class="text-muted mb-0">
-                    No payments available for this project.
-                </p>
-
+                <div class="payment-section">
+                    <p class="text-muted mb-0">
+                        No payments available for this project.
+                    </p>
+                </div>
             {% endif %}
 
         </div>
-
     </div>
 
 </div>
-
-</body>
-
-</html>
+{% endblock %}

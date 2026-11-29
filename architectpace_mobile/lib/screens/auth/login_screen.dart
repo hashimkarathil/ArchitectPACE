@@ -1,9 +1,7 @@
-
 import 'package:flutter/material.dart';
-
+import 'forgot_password_screen.dart';
 import '../../services/auth_service.dart';
 import '../../core/theme/app_colors.dart';
-
 import '../admin/admin_dashboard_screen.dart';
 import '../staff/staff_dashboard_screen.dart';
 import '../client/client_dashboard_screen.dart';
@@ -213,12 +211,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 14),
 
                   Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {},
-                      child: const Text('Forgot Password?'),
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const ForgotPasswordScreen(),
+                            ),
+                          );
+                        },
+                        child: const Text('Forgot Password?'),
+                      ),
                     ),
-                  ),
 
                   if (errorMessage != null) ...[
                     const SizedBox(height: 8),

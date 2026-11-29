@@ -26,4 +26,7 @@ urlpatterns = [
     path('clients/<int:client_id>/edit/', views.client_management_edit, name='client_management_edit'),
     path('clients/<int:client_id>/projects/<int:project_id>/transfer/', views.client_project_transfer, name='client_project_transfer'),
     path('clients/<int:client_id>/projects/<int:project_id>/remove-access/', views.client_project_remove_access, name='client_project_remove_access'),
+    # Client Password Reset Management
+    path( 'clients/password-reset/<int:request_id>/approve/',views.client_password_reset_approve, name='client_password_reset_approve'),
+    path( 'clients/password-reset/<int:request_id>/reject/', views.client_password_reset_reject,name='client_password_reset_reject'),
 ]

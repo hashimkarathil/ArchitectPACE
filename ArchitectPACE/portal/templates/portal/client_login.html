@@ -5,19 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Client Portal | ArchitectPACE</title>
+    <title>Client Login | ArchitectPACE</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         :root {
-            --navy: #202b3c;
-            --navy-light: #2c394d;
-            --olive: #68745c;
-            --paper: #f7f6f1;
-            --line: #e5e4dc;
+            --navy: #202B3C;
+            --navy-light: #2C394D;
+            --olive: #68745C;
+            --olive-light: #879478;
+            --paper: #F7F6F1;
+            --white: #FFFFFF;
+            --line: #E5E4DC;
             --muted: #858980;
+            --text: #3F493F;
         }
 
         * {
@@ -32,6 +35,8 @@
             color: var(--navy);
         }
 
+        /* MAIN LAYOUT */
+
         .login-layout {
             min-height: 100vh;
             display: grid;
@@ -45,61 +50,89 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 55px 8%;
+            padding: 55px 9%;
             overflow: hidden;
-            color: #f5f4ed;
+            color: #F5F4ED;
+
             background:
                 linear-gradient(
-                    rgba(27, 39, 56, 0.91),
-                    rgba(27, 39, 56, 0.97)
+                    rgba(27, 39, 56, .94),
+                    rgba(27, 39, 56, .97)
                 ),
                 repeating-linear-gradient(
                     90deg,
                     transparent 0,
                     transparent 59px,
-                    rgba(255,255,255,0.06) 60px
+                    rgba(255,255,255,.06) 60px
                 );
         }
 
-        .visual-panel::before {
-            content: "";
-            position: absolute;
-            width: 500px;
-            height: 500px;
-            border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 50%;
-            right: -180px;
-            top: 20%;
-        }
-
+        .visual-panel::before,
         .visual-panel::after {
             content: "";
             position: absolute;
-            width: 340px;
-            height: 340px;
-            border: 1px solid rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,.11);
             border-radius: 50%;
-            right: -100px;
-            top: 31%;
+            pointer-events: none;
+        }
+
+        .visual-panel::before {
+            width: 520px;
+            height: 520px;
+            right: -210px;
+            top: 17%;
+        }
+
+        .visual-panel::after {
+            width: 360px;
+            height: 360px;
+            right: -130px;
+            top: 30%;
+        }
+
+        .visual-grid {
+            position: absolute;
+            inset: 0;
+            opacity: .12;
+            pointer-events: none;
+
+            background-image:
+                linear-gradient(
+                    rgba(255,255,255,.12) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(255,255,255,.12) 1px,
+                    transparent 1px
+                );
+
+            background-size: 60px 60px;
+        }
+
+        .brand,
+        .visual-content,
+        .visual-footer {
+            position: relative;
+            z-index: 1;
         }
 
         .brand {
-            position: relative;
-            z-index: 1;
             display: flex;
             align-items: center;
             gap: 13px;
         }
 
         .brand-icon {
-            width: 43px;
-            height: 43px;
-            border: 1px solid rgba(255,255,255,0.45);
+            width: 45px;
+            height: 45px;
             display: flex;
             align-items: center;
             justify-content: center;
+            border: 1px solid rgba(255,255,255,.4);
+            color: #F5F4ED;
             font-size: 21px;
-            color: #f5f4ed;
+            flex-shrink: 0;
         }
 
         .brand-name {
@@ -109,56 +142,60 @@
         }
 
         .brand-caption {
+            margin-top: 3px;
+            color: #B9C0B3;
             font-size: 10px;
             letter-spacing: 2.5px;
-            color: #b9c0b3;
-            margin-top: 3px;
         }
 
         .visual-content {
-            position: relative;
-            z-index: 1;
             max-width: 520px;
             margin: 70px 0;
         }
 
         .eyebrow {
-            color: #b6c19f;
+            color: #B6C19F;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: 3px;
             text-transform: uppercase;
         }
 
         .visual-content h1 {
+            margin: 23px 0;
             font-size: clamp(38px, 4.5vw, 64px);
             font-weight: 400;
             line-height: 1.15;
-            margin: 22px 0;
             letter-spacing: -2px;
         }
 
         .visual-content h1 span {
-            color: #b5c19f;
+            color: #B5C19F;
             font-style: italic;
         }
 
         .visual-content p {
             max-width: 410px;
-            color: #c2c7cf;
+            color: #C2C7CF;
             font-size: 14px;
             line-height: 1.9;
         }
 
+        .visual-divider {
+            width: 55px;
+            height: 2px;
+            margin-top: 28px;
+            background: var(--olive-light);
+        }
+
         .visual-footer {
-            position: relative;
-            z-index: 1;
             display: flex;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 15px;
-            color: #aeb5c0;
-            font-size: 11px;
-            letter-spacing: 1px;
+            color: #AEB5C0;
+            font-size: 10px;
+            letter-spacing: 1.3px;
         }
 
         /* RIGHT FORM PANEL */
@@ -181,74 +218,80 @@
         }
 
         .section-label {
+            margin-bottom: 15px;
             color: var(--olive);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 2.5px;
             text-transform: uppercase;
-            margin-bottom: 15px;
         }
 
         .login-heading {
-            font-size: 34px;
-            font-weight: 600;
-            letter-spacing: -1px;
             margin-bottom: 10px;
+            color: var(--navy);
+            font-size: 36px;
+            font-weight: 650;
+            letter-spacing: -1.5px;
         }
 
         .login-description {
+            margin-bottom: 32px;
             color: var(--muted);
             font-size: 14px;
             line-height: 1.8;
-            margin-bottom: 30px;
         }
 
-        /* LOGIN METHOD TABS */
+        /* DJANGO MESSAGES */
 
-        .login-methods {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            padding: 5px;
-            background: #eeefe8;
-            margin-bottom: 28px;
-        }
-
-        .login-method-btn {
-            height: 45px;
-            border: none;
-            background: transparent;
-            color: #73796e;
+        .message-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 15px;
+            margin-bottom: 18px;
+            border: 1px solid transparent;
+            border-radius: 3px;
             font-size: 12px;
-            font-weight: 700;
-            transition: 0.2s ease;
+            line-height: 1.6;
         }
 
-        .login-method-btn.active {
-            background: #fff;
-            color: var(--navy);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        .message-alert i {
+            margin-top: 1px;
+            font-size: 15px;
         }
 
-        .login-method-btn i {
-            margin-right: 7px;
+        .message-error {
+            color: #9B3535;
+            background: #FCECEC;
+            border-color: #F2D2D2;
         }
 
-        .login-method-content {
-            display: none;
+        .message-success {
+            color: #286B43;
+            background: #EAF5ED;
+            border-color: #D2E9D9;
         }
 
-        .login-method-content.active {
-            display: block;
+        .message-warning {
+            color: #94661D;
+            background: #FFF5DF;
+            border-color: #F1E2BE;
         }
 
-        /* FORM ELEMENTS */
+        .message-info {
+            color: #285D85;
+            background: #EAF2F8;
+            border-color: #D5E5F1;
+        }
+
+        /* FORM */
 
         .form-label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #454b43;
             margin-bottom: 9px;
+            color: #454B43;
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: .7px;
         }
 
         .input-wrap {
@@ -256,12 +299,12 @@
             width: 100%;
         }
 
-        .input-wrap > i {
+        .input-wrap > .input-icon {
             position: absolute;
-            left: 16px;
             top: 50%;
+            left: 16px;
             transform: translateY(-50%);
-            color: #858b80;
+            color: #858B80;
             font-size: 16px;
             pointer-events: none;
         }
@@ -269,141 +312,148 @@
         .form-control {
             width: 100%;
             height: 53px;
+            padding: 0 16px 0 45px;
             border: 1px solid var(--line);
             border-radius: 3px;
-            background: #fff;
-            padding-left: 45px;
+            background: #FFFFFF;
+            color: var(--navy);
             font-size: 13px;
             box-shadow: none !important;
         }
 
+        .form-control::placeholder {
+            color: #A0A49B;
+        }
+
         .form-control:focus {
             border-color: var(--olive);
+            background: #FFFFFF;
         }
 
         .password-input {
-            padding-right: 50px !important;
+            padding-right: 52px;
         }
 
         .password-toggle {
             position: absolute;
-            right: 8px;
             top: 1px;
-            width: 48px;
+            right: 5px;
+            width: 45px;
             height: 51px;
             display: flex;
             align-items: center;
             justify-content: center;
             border: none;
-            border-radius: 3px;
             background: transparent;
-            color: #858b80;
+            color: #858B80;
             cursor: pointer;
-            z-index: 5;
-            padding: 0;
-        }
-
-        .password-toggle i {
-            position: static;
-            transform: none;
             font-size: 17px;
-            color: inherit;
         }
 
-        /* BUTTONS */
-
-        .login-btn {
-            height: 53px;
-            border: none;
-            border-radius: 3px;
-            background: var(--navy);
-            color: white;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            transition: 0.2s ease;
-        }
-
-        .login-btn:hover {
-            background: var(--navy-light);
-            color: white;
-        }
-
-        .login-btn:disabled {
-            background: #92988d;
-            cursor: not-allowed;
-        }
-
-        /* OTP */
-
-        .otp-info {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 12px;
-            line-height: 1.7;
-        }
-
-        .otp-section {
-            display: none;
-        }
-
-        .otp-verify-btn {
-            margin-top: 15px;
-        }
-
-        .back-to-phone {
-            border: none;
-            background: transparent;
-            color: var(--olive);
-            font-size: 12px;
-            font-weight: 600;
-            padding: 0;
-            margin-top: 15px;
-        }
-
-        .back-to-phone:hover {
+        .password-toggle:hover {
             color: var(--navy);
         }
 
-        /* PORTAL NOTE */
+        .password-toggle:focus-visible {
+            outline: 2px solid var(--olive);
+            outline-offset: -4px;
+        }
+
+        /* LOGIN BUTTON */
+
+        .login-btn {
+            height: 53px;
+            border: 1px solid var(--navy);
+            border-radius: 3px;
+            background: var(--navy);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: 1.2px;
+            transition: .2s ease;
+        }
+
+        .login-btn:hover {
+            border-color: var(--navy-light);
+            background: var(--navy-light);
+            color: #FFFFFF;
+        }
+
+        .login-btn:focus-visible {
+            outline: 3px solid rgba(104,116,92,.35);
+            outline-offset: 3px;
+        }
+
+        .login-btn i {
+            font-size: 16px;
+            transition: transform .2s ease;
+        }
+
+        .login-btn:hover i {
+            transform: translateX(4px);
+        }
+
+        /* FORGOT PASSWORD */
+
+        .forgot-password {
+            color: var(--olive);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .forgot-password:hover {
+            color: var(--navy);
+            text-decoration: underline;
+        }
+
+        /* SECURITY NOTE */
 
         .portal-note {
             display: flex;
-            align-items: center;
-            gap: 10px;
+            align-items: flex-start;
+            gap: 12px;
             padding: 15px;
-            margin-top: 27px;
-            background: #eeefe8;
+            margin-top: 30px;
+            background: #EEEEE8;
             color: #697064;
             font-size: 11px;
             line-height: 1.7;
         }
 
         .portal-note i {
-            font-size: 18px;
             color: var(--olive);
+            font-size: 17px;
+            flex-shrink: 0;
         }
 
+        /* FOOTER */
+
         .form-footer {
-            margin-top: 35px;
-            padding-top: 18px;
-            border-top: 1px solid var(--line);
-            color: #999d94;
-            font-size: 11px;
             display: flex;
             justify-content: space-between;
             gap: 10px;
-        }
-
-        .alert {
-            border-radius: 3px;
-            font-size: 13px;
+            margin-top: 34px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            color: #999D94;
+            font-size: 10px;
+            letter-spacing: .4px;
         }
 
         /* RESPONSIVE */
 
-        @media (max-width: 850px) {
+        @media (max-width: 1050px) {
+            .visual-panel {
+                padding: 45px 7%;
+            }
 
+            .form-panel {
+                padding: 40px 7%;
+            }
+        }
+
+        @media (max-width: 850px) {
             .login-layout {
                 grid-template-columns: 1fr;
             }
@@ -414,7 +464,7 @@
 
             .form-panel {
                 min-height: 100vh;
-                padding: 35px 24px;
+                padding: 40px 24px;
             }
 
             .mobile-brand {
@@ -439,18 +489,29 @@
         }
 
         @media (max-width: 480px) {
-
-            .login-heading {
-                font-size: 29px;
+            .form-panel {
+                align-items: flex-start;
+                padding: 35px 22px;
             }
 
             .mobile-brand {
-                margin-bottom: 42px;
+                margin-bottom: 43px;
             }
 
-            .form-panel {
-                align-items: flex-start;
-                padding-top: 45px;
+            .login-heading {
+                font-size: 30px;
+            }
+
+            .login-description {
+                margin-bottom: 27px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: .01ms !important;
             }
         }
     </style>
@@ -460,9 +521,11 @@
 
 <div class="login-layout">
 
-    <!-- ARCHITECTURAL VISUAL PANEL -->
+    <!-- LEFT VISUAL PANEL -->
 
     <section class="visual-panel">
+
+        <div class="visual-grid"></div>
 
         <div class="brand">
 
@@ -472,7 +535,9 @@
 
             <div>
                 <div class="brand-name">ArchitectPACE</div>
-                <div class="brand-caption">DESIGN · BUILD · MANAGE</div>
+                <div class="brand-caption">
+                    DESIGN · BUILD · MANAGE
+                </div>
             </div>
 
         </div>
@@ -480,7 +545,9 @@
 
         <div class="visual-content">
 
-            <div class="eyebrow">Your Project. Your Space.</div>
+            <div class="eyebrow">
+                Your Project. Your Space.
+            </div>
 
             <h1>
                 Your vision,<br>
@@ -494,6 +561,8 @@
                 and access your documents from one place.
             </p>
 
+            <div class="visual-divider"></div>
+
         </div>
 
 
@@ -505,7 +574,7 @@
     </section>
 
 
-    <!-- LOGIN FORM PANEL -->
+    <!-- RIGHT LOGIN PANEL -->
 
     <main class="form-panel">
 
@@ -521,15 +590,21 @@
 
                 <div>
                     <div class="brand-name">ArchitectPACE</div>
-                    <div class="brand-caption">DESIGN · BUILD · MANAGE</div>
+                    <div class="brand-caption">
+                        DESIGN · BUILD · MANAGE
+                    </div>
                 </div>
 
             </div>
 
 
-            <div class="section-label">Client Portal</div>
+            <div class="section-label">
+                Client Portal
+            </div>
 
-            <h2 class="login-heading">Welcome back.</h2>
+            <h2 class="login-heading">
+                Welcome back.
+            </h2>
 
             <p class="login-description">
                 Sign in to view your projects, track progress
@@ -541,110 +616,149 @@
 
             {% if messages %}
                 {% for message in messages %}
-                    <div class="alert alert-danger" role="alert">
-                        {{ message }}
+
+                    <div class="message-alert
+                        {% if 'success' in message.tags %}
+                            message-success
+                        {% elif 'warning' in message.tags %}
+                            message-warning
+                        {% elif 'info' in message.tags %}
+                            message-info
+                        {% else %}
+                            message-error
+                        {% endif %}"
+                        role="alert">
+
+                        {% if 'success' in message.tags %}
+                            <i class="bi bi-check-circle-fill"></i>
+                        {% elif 'warning' in message.tags %}
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        {% elif 'info' in message.tags %}
+                            <i class="bi bi-info-circle-fill"></i>
+                        {% else %}
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                        {% endif %}
+
+                        <span>{{ message }}</span>
+
                     </div>
+
                 {% endfor %}
             {% endif %}
 
 
-            <!-- LOGIN METHOD SELECTION -->
+            <!-- EMAIL LOGIN FORM -->
+
+            <form method="POST"
+                  action="{% url 'client_login' %}">
+
+                {% csrf_token %}
+
+                <!-- EMAIL -->
+
+                <div class="mb-4">
+
+                    <label for="email" class="form-label">
+                        EMAIL ADDRESS
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <i class="bi bi-envelope input-icon"></i>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            placeholder="Enter your registered email"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+                </div>
 
 
-<!-- EMAIL LOGIN FORM -->
+                <!-- PASSWORD -->
 
-<form method="POST" action="{% url 'client_login' %}">
+                <div class="mb-3">
 
-    {% csrf_token %}
+                    <label for="password" class="form-label">
+                        PASSWORD
+                    </label>
 
-    <div class="mb-4">
+                    <div class="input-wrap">
 
-        <label class="form-label" for="email">
-            EMAIL ADDRESS
-        </label>
+                        <i class="bi bi-lock input-icon"></i>
 
-        <div class="input-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control password-input"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
 
-            <i class="bi bi-envelope"></i>
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <i class="bi bi-eye"></i>
+                        </button>
 
-            <input
-                type="email"
-                id="email"
-                name="email"
-                class="form-control"
-                placeholder="Enter your registered email"
-                autocomplete="email"
-                required
-            >
+                    </div>
 
-        </div>
-
-    </div>
-
-
-    <div class="mb-4">
-
-        <label class="form-label" for="password">
-            PASSWORD
-        </label>
-
-        <div class="input-wrap">
-
-            <i class="bi bi-lock"></i>
-
-            <input
-                type="password"
-                id="password"
-                name="password"
-                class="form-control password-input"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                required
-            >
-
-            <button
-                type="button"
-                class="password-toggle"
-                id="togglePassword"
-                aria-label="Show password"
-            >
-                <i class="bi bi-eye"></i>
-            </button>
-
-        </div>
-
-    </div>
+                </div>
 
 
-    <button
-        type="submit"
-        class="btn login-btn w-100"
-    >
-        SIGN IN
-        <i class="bi bi-arrow-right ms-2"></i>
-    </button>
+                <!-- SIGN IN -->
 
-</form>
+                <button type="submit"
+                        class="btn login-btn w-100 mt-3">
+
+                    SIGN IN
+
+                    <i class="bi bi-arrow-right ms-2"></i>
+
+                </button>
+
+            </form>
 
 
-<!-- FORGOT PASSWORD -->
+            <!-- FORGOT PASSWORD -->
 
-<div class="text-end mt-3">
+            <div class="text-end mt-3">
 
-    <a
-        href="{% url 'client_password_reset_request' %}"
-        style="
-            color: var(--olive);
-            font-size: 12px;
-            font-weight: 700;
-            text-decoration: none;
-        "
-    >
-        Forgot Password?
-    </a>
+                <a href="{% url 'client_password_reset_request' %}"
+                   class="forgot-password">
 
-</div>
+                    Forgot Password?
 
+                </a>
+
+            </div>
+
+
+            <!-- SECURITY NOTE -->
+
+            <div class="portal-note">
+
+                <i class="bi bi-shield-lock"></i>
+
+                <div>
+                    Your project information is protected.
+                    Only authorised client accounts can access
+                    their project details and documents.
+                </div>
+
+            </div>
 
 
             <!-- FOOTER -->
@@ -652,7 +766,8 @@
             <div class="form-footer">
 
                 <span>ArchitectPACE</span>
-                <span>Client Access</span>
+
+                <span>Secure Client Access</span>
 
             </div>
 
@@ -663,92 +778,43 @@
 </div>
 
 
+<!-- PASSWORD VISIBILITY -->
+
 <script>
 
-    // PASSWORD VISIBILITY TOGGLE
+    document.addEventListener('DOMContentLoaded', function () {
 
-    const passwordInput = document.getElementById('password');
-    const toggleButton = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const toggleButton = document.getElementById('togglePassword');
 
-    toggleButton.addEventListener('click', function () {
+        if (passwordInput && toggleButton) {
 
-        const isPassword = passwordInput.type === 'password';
+            toggleButton.addEventListener('click', function () {
 
-        passwordInput.type = isPassword ? 'text' : 'password';
+                const isPassword =
+                    passwordInput.type === 'password';
 
-        this.innerHTML = isPassword
-            ? '<i class="bi bi-eye-slash"></i>'
-            : '<i class="bi bi-eye"></i>';
+                passwordInput.type = isPassword ? 'text' : 'password';
 
-        this.setAttribute(
-            'aria-label',
-            isPassword ? 'Hide password' : 'Show password'
-        );
+                toggleButton.innerHTML = isPassword
+                    ? '<i class="bi bi-eye-slash"></i>'
+                    : '<i class="bi bi-eye"></i>';
+
+                toggleButton.setAttribute(
+                    'aria-label',
+                    isPassword ? 'Hide password' : 'Show password'
+                );
+
+                toggleButton.setAttribute(
+                    'aria-pressed',
+                    isPassword ? 'true' : 'false'
+                );
+
+            });
+
+        }
 
     });
-
-
-    // SWITCH LOGIN METHOD
-
-    function switchLoginMethod(method) {
-
-        const emailLogin = document.getElementById('emailLogin');
-        const phoneLogin = document.getElementById('phoneLogin');
-
-        const emailTab = document.getElementById('emailTab');
-        const phoneTab = document.getElementById('phoneTab');
-
-        emailLogin.classList.remove('active');
-        phoneLogin.classList.remove('active');
-
-        emailTab.classList.remove('active');
-        phoneTab.classList.remove('active');
-
-        if (method === 'email') {
-
-            emailLogin.classList.add('active');
-            emailTab.classList.add('active');
-
-        } else {
-
-            phoneLogin.classList.add('active');
-            phoneTab.classList.add('active');
-
-        }
-
-    }
-
-
-    // OTP INTERFACE PREVIEW ONLY
-    // This does not send a real SMS.
-
-    function showOtpField() {
-
-        const phone = document.getElementById('phoneNumber');
-
-        if (!phone.value.trim()) {
-            phone.focus();
-            return;
-        }
-
-        document.getElementById('otpSection').style.display = 'block';
-
-        document.getElementById('sendOtpButton').style.display = 'none';
-
-    }
-
-
-    // CHANGE PHONE NUMBER
-
-    function resetOtpField() {
-
-        document.getElementById('otpSection').style.display = 'none';
-
-        document.getElementById('sendOtpButton').style.display = 'block';
-
-        document.getElementById('otp').value = '';
-
-    }
 
 </script>
 

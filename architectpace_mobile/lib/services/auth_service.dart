@@ -1,9 +1,10 @@
-
+import 'dart:io';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
 import '../core/constants/api_constants.dart';
 import 'token_storage.dart';
+import 'package:path_provider/path_provider.dart';
 
 class AuthService {
   // LOGIN API
@@ -385,6 +386,201 @@ class AuthService {
   }
 
 
+
+  // GET PROJECT PROGRESS UPDATES API
+  Future<List<Map<String, dynamic>>> getProjectProgressUpdates(
+    int projectId,
+  ) async {
+    // Stage API already includes nested progress_updates.
+    final stages = await getProjectStages(projectId);
+
+    final List<Map<String, dynamic>> updates = [];
+
+    for (final stage in stages) {
+      final stageUpdates = stage['progress_updates'];
+
+      if (stageUpdates is List) {
+        for (final item in stageUpdates) {
+          if (item is Map) {
+            updates.add({
+              ...Map<String, dynamic>.from(item),
+              'stage_id': stage['id'],
+              'stage_name': stage['name'],
+            });
+          }
+        }
+      }
+    }
+
+    // Latest updates first.
+    updates.sort((a, b) {
+      final dateA = a['update_date']?.toString() ?? '';
+      final dateB = b['update_date']?.toString() ?? '';
+
+      return dateB.compareTo(dateA);
+    });
+
+    return updates;
+  }
+
+
+  // GET PROJECT DOCUMENTS API
+
+  // GET PROJECT DOCUMENTS API
+  Future<List<Map<String, dynamic>>> getProjectDocuments(
+    int projectId, {
+    String? documentType,
+  }) async {
+    var token = await TokenStorage.getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}documents/',
+    );
+
+    var response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    // Refresh access token if expired.
+    if (response.statusCode == 401) {
+      final refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        throw Exception('Session expired. Please login again.');
+      }
+
+      token = await TokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+    }
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data is! Map || data['results'] is! List) {
+        throw Exception('Invalid documents response.');
+      }
+
+      return (data['results'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .where((document) {
+            final documentProjectId = int.tryParse(
+              document['project']?.toString() ?? '',
+            );
+
+            final matchesProject =
+                documentProjectId == projectId;
+
+            final isClientVisible =
+                document['client_visible'] == true;
+
+            final matchesType = documentType == null ||
+                document['document_type']
+                        ?.toString()
+                        .toLowerCase() ==
+                    documentType.toLowerCase();
+
+            return matchesProject &&
+                isClientVisible &&
+                matchesType;
+          })
+          .toList();
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
+
+
+
+  // GET PROJECT MEDIA API
+  Future<List<Map<String, dynamic>>> getProjectMedia(
+    int projectId,
+  ) async {
+    var token = await TokenStorage.getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}media/',
+    );
+
+    var response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    // Refresh access token if expired.
+    if (response.statusCode == 401) {
+      final refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        throw Exception('Session expired. Please login again.');
+      }
+
+      token = await TokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+    }
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data is! Map || data['results'] is! List) {
+        throw Exception('Invalid media response.');
+      }
+
+      return (data['results'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .where((media) {
+            final mediaProjectId = int.tryParse(
+              media['project']?.toString() ?? '',
+            );
+
+            return mediaProjectId == projectId &&
+                media['client_visible'] == true;
+          })
+          .toList();
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
+
+
   // GET PROJECT MESSAGES API
   Future<Map<String, dynamic>> getProjectMessages(
     int projectId,
@@ -754,6 +950,336 @@ class AuthService {
     );
   }
 
+
+
+  // GET PROJECT INVOICES API
+  Future<List<Map<String, dynamic>>> getProjectInvoices(
+    int projectId,
+  ) async {
+    var token = await TokenStorage.getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}invoices/',
+    );
+
+    var response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 401) {
+      final refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        throw Exception('Session expired. Please login again.');
+      }
+
+      token = await TokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+    }
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data is! Map || data['results'] is! List) {
+        throw Exception('Invalid invoices response.');
+      }
+
+      return (data['results'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .where((invoice) {
+            final project = invoice['project'];
+
+            final invoiceProjectId = project is Map
+                ? int.tryParse(project['id']?.toString() ?? '')
+                : int.tryParse(project?.toString() ?? '');
+
+            return invoiceProjectId == projectId;
+          })
+          .toList();
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
+
+
+  // GET PROJECT BILLING SUMMARY API
+  Future<Map<String, dynamic>> getProjectBillingSummary(
+    int projectId,
+  ) async {
+    var token = await TokenStorage.getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}projects/$projectId/billing/summary/',
+    );
+
+    var response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 401) {
+      final refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        throw Exception('Session expired. Please login again.');
+      }
+
+      token = await TokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+    }
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data is Map<String, dynamic>) {
+        return data;
+      }
+
+      throw Exception('Invalid billing summary response.');
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
+
+
+  // GET INVOICE DETAILS API
+  Future<Map<String, dynamic>> getInvoiceDetails(
+    int invoiceId,
+  ) async {
+    var token = await TokenStorage.getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}invoices/$invoiceId/',
+    );
+
+    var response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 401) {
+      final refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        throw Exception('Session expired. Please login again.');
+      }
+
+      token = await TokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+    }
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data is Map<String, dynamic>) {
+        return data;
+      }
+
+      throw Exception('Invalid invoice details response.');
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
+
+
+  // GET INVOICE PAYMENT HISTORY API
+  Future<Map<String, dynamic>> getInvoicePaymentHistory(
+    int invoiceId,
+  ) async {
+    var token = await TokenStorage.getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}invoices/$invoiceId/payments/history/',
+    );
+
+    var response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 401) {
+      final refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        throw Exception('Session expired. Please login again.');
+      }
+
+      token = await TokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+    }
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data is Map<String, dynamic>) {
+        return data;
+      }
+
+      throw Exception('Invalid payment history response.');
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
+
+
+
+
+  // DOWNLOAD INVOICE PDF API
+  Future<String> downloadInvoicePdf(int invoiceId) async {
+    var token = await TokenStorage.getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}invoices/$invoiceId/pdf/',
+    );
+
+    var response = await http.get(
+      url,
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode == 401) {
+      final refreshed = await refreshAccessToken();
+
+      if (!refreshed) {
+        throw Exception('Session expired. Please login again.');
+      }
+
+      token = await TokenStorage.getAccessToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+        },
+      );
+    }
+
+    if (response.statusCode == 200) {
+      final directory = await getApplicationDocumentsDirectory();
+
+      final file = File(
+        '${directory.path}/invoice_$invoiceId.pdf',
+      );
+
+      await file.writeAsBytes(response.bodyBytes);
+
+      return file.path;
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
+
+
+
+  // REQUEST PASSWORD RESET API
+  Future<String> requestPasswordReset(String email) async {
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}auth/password-reset/',
+    );
+
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'email': email.trim(),
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      return data['message']?.toString() ??
+          'Password reset request submitted.';
+    }
+
+    throw Exception(_getApiError(response.body));
+  }
 
 
   // API ERROR HANDLER

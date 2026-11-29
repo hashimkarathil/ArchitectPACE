@@ -1,269 +1,480 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'accounts/base_staff.html' %}
 
-    <title>
-        {% if assignment %}Edit Assignment{% else %}Assign Staff{% endif %}
-        - ArchitectPACE
-    </title>
+{% block page_title %}
+    {% if assignment %}Edit Assignment{% else %}Assign Staff{% endif %}
+{% endblock %}
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-</head>
+{% block topbar_title %}
+    {% if assignment %}Edit Assignment{% else %}Assign Staff{% endif %}
+{% endblock %}
 
-<body class="bg-light">
+{% block extra_css %}
+<style>
+    .assignment-page {
+        color: #303630;
+    }
 
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand fw-bold"
-           href="{% url 'staff_dashboard' %}">
-            ArchitectPACE
-        </a>
+    .page-heading {
+        font-size: 24px;
+        font-weight: 700;
+        color: #303630;
+    }
+
+    .page-description {
+        color: #748064;
+        font-size: 13px;
+    }
+
+    .form-panel {
+        background: #FFFFFF;
+        border: 1px solid #E9E5DC;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .form-panel-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .form-panel-header h5 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #303630;
+    }
+
+    .form-panel-body {
+        padding: 26px 24px;
+    }
+
+    .form-label {
+        color: #303630;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #DCDDD5;
+        border-radius: 4px;
+        min-height: 42px;
+        font-size: 13px;
+        color: #303630;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 0.15rem rgba(89, 99, 79, 0.12);
+    }
+
+    textarea.form-control {
+        min-height: 110px;
+    }
+
+    .form-text {
+        color: #858B80;
+        font-size: 11px;
+    }
+
+    .required-mark {
+        color: #A66C4E;
+    }
+
+    .btn-architect {
+        background: #59634F;
+        border: 1px solid #59634F;
+        color: #FFFFFF;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #FFFFFF;
+    }
+
+    .btn-outline-architect {
+        background: transparent;
+        border: 1px solid #748064;
+        color: #59634F;
+    }
+
+    .btn-outline-architect:hover {
+        background: #59634F;
+        color: #FFFFFF;
+    }
+
+    .breadcrumb {
+        font-size: 12px;
+    }
+
+    .breadcrumb a {
+        color: #59634F;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        color: #A66C4E;
+    }
+
+    .breadcrumb-item.active {
+        color: #858B80;
+    }
+
+    .form-check-input:checked {
+        background-color: #59634F;
+        border-color: #59634F;
+    }
+
+    .form-check-label {
+        color: #303630;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-actions {
+        padding-top: 20px;
+        border-top: 1px solid #E9E5DC;
+    }
+
+    @media (max-width: 576px) {
+        .page-heading {
+            font-size: 21px;
+        }
+
+        .form-panel-body {
+            padding: 20px 16px;
+        }
+
+        .form-panel-header {
+            padding: 17px 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="assignment-page">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+
+        <h3 class="page-heading mb-1">
+            {% if assignment %}
+                Edit Project Assignment
+            {% else %}
+                Assign Staff to Project
+            {% endif %}
+        </h3>
+
+        <p class="page-description mb-0">
+            Select the project, staff member, and project role.
+        </p>
+
     </div>
-</nav>
 
-<div class="container py-5">
 
-    <div class="row justify-content-center">
-        <div class="col-lg-7 col-md-9">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
 
-            <!-- Breadcrumb -->
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="{% url 'staff_dashboard' %}">
-                            Dashboard
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <a href="{% url 'assignment_list' %}">
-                            Team & Assignments
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item active">
-                        {% if assignment %}Edit Assignment{% else %}Assign Staff{% endif %}
-                    </li>
-                </ol>
-            </nav>
+        <ol class="breadcrumb">
 
-            <div class="card border-0 shadow-sm">
+            <li class="breadcrumb-item">
+                <a href="{% url 'staff_dashboard' %}">
+                    Dashboard
+                </a>
+            </li>
 
-                <div class="card-header bg-white py-3">
-                    <h4 class="mb-1">
-                        {% if assignment %}
-                            Edit Project Assignment
-                        {% else %}
-                            Assign Staff to Project
-                        {% endif %}
-                    </h4>
+            <li class="breadcrumb-item">
+                <a href="{% url 'assignment_list' %}">
+                    Team & Assignments
+                </a>
+            </li>
 
-                    <p class="text-muted mb-0 small">
-                        Select the project, staff member, and project role.
-                    </p>
-                </div>
+            <li class="breadcrumb-item active" aria-current="page">
+                {% if assignment %}Edit Assignment{% else %}Assign Staff{% endif %}
+            </li>
 
-                <div class="card-body p-4">
+        </ol>
 
-                    <!-- Messages -->
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
-                                 role="alert">
-                                {{ message }}
-                                <button type="button"
-                                        class="btn-close"
-                                        data-bs-dismiss="alert"
-                                        aria-label="Close">
-                                </button>
-                            </div>
-                        {% endfor %}
-                    {% endif %}
+    </nav>
 
-                    <form method="POST">
-                        {% csrf_token %}
 
-                        <!-- Project -->
-                        <div class="mb-3">
-                            <label for="project" class="form-label">
-                                Project <span class="text-danger">*</span>
-                            </label>
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
 
-                            <select
-                                name="project"
-                                id="project"
-                                class="form-select"
-                                required
-                                {% if selected_project %}disabled{% endif %}
-                            >
-                                {% if selected_project %}
-                                    <option value="{{ selected_project.id }}" selected>
-                                        {{ selected_project.name }} ({{ selected_project.project_code }})
-                                    </option>
-                                {% else %}
-                                    <option value="">Select Project</option>
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                 role="alert">
 
-                                    {% for project in projects %}
-                                        <option
-                                            value="{{ project.id }}"
-                                            {% if assignment and assignment.project.id == project.id %}selected{% endif %}
-                                        >
-                                            {{ project.name }} ({{ project.project_code }})
-                                        </option>
-                                    {% endfor %}
-                                {% endif %}
-                            </select>
+                {{ message }}
 
-                            {% if selected_project %}
-                                <input
-                                    type="hidden"
-                                    name="project"
-                                    value="{{ selected_project.id }}"
-                                >
-                                <div class="form-text">
-                                    This assignment is for the selected project.
-                                </div>
-                            {% endif %}
-                        </div>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
 
-                        <!-- Staff User -->
-                        <div class="mb-3">
-                            <label for="user" class="form-label">
-                                Staff Member <span class="text-danger">*</span>
-                            </label>
-
-                            <select
-                                name="user"
-                                id="user"
-                                class="form-select"
-                                required
-                            >
-                                <option value="">Select Staff Member</option>
-
-                                {% for user in users %}
-                                    <option
-                                        value="{{ user.id }}"
-                                        {% if assignment and assignment.user.id == user.id %}selected{% endif %}
-                                    >
-                                        {{ user.get_full_name|default:user.username }}
-                                        (@{{ user.username }})
-                                    </option>
-                                {% endfor %}
-                            </select>
-
-                            <div class="form-text">
-                                Client-only accounts are excluded.
-                            </div>
-                        </div>
-
-                        <!-- Project Role -->
-                        <div class="mb-3">
-                            <label for="role" class="form-label">
-                                Project Role <span class="text-danger">*</span>
-                            </label>
-
-                            <select
-                                name="role"
-                                id="role"
-                                class="form-select"
-                                required
-                            >
-                                <option value="">Select Role</option>
-
-                                {% for role in roles %}
-                                    <option
-                                        value="{{ role.id }}"
-                                        {% if assignment and assignment.role.id == role.id %}selected{% endif %}
-                                    >
-                                        {{ role.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <!-- Notes -->
-                        <div class="mb-4">
-                            <label for="notes" class="form-label">
-                                Assignment Notes
-                            </label>
-
-                            <textarea
-                                name="notes"
-                                id="notes"
-                                class="form-control"
-                                rows="4"
-                                placeholder="Enter responsibilities or other notes..."
-                            >{% if assignment %}{{ assignment.notes }}{% endif %}</textarea>
-                        </div>
-
-                        <!-- Active Status -->
-                        {% if assignment %}
-                            <div class="form-check mb-4">
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    name="is_active"
-                                    id="is_active"
-                                    {% if assignment.is_active %}checked{% endif %}
-                                >
-
-                                <label class="form-check-label" for="is_active">
-                                    Active Assignment
-                                </label>
-                            </div>
-                        {% endif %}
-
-                        <!-- Buttons -->
-                        <div class="d-flex flex-wrap justify-content-between gap-2">
-
-                            {% if selected_project %}
-                                <a
-                                    href="{% url 'project_assignment_list' selected_project.id %}"
-                                    class="btn btn-outline-secondary"
-                                >
-                                    Cancel
-                                </a>
-                            {% elif assignment %}
-                                <a
-                                    href="{% url 'project_assignment_list' assignment.project.id %}"
-                                    class="btn btn-outline-secondary"
-                                >
-                                    Cancel
-                                </a>
-                            {% else %}
-                                <a
-                                    href="{% url 'assignment_list' %}"
-                                    class="btn btn-outline-secondary"
-                                >
-                                    Cancel
-                                </a>
-                            {% endif %}
-
-                            <button type="submit" class="btn btn-primary">
-                                {% if assignment %}
-                                    Save Changes
-                                {% else %}
-                                    Create Assignment
-                                {% endif %}
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
             </div>
 
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- Assignment Form -->
+    <div class="form-panel">
+
+        <div class="form-panel-header">
+
+            <h5 class="mb-1">
+                <i class="bi bi-person-gear me-2"
+                   style="color:#59634F;"></i>
+
+                {% if assignment %}
+                    Update Assignment Details
+                {% else %}
+                    New Team Assignment
+                {% endif %}
+            </h5>
+
+            <p class="page-description mb-0">
+                Enter the assignment information below.
+            </p>
+
         </div>
+
+
+        <div class="form-panel-body">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                <!-- Project -->
+                <div class="mb-4">
+
+                    <label for="project" class="form-label">
+                        Project <span class="required-mark">*</span>
+                    </label>
+
+                    <select name="project"
+                            id="project"
+                            class="form-select"
+                            required
+                            {% if selected_project %}disabled{% endif %}>
+
+                        {% if selected_project %}
+
+                            <option value="{{ selected_project.id }}" selected>
+                                {{ selected_project.name }}
+                                ({{ selected_project.project_code }})
+                            </option>
+
+                        {% else %}
+
+                            <option value="">Select Project</option>
+
+                            {% for project in projects %}
+
+                                <option value="{{ project.id }}"
+                                    {% if assignment and assignment.project.id == project.id %}selected{% endif %}>
+
+                                    {{ project.name }}
+                                    ({{ project.project_code }})
+
+                                </option>
+
+                            {% endfor %}
+
+                        {% endif %}
+
+                    </select>
+
+                    {% if selected_project %}
+
+                        <input type="hidden"
+                               name="project"
+                               value="{{ selected_project.id }}">
+
+                        <div class="form-text">
+                            This assignment is for the selected project.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Staff Member -->
+                <div class="mb-4">
+
+                    <label for="user" class="form-label">
+                        Staff Member <span class="required-mark">*</span>
+                    </label>
+
+                    <select name="user"
+                            id="user"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Staff Member</option>
+
+                        {% for user in users %}
+
+                            <option value="{{ user.id }}"
+                                {% if assignment and assignment.user.id == user.id %}selected{% endif %}>
+
+                                {{ user.get_full_name|default:user.username }}
+                                (@{{ user.username }})
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <div class="form-text">
+                        Client-only accounts are excluded.
+                    </div>
+
+                </div>
+
+
+                <!-- Project Role -->
+                <div class="mb-4">
+
+                    <label for="role" class="form-label">
+                        Project Role <span class="required-mark">*</span>
+                    </label>
+
+                    <select name="role"
+                            id="role"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Role</option>
+
+                        {% for role in roles %}
+
+                            <option value="{{ role.id }}"
+                                {% if assignment and assignment.role.id == role.id %}selected{% endif %}>
+
+                                {{ role.name }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- Assignment Notes -->
+                <div class="mb-4">
+
+                    <label for="notes" class="form-label">
+                        Assignment Notes
+                    </label>
+
+                    <textarea name="notes"
+                              id="notes"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Enter responsibilities or other notes...">{% if assignment %}{{ assignment.notes }}{% endif %}</textarea>
+
+                    <div class="form-text">
+                        Add responsibilities or any additional information about this assignment.
+                    </div>
+
+                </div>
+
+
+                <!-- Active Status -->
+                {% if assignment %}
+
+                    <div class="form-check mb-4">
+
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="is_active"
+                               id="is_active"
+                               {% if assignment.is_active %}checked{% endif %}>
+
+                        <label class="form-check-label" for="is_active">
+                            Active Assignment
+                        </label>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Form Actions -->
+                <div class="form-actions d-flex flex-wrap justify-content-between gap-2">
+
+                    {% if selected_project %}
+
+                        <a href="{% url 'project_assignment_list' selected_project.id %}"
+                           class="btn btn-outline-architect">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Cancel
+
+                        </a>
+
+                    {% elif assignment %}
+
+                        <a href="{% url 'project_assignment_list' assignment.project.id %}"
+                           class="btn btn-outline-architect">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Cancel
+
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'assignment_list' %}"
+                           class="btn btn-outline-architect">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Cancel
+
+                        </a>
+
+                    {% endif %}
+
+
+                    <button type="submit" class="btn btn-architect">
+
+                        {% if assignment %}
+
+                            <i class="bi bi-check2-circle me-1"></i>
+                            Save Changes
+
+                        {% else %}
+
+                            <i class="bi bi-person-plus me-1"></i>
+                            Create Assignment
+
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
     </div>
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-</body>
-</html>
+{% endblock %}

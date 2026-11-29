@@ -7,13 +7,17 @@
 {% block extra_css %}
 <style>
 .gallery-page {
-    --g-ink: #12332b;
-    --g-muted: #62736c;
-    --g-line: #d5dbd3;
-    --g-paper: #fbfcfa;
-    --g-accent: #d99a00;
-    color: var(--g-ink);
+    --g-navy: #001D39;
+    --g-blue: #0A4174;
+    --g-teal: #4E8EA2;
+    --g-bg: #F2F6FA;
+    --g-border: #E1E8F0;
+    --g-muted: #718096;
+    --g-text: #243247;
+    color: var(--g-text);
 }
+
+/* Header */
 
 .gallery-heading {
     display: flex;
@@ -25,74 +29,101 @@
 }
 
 .gallery-heading h2 {
-    font-family: var(--head);
+    color: var(--g-navy);
     font-size: 1.65rem;
-    font-weight: 700;
-    margin-bottom: 5px;
+    font-weight: 750;
+    letter-spacing: -.4px;
+    margin-bottom: 6px;
 }
 
 .gallery-heading p {
     color: var(--g-muted);
+    font-size: .9rem;
     margin: 0;
+}
+
+.gallery-project-code {
+    color: var(--g-muted);
+    font-size: .8rem;
+    margin-top: 9px;
 }
 
 .back-project {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 14px;
-    background: var(--g-paper);
-    border: 1px solid var(--g-line);
-    color: var(--g-ink);
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid var(--g-border);
+    color: var(--g-navy);
     text-decoration: none;
+    font-size: .83rem;
     font-weight: 700;
-    border-radius: 4px;
+    border-radius: 6px;
+    transition: all .2s ease;
 }
 
 .back-project:hover {
-    background: var(--g-ink);
+    background: var(--g-navy);
+    border-color: var(--g-navy);
     color: #fff;
 }
+
+/* Statistics */
 
 .gallery-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
 }
 
 .gallery-stat {
-    background: var(--g-paper);
-    border: 1px solid var(--g-line);
-    padding: 17px;
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--g-border);
+    padding: 18px;
+    border-radius: 9px;
+    overflow: hidden;
 }
 
 .gallery-stat-label {
+    display: block;
     color: var(--g-muted);
-    font-size: .86rem;
+    font-size: .81rem;
     font-weight: 600;
 }
 
 .gallery-stat-value {
     display: block;
-    font-family: var(--head);
-    font-size: 1.65rem;
-    font-weight: 700;
-    margin-top: 5px;
+    color: var(--g-navy);
+    font-size: 1.7rem;
+    font-weight: 750;
+    margin-top: 7px;
 }
 
-.gallery-stat i {
-    float: right;
-    font-size: 1.25rem;
-    color: var(--g-accent);
+.gallery-stat-icon {
+    position: absolute;
+    right: 17px;
+    top: 18px;
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    background: #EAF2FA;
+    color: var(--g-blue);
+    border-radius: 8px;
+    font-size: 1.15rem;
 }
+
+/* Filters */
 
 .gallery-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 13px;
     margin-bottom: 18px;
 }
 
@@ -106,64 +137,71 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 8px 14px;
-    background: var(--g-paper);
-    border: 1px solid var(--g-line);
-    color: var(--g-ink);
+    padding: 9px 13px;
+    background: #fff;
+    border: 1px solid var(--g-border);
+    color: var(--g-blue);
     text-decoration: none;
-    font-size: .9rem;
+    font-size: .82rem;
     font-weight: 700;
-    border-radius: 4px;
+    border-radius: 6px;
+    transition: all .2s ease;
 }
 
 .gallery-filter:hover,
 .gallery-filter.active {
-    background: var(--g-ink);
-    border-color: var(--g-ink);
+    background: var(--g-navy);
+    border-color: var(--g-navy);
     color: #fff;
 }
 
 .gallery-filter .count {
-    font-size: .76rem;
+    font-size: .73rem;
     opacity: .75;
 }
 
 .gallery-sort-info {
     color: var(--g-muted);
-    font-size: .87rem;
+    font-size: .81rem;
 }
+
+/* Workspace */
 
 .gallery-workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(260px, .85fr);
+    grid-template-columns: minmax(0, 1.65fr) minmax(270px, .85fr);
     gap: 18px;
     align-items: start;
+}
+
+.gallery-main-column {
+    min-width: 0;
 }
 
 .gallery-preview,
 .gallery-details,
 .gallery-collection {
-    background: var(--g-paper);
-    border: 1px solid var(--g-line);
-}
-
-.gallery-preview {
+    background: #fff;
+    border: 1px solid var(--g-border);
+    border-radius: 9px;
     overflow: hidden;
 }
+
+/* Preview */
 
 .preview-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 17px;
-    border-bottom: 1px solid var(--g-line);
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--g-border);
     gap: 10px;
 }
 
 .preview-top h3 {
-    font-family: var(--head);
-    font-size: 1rem;
-    font-weight: 700;
+    color: var(--g-navy);
+    font-size: .98rem;
+    font-weight: 750;
     margin: 0;
 }
 
@@ -173,7 +211,7 @@
     align-items: center;
     justify-content: center;
     min-height: 360px;
-    background: #e8ece7;
+    background: #EAF0F5;
     overflow: hidden;
 }
 
@@ -188,7 +226,7 @@
     display: block;
     width: 100%;
     max-height: 480px;
-    background: #111;
+    background: #101820;
 }
 
 .preview-placeholder {
@@ -201,27 +239,41 @@
     font-size: 3rem;
     display: block;
     margin-bottom: 12px;
+    color: var(--g-teal);
 }
 
 .preview-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 13px 16px;
+    padding: 14px 17px;
     gap: 12px;
-    border-top: 1px solid var(--g-line);
+    border-top: 1px solid var(--g-border);
     flex-wrap: wrap;
 }
 
+.preview-footer .preview-title {
+    color: var(--g-text);
+    font-size: .84rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
 .preview-footer a {
-    color: var(--g-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--g-blue);
+    font-size: .81rem;
     font-weight: 700;
     text-decoration: none;
 }
 
 .preview-footer a:hover {
-    color: #a56f00;
+    color: var(--g-teal);
 }
+
+/* Details */
 
 .gallery-details {
     padding: 19px;
@@ -229,19 +281,19 @@
 }
 
 .gallery-details h3 {
-    font-family: var(--head);
-    font-size: 1.08rem;
-    font-weight: 700;
+    color: var(--g-navy);
+    font-size: 1rem;
+    font-weight: 750;
     margin-bottom: 15px;
 }
 
 .media-detail-row {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--g-line);
-    font-size: .9rem;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid #EDF1F5;
+    font-size: .84rem;
 }
 
 .media-detail-row:last-child {
@@ -250,67 +302,105 @@
 
 .media-detail-label {
     color: var(--g-muted);
+    flex-shrink: 0;
 }
 
 .media-detail-value {
-    font-weight: 600;
+    color: var(--g-text);
+    font-weight: 650;
     text-align: right;
     overflow-wrap: anywhere;
 }
 
 .media-description {
     color: var(--g-muted);
-    font-size: .9rem;
-    line-height: 1.6;
-    margin-top: 14px;
+    font-size: .85rem;
+    line-height: 1.65;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--g-border);
     overflow-wrap: anywhere;
 }
 
+.media-description strong {
+    color: var(--g-navy);
+}
+
+/* Media Type */
+
+.media-type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    background: #EAF2FA;
+    color: var(--g-blue);
+    font-size: .69rem;
+    font-weight: 750;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+/* Collection */
+
+.gallery-collection {
+    min-width: 0;
+}
+
 .collection-heading {
-    padding: 15px;
-    border-bottom: 1px solid var(--g-line);
+    padding: 17px;
+    border-bottom: 1px solid var(--g-border);
 }
 
 .collection-heading h3 {
-    font-family: var(--head);
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 0;
+    color: var(--g-navy);
+    font-size: .98rem;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.collection-heading small {
+    color: var(--g-muted);
+    font-size: .77rem;
 }
 
 .collection-list {
     padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
 }
 
 .media-thumb {
     display: flex;
     align-items: center;
     gap: 11px;
-    padding: 8px;
+    padding: 9px;
     border: 1px solid transparent;
-    color: var(--g-ink);
+    border-radius: 7px;
+    color: var(--g-text);
     text-decoration: none;
     min-width: 0;
+    transition: all .2s ease;
 }
 
 .media-thumb:hover,
 .media-thumb.active {
-    border-color: var(--g-accent);
-    background: #fbf7eb;
-    color: var(--g-ink);
+    border-color: #C7D9E8;
+    background: #F0F5FA;
+    color: var(--g-navy);
 }
 
 .thumb-image {
     width: 76px;
     height: 65px;
     flex-shrink: 0;
-    background: #e8ece7;
+    background: #EAF0F5;
     display: grid;
     place-items: center;
     overflow: hidden;
+    border-radius: 5px;
 }
 
 .thumb-image img {
@@ -321,16 +411,18 @@
 
 .thumb-image i {
     font-size: 1.5rem;
-    color: var(--g-muted);
+    color: var(--g-teal);
 }
 
 .thumb-info {
     min-width: 0;
+    flex: 1;
 }
 
 .thumb-title {
     display: block;
-    font-size: .88rem;
+    color: var(--g-navy);
+    font-size: .84rem;
     font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -339,47 +431,56 @@
 
 .thumb-meta {
     display: block;
-    font-size: .77rem;
+    font-size: .75rem;
     color: var(--g-muted);
     margin-top: 4px;
 }
 
-.media-type-badge {
-    display: inline-block;
-    margin-top: 5px;
-    padding: 2px 7px;
-    background: #e9eee9;
-    color: var(--g-ink);
-    font-size: .7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-}
+/* Empty State */
 
 .gallery-empty {
-    padding: 55px 20px;
+    padding: 60px 20px;
     text-align: center;
-    background: var(--g-paper);
-    border: 1px solid var(--g-line);
+    background: #fff;
+    border: 1px solid var(--g-border);
+    border-radius: 9px;
 }
 
-.gallery-empty i {
-    font-size: 2.7rem;
-    color: var(--g-muted);
+.gallery-empty-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 17px;
+    background: #EAF2FA;
+    color: var(--g-blue);
+    border-radius: 12px;
+    font-size: 1.9rem;
 }
 
 .gallery-empty h3 {
-    font-family: var(--head);
-    font-size: 1.2rem;
-    margin-top: 14px;
+    color: var(--g-navy);
+    font-size: 1.12rem;
+    font-weight: 750;
+    margin-bottom: 8px;
 }
+
+.gallery-empty p {
+    color: var(--g-muted);
+    font-size: .85rem;
+    margin: 0;
+}
+
+/* Pagination */
 
 .gallery-pagination {
     display: flex;
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    gap: 7px;
-    padding: 20px 0 5px;
+    gap: 6px;
+    padding: 17px 10px;
+    border-top: 1px solid var(--g-border);
 }
 
 .gallery-pagination a,
@@ -387,20 +488,26 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 36px;
-    height: 36px;
-    padding: 0 10px;
-    border: 1px solid var(--g-line);
-    background: var(--g-paper);
-    color: var(--g-ink);
+    min-width: 33px;
+    height: 33px;
+    padding: 0 9px;
+    border: 1px solid var(--g-border);
+    background: #fff;
+    color: var(--g-blue);
     text-decoration: none;
-    font-weight: 600;
-    border-radius: 3px;
+    font-size: .79rem;
+    font-weight: 650;
+    border-radius: 5px;
+}
+
+.gallery-pagination a:hover {
+    background: #EAF2FA;
+    border-color: #C7D9E8;
 }
 
 .gallery-pagination .current {
-    background: var(--g-ink);
-    border-color: var(--g-ink);
+    background: var(--g-navy);
+    border-color: var(--g-navy);
     color: #fff;
 }
 
@@ -409,13 +516,11 @@
     pointer-events: none;
 }
 
-@media(max-width: 1100px) {
+/* Responsive */
+
+@media (max-width: 1100px) {
     .gallery-workspace {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .gallery-collection {
-        grid-row: auto;
     }
 
     .collection-list {
@@ -424,18 +529,18 @@
     }
 }
 
-@media(max-width: 767px) {
+@media (max-width: 767px) {
     .gallery-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
+        gap: 10px;
     }
 
     .gallery-stat {
-        padding: 13px;
+        padding: 14px;
     }
 
     .gallery-stat-value {
-        font-size: 1.35rem;
+        font-size: 1.45rem;
     }
 
     .gallery-heading h2 {
@@ -453,16 +558,52 @@
     .collection-list {
         grid-template-columns: 1fr;
     }
+
+    .gallery-sort-info {
+        width: 100%;
+    }
 }
 
-@media(max-width: 400px) {
-    .gallery-stats {
-        grid-template-columns: 1fr 1fr;
+@media (max-width: 480px) {
+    .gallery-heading h2 {
+        font-size: 1.25rem;
     }
 
     .gallery-filter {
-        padding: 7px 9px;
-        font-size: .82rem;
+        padding: 8px 10px;
+        font-size: .78rem;
+    }
+
+    .gallery-stat {
+        padding: 12px;
+    }
+
+    .gallery-stat-icon {
+        width: 31px;
+        height: 31px;
+        right: 12px;
+        top: 12px;
+    }
+
+    .gallery-details {
+        padding: 15px;
+    }
+
+    .media-detail-row {
+        font-size: .8rem;
+    }
+
+    .preview-stage {
+        min-height: 200px;
+    }
+
+    .preview-stage img {
+        height: 230px;
+    }
+
+    .preview-footer {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
 </style>
@@ -473,7 +614,7 @@
 
 <div class="gallery-page">
 
-    <!-- Heading -->
+    <!-- Project Heading -->
     <section class="gallery-heading">
 
         <div>
@@ -484,7 +625,8 @@
                 Construction photos, videos and 3D visualizations
             </p>
 
-            <div class="small text-muted mt-2">
+            <div class="gallery-project-code">
+                <i class="bi bi-hash me-1"></i>
                 Project Code: {{ project.project_code }}
             </div>
         </div>
@@ -504,35 +646,35 @@
     <section class="gallery-stats">
 
         <div class="gallery-stat">
-            <i class="bi bi-collection"></i>
+            <span class="gallery-stat-icon">
+                <i class="bi bi-collection"></i>
+            </span>
             <span class="gallery-stat-label">Total Media</span>
-            <span class="gallery-stat-value">
-                {{ total_media_count }}
-            </span>
+            <span class="gallery-stat-value">{{ total_media_count }}</span>
         </div>
 
         <div class="gallery-stat">
-            <i class="bi bi-image"></i>
+            <span class="gallery-stat-icon">
+                <i class="bi bi-image"></i>
+            </span>
             <span class="gallery-stat-label">Photos</span>
-            <span class="gallery-stat-value">
-                {{ photo_count }}
-            </span>
+            <span class="gallery-stat-value">{{ photo_count }}</span>
         </div>
 
         <div class="gallery-stat">
-            <i class="bi bi-camera-video"></i>
+            <span class="gallery-stat-icon">
+                <i class="bi bi-camera-video"></i>
+            </span>
             <span class="gallery-stat-label">Videos</span>
-            <span class="gallery-stat-value">
-                {{ video_count }}
-            </span>
+            <span class="gallery-stat-value">{{ video_count }}</span>
         </div>
 
         <div class="gallery-stat">
-            <i class="bi bi-box"></i>
-            <span class="gallery-stat-label">3D Images</span>
-            <span class="gallery-stat-value">
-                {{ image_3d_count }}
+            <span class="gallery-stat-icon">
+                <i class="bi bi-box"></i>
             </span>
+            <span class="gallery-stat-label">3D Images</span>
+            <span class="gallery-stat-value">{{ image_3d_count }}</span>
         </div>
 
     </section>
@@ -545,43 +687,36 @@
 
             <a href="?type=all"
                class="gallery-filter {% if selected_type == 'all' %}active{% endif %}">
-
                 <i class="bi bi-grid"></i>
                 All
                 <span class="count">{{ total_media_count }}</span>
-
             </a>
 
             <a href="?type=photo"
                class="gallery-filter {% if selected_type == 'photo' %}active{% endif %}">
-
                 <i class="bi bi-image"></i>
                 Photos
                 <span class="count">{{ photo_count }}</span>
-
             </a>
 
             <a href="?type=video"
                class="gallery-filter {% if selected_type == 'video' %}active{% endif %}">
-
                 <i class="bi bi-play-circle"></i>
                 Videos
                 <span class="count">{{ video_count }}</span>
-
             </a>
 
             <a href="?type=3d_image"
                class="gallery-filter {% if selected_type == '3d_image' %}active{% endif %}">
-
                 <i class="bi bi-box"></i>
                 3D Images
                 <span class="count">{{ image_3d_count }}</span>
-
             </a>
 
         </div>
 
         <div class="gallery-sort-info">
+            <i class="bi bi-list-ul me-1"></i>
             Showing {{ page_obj.start_index|default:0 }}
             – {{ page_obj.end_index|default:0 }}
             of {{ page_obj.paginator.count }} items
@@ -594,8 +729,8 @@
 
     <section class="gallery-workspace">
 
-        <!-- Selected Media Preview -->
-        <div>
+        <!-- Main Preview Column -->
+        <div class="gallery-main-column">
 
             <div class="gallery-preview">
 
@@ -627,8 +762,7 @@
                     {% elif selected_media.media_type == 'photo' or selected_media.media_type == '3d_image' %}
 
                         <img src="{{ selected_media.file.url }}"
-                             alt="{{ selected_media.title }}"
-                             onerror="this.style.display='none';">
+                             alt="{{ selected_media.title }}">
 
                     {% else %}
 
@@ -644,7 +778,7 @@
 
                 <div class="preview-footer">
 
-                    <span class="small text-muted">
+                    <span class="preview-title">
                         {{ selected_media.title|default:"Project media" }}
                     </span>
 
@@ -652,7 +786,7 @@
                        target="_blank"
                        rel="noopener noreferrer">
 
-                        <i class="bi bi-box-arrow-up-right me-1"></i>
+                        <i class="bi bi-box-arrow-up-right"></i>
                         Open original
 
                     </a>
@@ -662,7 +796,7 @@
             </div>
 
 
-            <!-- Selected Media Details -->
+            <!-- Media Details -->
             <div class="gallery-details">
 
                 <h3>
@@ -732,13 +866,14 @@
         <aside class="gallery-collection">
 
             <div class="collection-heading">
+
                 <h3>
                     <i class="bi bi-images me-2"></i>
                     Media Collection
                 </h3>
-                <small class="text-muted">
-                    Select an item to preview
-                </small>
+
+                <small>Select an item to preview</small>
+
             </div>
 
 
@@ -799,18 +934,16 @@
 
                 {% if page_obj.has_previous %}
 
-                <a href="?type={{ selected_type }}&page={{ page_obj.previous_page_number }}"
-                   aria-label="Previous page">
-
-                    <i class="bi bi-chevron-left"></i>
-
-                </a>
+                    <a href="?type={{ selected_type }}&page={{ page_obj.previous_page_number }}"
+                       aria-label="Previous page">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
 
                 {% else %}
 
-                <span class="disabled">
-                    <i class="bi bi-chevron-left"></i>
-                </span>
+                    <span class="disabled">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
 
                 {% endif %}
 
@@ -834,18 +967,16 @@
 
                 {% if page_obj.has_next %}
 
-                <a href="?type={{ selected_type }}&page={{ page_obj.next_page_number }}"
-                   aria-label="Next page">
-
-                    <i class="bi bi-chevron-right"></i>
-
-                </a>
+                    <a href="?type={{ selected_type }}&page={{ page_obj.next_page_number }}"
+                       aria-label="Next page">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
 
                 {% else %}
 
-                <span class="disabled">
-                    <i class="bi bi-chevron-right"></i>
-                </span>
+                    <span class="disabled">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
 
                 {% endif %}
 
@@ -862,11 +993,13 @@
     <!-- Empty State -->
     <div class="gallery-empty">
 
-        <i class="bi bi-images"></i>
+        <div class="gallery-empty-icon">
+            <i class="bi bi-images"></i>
+        </div>
 
         <h3>No media available</h3>
 
-        <p class="text-muted mb-0">
+        <p>
             {% if selected_type == 'photo' %}
                 No construction photos have been shared yet.
             {% elif selected_type == 'video' %}

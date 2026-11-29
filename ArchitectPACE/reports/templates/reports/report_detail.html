@@ -1,352 +1,282 @@
 
-<!DOCTYPE html>
-<html lang="en">
+{% extends "accounts/base_staff.html" %}
 
-<head>
+{% block page_title %}Report Details - {{ project.name }}{% endblock %}
+{% block topbar_title %}Report Details{% endblock %}
 
-    <meta charset="UTF-8">
+{% block extra_css %}
+<style>
+    .report-page {
+        color: #303630;
+    }
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    .report-header {
+        background: #F8F7F3;
+        border: 1px solid #E9E5DC;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
 
-    <title>Report Details | ArchitectPACE</title>
+    .report-subtitle {
+        color: #748064;
+        font-size: 14px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    .report-card {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        margin-bottom: 20px;
+    }
 
-</head>
+    .report-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #E9E5DC;
+        font-weight: 600;
+        color: #303630;
+    }
 
-<body>
+    .report-card-body {
+        padding: 22px 20px;
+    }
 
-<div class="container py-5">
+    .info-label {
+        color: #748064;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 6px;
+    }
+
+    .info-value {
+        color: #303630;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+
+    .progress-badge {
+        display: inline-block;
+        background: #59634F;
+        color: #fff;
+        padding: 5px 12px;
+        font-size: 13px;
+    }
+
+    .report-text {
+        color: #59634F;
+        line-height: 1.7;
+    }
+
+    .report-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .btn-architect {
+        background: #59634F;
+        border: 1px solid #59634F;
+        color: #fff;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #fff;
+    }
+
+    .btn-outline-architect {
+        border: 1px solid #59634F;
+        color: #59634F;
+    }
+
+    .btn-outline-architect:hover {
+        background: #59634F;
+        color: #fff;
+    }
+
+    @media (max-width: 576px) {
+        .report-header {
+            padding: 18px;
+        }
+
+        .report-card-body {
+            padding: 18px;
+        }
+
+        .report-actions > a {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="report-page">
 
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-
+    <div class="report-header d-flex justify-content-between align-items-center flex-wrap gap-3">
         <div>
-
-            <h2>Daily Site Report</h2>
-
-            <p class="text-muted mb-0">
-                {{ project.name }}
-            </p>
-
+            <h4 class="fw-bold mb-1">Daily Site Report</h4>
+            <p class="report-subtitle mb-0">{{ project.name }}</p>
         </div>
 
-        <a
-            href="{% url 'reports_dashboard' project.id %}"
-            class="btn btn-outline-secondary"
-        >
+        <a href="{% url 'reports:reports_dashboard' project.id %}"
+           class="btn btn-outline-architect">
+            <i class="bi bi-arrow-left me-1"></i>
             Back to Reports
         </a>
-
     </div>
-
 
     <!-- Report Information -->
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header bg-primary text-white">
-
-            <h5 class="mb-0">
-                Report Information
-            </h5>
-
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Report Information
         </div>
 
-        <div class="card-body">
-
+        <div class="report-card-body">
             <div class="row g-4">
 
-                <!-- Date -->
-                <div class="col-md-4">
-
-                    <strong>Report Date</strong>
-
-                    <p class="mb-0 text-muted">
-                        {{ report.report_date|date:"d M Y" }}
-                    </p>
-
+                <div class="col-md-4 col-sm-6">
+                    <div class="info-label">Report Date</div>
+                    <p class="info-value">{{ report.report_date|date:"d M Y" }}</p>
                 </div>
 
-
-                <!-- Stage -->
-                <div class="col-md-4">
-
-                    <strong>Project Stage</strong>
-
-                    <p class="mb-0 text-muted">
-
-                        {% if report.stage %}
-                            {{ report.stage }}
-                        {% else %}
-                            -
-                        {% endif %}
-
-                    </p>
-
+                <div class="col-md-4 col-sm-6">
+                    <div class="info-label">Project Stage</div>
+                    <p class="info-value">{{ report.stage|default:"-" }}</p>
                 </div>
 
-
-                <!-- Submitted By -->
-                <div class="col-md-4">
-
-                    <strong>Submitted By</strong>
-
-                    <p class="mb-0 text-muted">
-
-                        {% if report.submitted_by %}
-                            {{ report.submitted_by }}
-                        {% else %}
-                            -
-                        {% endif %}
-
-                    </p>
-
+                <div class="col-md-4 col-sm-6">
+                    <div class="info-label">Submitted By</div>
+                    <p class="info-value">{{ report.submitted_by|default:"-" }}</p>
                 </div>
 
-
-                <!-- Progress -->
-                <div class="col-md-4">
-
-                    <strong>Progress</strong>
-
+                <div class="col-md-4 col-sm-6">
+                    <div class="info-label">Progress</div>
                     <p class="mb-0">
-
-                        <span class="badge bg-success">
-                            {{ report.progress }}%
-                        </span>
-
+                        <span class="progress-badge">{{ report.progress }}%</span>
                     </p>
-
                 </div>
 
-
-                <!-- Workers -->
-                <div class="col-md-4">
-
-                    <strong>Workers</strong>
-
-                    <p class="mb-0 text-muted">
-                        {{ report.workers_count }}
-                    </p>
-
+                <div class="col-md-4 col-sm-6">
+                    <div class="info-label">Workers</div>
+                    <p class="info-value">{{ report.workers_count }}</p>
                 </div>
 
-
-                <!-- Weather -->
-                <div class="col-md-4">
-
-                    <strong>Weather</strong>
-
-                    <p class="mb-0 text-muted">
-                        {{ report.get_weather_display }}
-                    </p>
-
+                <div class="col-md-4 col-sm-6">
+                    <div class="info-label">Weather</div>
+                    <p class="info-value">{{ report.get_weather_display }}</p>
                 </div>
 
             </div>
-
         </div>
-
     </div>
-
 
     <!-- Work Completed -->
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header">
-
-            <h5 class="mb-0">
-                Work Completed
-            </h5>
-
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-check2-square me-2"></i>
+            Work Completed
         </div>
-
-        <div class="card-body">
-
+        <div class="report-card-body">
             {% if report.work_completed %}
-
-                <p class="mb-0">
-                    {{ report.work_completed|linebreaksbr }}
-                </p>
-
+                <p class="report-text mb-0">{{ report.work_completed|linebreaksbr }}</p>
             {% else %}
-
-                <p class="text-muted mb-0">
-                    No work details provided.
-                </p>
-
+                <p class="text-muted mb-0">No work details provided.</p>
             {% endif %}
-
         </div>
-
     </div>
-
 
     <!-- Site Conditions -->
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header">
-
-            <h5 class="mb-0">
-                Site Conditions
-            </h5>
-
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-cloud-sun me-2"></i>
+            Site Conditions
         </div>
-
-        <div class="card-body">
-
+        <div class="report-card-body">
             {% if report.site_conditions %}
-
-                <p class="mb-0">
-                    {{ report.site_conditions|linebreaksbr }}
-                </p>
-
+                <p class="report-text mb-0">{{ report.site_conditions|linebreaksbr }}</p>
             {% else %}
-
-                <p class="text-muted mb-0">
-                    No site conditions recorded.
-                </p>
-
+                <p class="text-muted mb-0">No site conditions recorded.</p>
             {% endif %}
-
         </div>
-
     </div>
-
 
     <!-- Issues -->
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header">
-
-            <h5 class="mb-0">
-                Issues
-            </h5>
-
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            Issues
         </div>
-
-        <div class="card-body">
-
+        <div class="report-card-body">
             {% if report.issues %}
-
-                <p class="mb-0">
-                    {{ report.issues|linebreaksbr }}
-                </p>
-
+                <p class="report-text mb-0">{{ report.issues|linebreaksbr }}</p>
             {% else %}
-
-                <p class="text-muted mb-0">
-                    No issues reported.
-                </p>
-
+                <p class="text-muted mb-0">No issues reported.</p>
             {% endif %}
-
         </div>
-
     </div>
-
 
     <!-- Remarks -->
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header">
-
-            <h5 class="mb-0">
-                Remarks
-            </h5>
-
+    <div class="report-card">
+        <div class="report-card-header">
+            <i class="bi bi-chat-left-text me-2"></i>
+            Remarks
         </div>
-
-        <div class="card-body">
-
+        <div class="report-card-body">
             {% if report.remarks %}
-
-                <p class="mb-0">
-                    {{ report.remarks|linebreaksbr }}
-                </p>
-
+                <p class="report-text mb-0">{{ report.remarks|linebreaksbr }}</p>
             {% else %}
-
-                <p class="text-muted mb-0">
-                    No remarks added.
-                </p>
-
+                <p class="text-muted mb-0">No remarks added.</p>
             {% endif %}
-
         </div>
-
     </div>
-
 
     <!-- Timestamps -->
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-body">
-
-            <div class="row">
-
+    <div class="report-card">
+        <div class="report-card-body">
+            <div class="row g-4">
                 <div class="col-md-6">
-
-                    <strong>Created</strong>
-
-                    <p class="text-muted mb-0">
-                        {{ report.created_at|date:"d M Y, h:i A" }}
-                    </p>
-
+                    <div class="info-label">Created</div>
+                    <p class="info-value">{{ report.created_at|date:"d M Y, h:i A" }}</p>
                 </div>
 
                 <div class="col-md-6">
-
-                    <strong>Last Updated</strong>
-
-                    <p class="text-muted mb-0">
-                        {{ report.updated_at|date:"d M Y, h:i A" }}
-                    </p>
-
+                    <div class="info-label">Last Updated</div>
+                    <p class="info-value">{{ report.updated_at|date:"d M Y, h:i A" }}</p>
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
-
     <!-- Actions -->
-    <div class="d-flex gap-2">
+    <div class="report-actions">
 
-        <a
-            href="{% url 'edit_daily_report' project.id report.id %}"
-            class="btn btn-primary"
-        >
+        {% if 'manage_reports' in permissions %}
+        <a href="{% url 'reports:edit_daily_report' project.id report.id %}"
+           class="btn btn-architect">
+            <i class="bi bi-pencil-square me-1"></i>
             Edit Report
         </a>
 
-        <a
-            href="{% url 'delete_daily_report' project.id report.id %}"
-            class="btn btn-danger"
-        >
+        <a href="{% url 'reports:delete_daily_report' project.id report.id %}"
+           class="btn btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>
             Delete Report
         </a>
+        {% endif %}
 
-        <a
-            href="{% url 'reports_dashboard' project.id %}"
-            class="btn btn-outline-secondary"
-        >
+        <a href="{% url 'reports:reports_dashboard' project.id %}"
+           class="btn btn-outline-architect">
+            <i class="bi bi-arrow-left me-1"></i>
             Back to Reports
         </a>
 
     </div>
 
 </div>
-
-</body>
-
-</html>
-```
+{% endblock %}

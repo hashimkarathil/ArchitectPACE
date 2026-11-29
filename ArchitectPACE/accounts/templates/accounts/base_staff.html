@@ -524,7 +524,7 @@ button:focus-visible {
 
     {% endif %}
 
-    {% if 'view_communication' in permissions %}
+    {% if can_access_communication %}
 
         <a class="side-link {% if active_nav == 'communication' %}active{% endif %}"
            href="{% url 'communication:communication_dashboard' %}">
@@ -583,7 +583,7 @@ button:focus-visible {
     {% if 'manage_billing' in permissions %}
 
         <a class="side-link {% if active_nav == 'billing' %}active{% endif %}"
-           href="{% url 'billing_dashboard' %}">
+           href="{% url 'billing:billing_dashboard' %}">
 
             <i class="bi bi-receipt"></i>
             <span>Billing</span>
@@ -595,7 +595,7 @@ button:focus-visible {
     {% if 'view_financials' in permissions %}
 
         <a class="side-link {% if active_nav == 'financial_reports' %}active{% endif %}"
-           href="{% url 'financial_reports_projects_dashboard' %}">
+          href="{% url 'billing:financial_reports_projects_dashboard' %}"
 
             <i class="bi bi-graph-up-arrow"></i>
             <span>Financial Reports</span>

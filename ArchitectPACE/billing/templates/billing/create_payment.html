@@ -1,292 +1,364 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
+{% extends "accounts/base_staff.html" %}
 
-    <meta charset="UTF-8">
+{% block page_title %}Record Payment | ArchitectPACE{% endblock %}
+{% block topbar_title %}Record Payment{% endblock %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+{% block extra_css %}
+<style>
+    .payment-page {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
 
-    <title>Record Payment | ArchitectPACE</title>
+    .page-header {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    .page-header h2 {
+        color: #303630;
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
 
-</head>
+    .page-subtitle {
+        color: #748064;
+        font-size: 13px;
+        margin: 0;
+    }
 
-<body>
+    .payment-card {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        margin-bottom: 24px;
+    }
 
-<nav class="navbar navbar-dark bg-dark">
+    .payment-card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #E9E5DC;
+    }
 
-    <div class="container">
+    .payment-card-header h5 {
+        color: #303630;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
 
-        <a
-            href="/staff/"
-            class="navbar-brand"
-        >
-            ArchitectPACE
-        </a>
+    .payment-card-body {
+        padding: 24px;
+    }
 
-        <span class="text-white">
-            Record Payment
-        </span>
+    .invoice-info-label {
+        color: #748064;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
 
-    </div>
+    .invoice-info-value {
+        color: #303630;
+        font-size: 14px;
+        font-weight: 600;
+    }
 
-</nav>
+    .balance-value {
+        color: #A66C4E;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .form-label {
+        color: #454B43;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #D9DDD4;
+        border-radius: 2px;
+        min-height: 42px;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 0.15rem rgba(116, 128, 100, 0.15);
+    }
+
+    .btn-architect {
+        background: #59634F;
+        border: 1px solid #59634F;
+        color: #fff;
+        border-radius: 2px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #fff;
+    }
+
+    .btn-outline-architect {
+        background: #fff;
+        border: 1px solid #59634F;
+        color: #59634F;
+        border-radius: 2px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-outline-architect:hover {
+        background: #59634F;
+        color: #fff;
+    }
+
+    .errorlist {
+        color: #B42318;
+        font-size: 12px;
+        padding-left: 18px;
+        margin: 6px 0 0;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header,
+        .payment-card-body {
+            padding: 18px;
+        }
+
+        .payment-card-header {
+            padding: 16px 18px;
+        }
+
+        .form-actions {
+            justify-content: stretch;
+        }
+
+        .form-actions button,
+        .form-actions a {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
 
 
-<div class="container py-5">
+{% block staff_content %}
+<div class="payment-page">
 
-    <div class="row justify-content-center">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
 
-        <div class="col-lg-7">
-
-            <div class="mb-4">
-
-                <h2 class="fw-bold">
+            <div>
+                <h2>
+                    <i class="bi bi-cash-stack me-2"></i>
                     Record Payment
                 </h2>
 
-                <p class="text-muted mb-0">
+                <p class="page-subtitle">
                     Record a payment received for this invoice.
                 </p>
-
             </div>
 
+            <a href="{% url 'billing:project_billing_dashboard' project.id %}"
+               class="btn btn-outline-architect btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Billing
+            </a>
 
-            <!-- Invoice Information -->
-
-            <div class="card shadow-sm mb-4">
-
-                <div class="card-body">
-
-                    <h5 class="fw-bold mb-3">
-                        Invoice Information
-                    </h5>
-
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-
-                            <small class="text-muted">
-                                Project
-                            </small>
-
-                            <div class="fw-semibold">
-                                {{ project.name }}
-                            </div>
-
-                        </div>
+        </div>
+    </div>
 
 
-                        <div class="col-md-6 mb-3">
+    <!-- Invoice Information -->
+    <div class="payment-card">
 
-                            <small class="text-muted">
-                                Invoice Number
-                            </small>
+        <div class="payment-card-header">
+            <h5>
+                <i class="bi bi-receipt me-2"></i>
+                Invoice Information
+            </h5>
+        </div>
 
-                            <div class="fw-semibold">
-                                {{ invoice.invoice_number }}
-                            </div>
+        <div class="payment-card-body">
 
-                        </div>
+            <div class="row g-4">
 
-
-                        <div class="col-md-6">
-
-                            <small class="text-muted">
-                                Invoice Total
-                            </small>
-
-                            <div class="fw-semibold">
-                                ₹{{ invoice.total_amount }}
-                            </div>
-
-                        </div>
-
-
-                        <div class="col-md-6">
-
-                            <small class="text-muted">
-                                Balance Due
-                            </small>
-
-                            <div class="fw-bold text-danger">
-                                ₹{{ invoice.balance_due }}
-                            </div>
-
-                        </div>
-
+                <div class="col-md-6">
+                    <div class="invoice-info-label">
+                        Project
                     </div>
 
+                    <div class="invoice-info-value">
+                        {{ project.name }}
+                    </div>
                 </div>
 
-            </div>
+                <div class="col-md-6">
+                    <div class="invoice-info-label">
+                        Invoice Number
+                    </div>
 
+                    <div class="invoice-info-value">
+                        {{ invoice.invoice_number }}
+                    </div>
+                </div>
 
-            <!-- Payment Form -->
+                <div class="col-md-6">
+                    <div class="invoice-info-label">
+                        Invoice Total
+                    </div>
 
-            <div class="card shadow-sm">
+                    <div class="invoice-info-value">
+                        ₹{{ invoice.total_amount|floatformat:2 }}
+                    </div>
+                </div>
 
-                <div class="card-body p-4">
+                <div class="col-md-6">
+                    <div class="invoice-info-label">
+                        Balance Due
+                    </div>
 
-                    <h5 class="fw-bold mb-4">
-                        Payment Details
-                    </h5>
-
-
-                    <form method="post">
-
-                        {% csrf_token %}
-
-
-                        {% if form.non_field_errors %}
-
-                            <div class="alert alert-danger">
-
-                                {{ form.non_field_errors }}
-
-                            </div>
-
-                        {% endif %}
-
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                Payment Amount
-                            </label>
-
-                            {{ form.amount }}
-
-                            {% if form.amount.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ form.amount.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                Payment Date
-                            </label>
-
-                            {{ form.payment_date }}
-
-                            {% if form.payment_date.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ form.payment_date.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                Payment Method
-                            </label>
-
-                            {{ form.payment_method }}
-
-                            {% if form.payment_method.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ form.payment_method.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                Transaction Reference
-                            </label>
-
-                            {{ form.transaction_reference }}
-
-                            {% if form.transaction_reference.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ form.transaction_reference.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-                                Notes
-                            </label>
-
-                            {{ form.notes }}
-
-                            {% if form.notes.errors %}
-
-                                <div class="text-danger small mt-1">
-                                    {{ form.notes.errors }}
-                                </div>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="d-flex gap-2">
-
-                            <button
-                                type="submit"
-                                class="btn btn-primary"
-                            >
-                                Record Payment
-                            </button>
-
-                            <a
-                                href="/staff/billing/project/{{ project.id }}/"
-                                class="btn btn-outline-secondary"
-                            >
-                                Cancel
-                            </a>
-
-                        </div>
-
-                    </form>
-
+                    <div class="balance-value">
+                        ₹{{ invoice.balance_due|floatformat:2 }}
+                    </div>
                 </div>
 
             </div>
 
         </div>
+    </div>
 
+
+    <!-- Payment Form -->
+    <div class="payment-card">
+
+        <div class="payment-card-header">
+            <h5>
+                <i class="bi bi-wallet2 me-2"></i>
+                Payment Details
+            </h5>
+        </div>
+
+        <div class="payment-card-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- Payment Amount -->
+                    <div class="col-md-6">
+                        <label class="form-label"
+                               for="{{ form.amount.id_for_label }}">
+                            Payment Amount (₹)
+                        </label>
+
+                        {{ form.amount }}
+
+                        {{ form.amount.errors }}
+                    </div>
+
+                    <!-- Payment Date -->
+                    <div class="col-md-6">
+                        <label class="form-label"
+                               for="{{ form.payment_date.id_for_label }}">
+                            Payment Date
+                        </label>
+
+                        {{ form.payment_date }}
+
+                        {{ form.payment_date.errors }}
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="col-md-6">
+                        <label class="form-label"
+                               for="{{ form.payment_method.id_for_label }}">
+                            Payment Method
+                        </label>
+
+                        {{ form.payment_method }}
+
+                        {{ form.payment_method.errors }}
+                    </div>
+
+                    <!-- Transaction Reference -->
+                    <div class="col-md-6">
+                        <label class="form-label"
+                               for="{{ form.transaction_reference.id_for_label }}">
+                            Transaction Reference
+                        </label>
+
+                        {{ form.transaction_reference }}
+
+                        {{ form.transaction_reference.errors }}
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="col-12">
+                        <label class="form-label"
+                               for="{{ form.notes.id_for_label }}">
+                            Notes
+                        </label>
+
+                        {{ form.notes }}
+
+                        {{ form.notes.errors }}
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Actions -->
+                <div class="form-actions">
+
+                    <a href="{% url 'billing:project_billing_dashboard' project.id %}"
+                       class="btn btn-outline-architect">
+                        <i class="bi bi-x-lg me-1"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-architect">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Record Payment
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
     </div>
 
 </div>
-
-
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
-</body>
-
-</html>
+{% endblock %}

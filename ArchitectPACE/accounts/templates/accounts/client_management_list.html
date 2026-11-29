@@ -422,6 +422,122 @@
             padding: 12px 16px;
         }
     }
+
+
+    /* PASSWORD RESET REQUESTS */
+
+    .reset-section {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 6px;
+        margin-bottom: 25px;
+        overflow: hidden;
+    }
+
+    .reset-header {
+        padding: 18px;
+        border-bottom: 1px solid #E9E5DC;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .reset-header h5 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+        color: #303630;
+    }
+
+    .reset-filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .reset-filter a {
+        padding: 6px 10px;
+        border: 1px solid #E9E5DC;
+        border-radius: 3px;
+        color: #59634F;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .reset-filter a.active {
+        background: #59634F;
+        border-color: #59634F;
+        color: #fff;
+    }
+
+    .reset-table-wrap {
+        overflow-x: auto;
+    }
+
+    .reset-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+    }
+
+    .reset-table th {
+        background: #F8F7F3;
+        color: #59634F;
+        padding: 13px 15px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        white-space: nowrap;
+        text-align: left;
+    }
+
+    .reset-table td {
+        padding: 14px 15px;
+        border-top: 1px solid #E9E5DC;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .reset-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .reset-approve {
+        background: #59634F;
+        color: #fff;
+        border: 1px solid #59634F;
+    }
+
+    .reset-approve:hover {
+        background: #303630;
+        color: #fff;
+    }
+
+    .reset-reject {
+        background: #fff;
+        color: #A33D38;
+        border: 1px solid #E9C7C4;
+    }
+
+    .reset-reject:hover {
+        background: #FBE8E7;
+        color: #A33D38;
+    }
+
+    .reset-pagination {
+        padding: 15px;
+        border-top: 1px solid #E9E5DC;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
 </style>
 {% endblock %}
 
@@ -501,6 +617,282 @@
         </a>
 
     </div>
+
+
+
+    <!-- PASSWORD RESET REQUEST MANAGEMENT -->
+
+    <div class="reset-section">
+
+        <div class="reset-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Password Reset Requests
+                </h5>
+
+                <span class="client-muted">
+                    Review and manage client password reset requests.
+                    {{ password_reset_counts.pending }} pending request(s).
+                </span>
+            </div>
+
+            <div class="reset-filter">
+
+                <a href="?reset_status=all"
+                   class="{% if reset_status_filter == 'all' %}active{% endif %}">
+                    All ({{ password_reset_counts.all }})
+                </a>
+
+                <a href="?reset_status=pending"
+                   class="{% if reset_status_filter == 'pending' %}active{% endif %}">
+                    Pending ({{ password_reset_counts.pending }})
+                </a>
+
+                <a href="?reset_status=approved"
+                   class="{% if reset_status_filter == 'approved' %}active{% endif %}">
+                    Approved ({{ password_reset_counts.approved }})
+                </a>
+
+                <a href="?reset_status=rejected"
+                   class="{% if reset_status_filter == 'rejected' %}active{% endif %}">
+                    Rejected ({{ password_reset_counts.rejected }})
+                </a>
+
+                <a href="?reset_status=used"
+                   class="{% if reset_status_filter == 'used' %}active{% endif %}">
+                    Used ({{ password_reset_counts.used }})
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="reset-table-wrap">
+
+            <table class="reset-table">
+
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Requested At</th>
+                        <th>Reviewed By</th>
+                        <th>Email Sent At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for reset_request in password_reset_requests %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ reset_request.client.user.get_full_name|default:reset_request.client.user.username }}
+                            </strong>
+
+                            <div class="client-muted">
+                                {{ reset_request.client.company_name|default:"Individual Client" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ reset_request.client.user.email|default:"—" }}
+                        </td>
+
+                        <td>
+
+                            {% if reset_request.status == 'pending' %}
+                                <span class="status-badge status-pending">
+                                    Pending Approval
+                                </span>
+
+                            {% elif reset_request.status == 'approved' %}
+                                <span class="status-badge status-approved">
+                                    Approved
+                                </span>
+
+                            {% elif reset_request.status == 'rejected' %}
+                                <span class="status-badge status-revoked">
+                                    Rejected
+                                </span>
+
+                            {% elif reset_request.status == 'used' %}
+                                <span class="status-badge status-approved">
+                                    Already Used
+                                </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ reset_request.requested_at|date:"M d, Y, h:i A" }}
+                        </td>
+
+                        <td>
+                            {% if reset_request.reviewed_by %}
+                                {{ reset_request.reviewed_by.username }}
+                                <div class="client-muted">
+                                    {{ reset_request.reviewed_at|date:"M d, Y, h:i A" }}
+                                </div>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if reset_request.email_sent_at %}
+                                {{ reset_request.email_sent_at|date:"M d, Y, h:i A" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if reset_request.status == 'pending' %}
+
+                                <div class="reset-actions">
+
+                                    <form method="POST"
+                                          action="{% url 'client_password_reset_approve' reset_request.id %}"
+                                          onsubmit="return confirm('Approve this request and send a password reset email to {{ reset_request.client.user.email|escapejs }}?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="action-btn reset-approve">
+                                            <i class="bi bi-check-lg"></i>
+                                            Approve
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{% url 'client_password_reset_reject' reset_request.id %}"
+                                          onsubmit="return confirm('Are you sure you want to reject this password reset request?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="action-btn reset-reject">
+                                            <i class="bi bi-x-lg"></i>
+                                            Reject
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            {% else %}
+
+                                <span class="client-muted">No actions</span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="bi bi-shield-check fs-1"></i>
+
+                                <h5 class="mt-3">
+                                    No Password Reset Requests
+                                </h5>
+
+                                <p>
+                                    There are no requests matching this filter.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if password_reset_requests.has_other_pages %}
+
+        <div class="reset-pagination">
+
+            <span class="client-muted">
+                Showing
+                {{ password_reset_requests.start_index }}
+                to
+                {{ password_reset_requests.end_index }}
+                of
+                {{ password_reset_requests.paginator.count }}
+                requests
+            </span>
+
+            <nav aria-label="Password reset pagination">
+
+                <ul class="pagination pagination-sm mb-0">
+
+                    {% if password_reset_requests.has_previous %}
+
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?reset_status={{ reset_status_filter }}&reset_page={{ password_reset_requests.previous_page_number }}">
+                                Previous
+                            </a>
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            {{ password_reset_requests.number }}
+                        </span>
+                    </li>
+
+                    {% if password_reset_requests.has_next %}
+
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?reset_status={{ reset_status_filter }}&reset_page={{ password_reset_requests.next_page_number }}">
+                                Next
+                            </a>
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
 
     <!-- CLIENT TABLE -->
 

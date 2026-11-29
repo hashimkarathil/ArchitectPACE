@@ -4,22 +4,47 @@
 
 {% block client_content %}
 
-
 <style>
+/* =====================================================
+   ARCHITECTPACE CLIENT PROJECT DETAIL
+   Official Client Portal Theme
+===================================================== */
+
 .project-detail-main {
-    --ap-ink: #303630;
-    --ap-muted: #7c857a;
-    --ap-olive: #59634F;
-    --ap-olive-dark: #46513F;
-    --ap-olive-soft: #EEF0E9;
-    --ap-border: #E9E5DC;
-    --ap-page: #F8F7F3;
+    --ap-navy: #001D39;
+    --ap-blue: #0A4174;
+    --ap-blue-dark: #062F58;
+    --ap-steel: #49769F;
+    --ap-teal: #4E8EA2;
+    --ap-teal-dark: #3A7284;
+    --ap-sky: #7BBDE8;
+    --ap-pale: #BDD8E9;
+    --ap-primary-soft: #E4EEF7;
+    --ap-accent-soft: #E3F0F4;
+    --ap-background: #F2F6FA;
+    --ap-surface: #FFFFFF;
+    --ap-surface-muted: #F8FAFC;
+    --ap-border: #DCE6EF;
+    --ap-border-strong: #C3D4E3;
+    --ap-text: #001D39;
+    --ap-muted: #5E7389;
+    --ap-muted-light: #8FA2B5;
+    --ap-success: #2E8B6E;
+    --ap-warning: #C98A1B;
+    --ap-danger: #C0453F;
+
     width: 100%;
     max-width: 1540px;
     margin: 0 auto;
-    color: var(--ap-ink);
+    color: var(--ap-text);
     min-width: 0;
+    padding-bottom: 100px;
 }
+
+/* =====================================================
+   PAGE HEADER
+===================================================== */
+
 .project-detail-main .topbar {
     display: flex;
     justify-content: space-between;
@@ -27,38 +52,183 @@
     flex-wrap: wrap;
     gap: 16px;
     padding: 4px 0 22px;
-    margin-bottom: 18px;
+    margin-bottom: 22px;
     border-bottom: 1px solid var(--ap-border);
 }
-.project-detail-main .breadcrumb-text { color: #858D83; font-size: 12px; margin-bottom: 9px; }
-.project-detail-main .breadcrumb-text i { margin: 0 7px; }
+
+.project-detail-main .breadcrumb-text {
+    color: var(--ap-muted);
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.project-detail-main .breadcrumb-text i {
+    margin: 0 7px;
+    color: var(--ap-steel);
+}
+
 .project-detail-main .page-title {
-    color: #26332B;
+    color: var(--ap-navy);
     font-size: clamp(25px, 2.4vw, 34px);
     font-weight: 800;
     letter-spacing: -.7px;
     margin: 0;
     overflow-wrap: anywhere;
 }
-.project-detail-main .page-subtitle { color: #788176; font-size: 13px; margin-top: 8px; }
-.project-detail-main .topbar-actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.project-detail-main .btn { border-radius: 6px; font-size: 12px; font-weight: 650; padding: 10px 14px; }
-.project-detail-main .btn-primary { background: var(--ap-olive); border-color: var(--ap-olive); }
-.project-detail-main .btn-primary:hover { background: var(--ap-olive-dark); border-color: var(--ap-olive-dark); }
-.project-detail-main .btn-outline-primary { color: var(--ap-olive); border-color: #87927B; }
-.project-detail-main .btn-outline-primary:hover { color: #fff; background: var(--ap-olive); border-color: var(--ap-olive); }
+
+.project-detail-main .page-subtitle {
+    color: var(--ap-muted);
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.project-detail-main .topbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.project-detail-main .btn {
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 650;
+    padding: 10px 14px;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.project-detail-main .btn-primary {
+    background: var(--ap-blue);
+    border-color: var(--ap-blue);
+    color: #fff;
+}
+
+.project-detail-main .btn-primary:hover {
+    background: var(--ap-blue-dark);
+    border-color: var(--ap-blue-dark);
+}
+
+.project-detail-main .btn-outline-primary {
+    color: var(--ap-blue);
+    border-color: var(--ap-border-strong);
+    background: #fff;
+}
+
+.project-detail-main .btn-outline-primary:hover {
+    color: #fff;
+    background: var(--ap-blue);
+    border-color: var(--ap-blue);
+}
+
+/* =====================================================
+   FLOATING SECTION NAVIGATION
+   ONLY ON THIS PROJECT DETAIL PAGE
+===================================================== */
+
 .project-detail-main .project-section-nav {
-    display: flex; align-items: center; gap: 8px; overflow-x: auto;
-    padding: 2px 0 18px; margin-bottom: 4px; scrollbar-width: thin;
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 1040;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    max-width: calc(100vw - 130px);
+    overflow-x: auto;
+
+    padding: 9px;
+    border: 1px solid rgba(195, 212, 227, .9);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 8px 30px rgba(0, 29, 57, .14);
+    backdrop-filter: blur(14px);
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--ap-border-strong) transparent;
 }
+
 .project-detail-main .project-section-nav a {
-    display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
-    padding: 10px 13px; border: 1px solid var(--ap-border); border-radius: 6px;
-    background: #fff; color: var(--ap-olive); font-size: 12px; font-weight: 650;
-    transition: background .2s ease, border-color .2s ease, color .2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex: 0 0 auto;
+
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    background: transparent;
+    color: var(--ap-muted);
+    text-decoration: none;
+    white-space: nowrap;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: all .2s ease;
 }
-.project-detail-main .project-section-nav a:hover { color: #fff; background: var(--ap-olive); border-color: var(--ap-olive); }
-.project-detail-main .project-section-nav i { font-size: 14px; }
+
+.project-detail-main .project-section-nav a:hover,
+.project-detail-main .project-section-nav a.active {
+    color: var(--ap-blue);
+    background: var(--ap-primary-soft);
+    border-color: var(--ap-border);
+}
+
+.project-detail-main .project-section-nav i {
+    font-size: 14px;
+}
+
+/* =====================================================
+   FLOATING CHAT BUTTON
+   ONLY ON THIS PROJECT DETAIL PAGE
+===================================================== */
+
+.project-detail-main .project-floating-chat {
+    position: fixed;
+    right: 24px;
+    bottom: 25px;
+    z-index: 1050;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 48px;
+    padding: 0 19px;
+
+    border: 1px solid var(--ap-blue);
+    border-radius: 6px;
+
+    background: linear-gradient(135deg, var(--ap-blue), var(--ap-navy));
+    color: #fff;
+
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+
+    box-shadow: 0 6px 20px rgba(0, 29, 57, .22);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.project-detail-main .project-floating-chat:hover {
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 29, 57, .28);
+}
+
+.project-detail-main .project-floating-chat i {
+    font-size: 17px;
+}
+
+/* =====================================================
+   COMMON LAYOUT
+===================================================== */
+
 .project-detail-main .project-split-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
@@ -66,893 +236,1611 @@
     align-items: stretch;
     margin-bottom: 18px;
 }
-.project-detail-main .project-split-secondary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.project-detail-main .project-split-grid > .project-card { min-width: 0; height: 100%; margin-bottom: 0; }
-.project-detail-main .project-card {
-    min-width: 0; overflow: hidden; background: #fff;
-    border: 1px solid var(--ap-border); border-radius: 8px;
-    box-shadow: none; margin-bottom: 20px;
-}
-.project-detail-main .project-card .card-body { padding: 24px; }
-.project-detail-main .section-title { color: #303B32; font-size: 17px; font-weight: 800; letter-spacing: -.3px; margin-bottom: 6px; }
-.project-detail-main .section-subtitle { color: #858D83; font-size: 12px; margin-bottom: 20px; }
-.project-detail-main .section-heading {
-    display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;
-}
-.project-detail-main .content-section { scroll-margin-top: 24px; }
-.project-detail-main .project-code {
-    display: inline-flex; align-items: center; gap: 7px; color: var(--ap-olive);
-    background: var(--ap-olive-soft); padding: 7px 10px; border-radius: 5px;
-    font-size: 11px; font-weight: 700; margin-bottom: 13px;
-}
-.project-detail-main .status-badge {
-    display: inline-flex; align-items: center; gap: 7px; border-radius: 5px;
-    padding: 8px 11px; font-size: 11px; font-weight: 700; white-space: nowrap;
-}
-.project-detail-main .status-planning { background: #e0f2fe; color: #0369a1; }
-.project-detail-main .status-ongoing { background: #dcfce7; color: #15803d; }
-.project-detail-main .status-on-hold { background: #fef3c7; color: #92400e; }
-.project-detail-main .status-completed { background: #d1fae5; color: #065f46; }
-.project-detail-main .status-cancelled { background: #fee2e2; color: #b91c1c; }
-.project-detail-main .summary-grid {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px;
-}
-.project-detail-main .summary-box {
-    min-width: 0; height: 100%; padding: 14px;
-    background: #FAFAF7; border: 1px solid #EAECE5; border-radius: 7px;
-}
-.project-detail-main .summary-label { display: block; color: #849083; font-size: 10px; margin-bottom: 8px; }
-.project-detail-main .summary-value { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
-.project-detail-main .summary-icon {
-    display: inline-grid; place-items: center; width: 30px; height: 30px;
-    color: var(--ap-olive); background: var(--ap-olive-soft); border-radius: 6px;
-    margin-bottom: 10px; font-size: 15px;
-}
-.project-detail-main .progress { height: 8px; background: #E9ECE5; border-radius: 3px; overflow: hidden; }
-.project-detail-main .progress-bar { background: linear-gradient(90deg, #59634F, #8B987A); border-radius: 3px; transition: width .5s ease; }
-.project-detail-main .overall-progress { margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf0e9; }
-.project-detail-main .progress-label { font-size: 12px; font-weight: 700; }
-.project-detail-main .progress-percent { color: var(--ap-olive); font-size: 19px; font-weight: 800; }
-.project-detail-main .update-item {
-    padding: 15px; border: 1px solid #E9EDE6; border-radius: 7px; margin-bottom: 11px;
-    transition: border-color .2s;
-}
-.project-detail-main .update-item:last-child { margin-bottom: 0; }
-.project-detail-main .update-item:hover { border-color: #B8C1AE; }
-.project-detail-main .item-heading { font-size: 13px; font-weight: 750; margin-bottom: 6px; }
-.project-detail-main .muted-text { color: #879183; font-size: 11px; }
-.project-detail-main .stage-item { padding: 0 0 22px 25px; border-left: 2px solid #DCE2D6; position: relative; margin-left: 8px; }
-.project-detail-main .stage-item:last-child { border-left-color: transparent; padding-bottom: 0; }
-.project-detail-main .stage-dot {
-    position: absolute; left: -8px; top: 2px; width: 14px; height: 14px;
-    border: 3px solid #fff; border-radius: 50%; background: #AAB59E; box-shadow: 0 0 0 2px #e7ebe3;
-}
-.project-detail-main .stage-dot.completed { background: #6D8B69; box-shadow: 0 0 0 2px #E7F0E5; }
-.project-detail-main .stage-dot.active { background: var(--ap-olive); box-shadow: 0 0 0 2px #E8ECE3; }
-.project-detail-main .stage-progress { margin-top: 11px; }
-.project-detail-main .document-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    border: 1px solid #E9EDE6; border-radius: 7px; padding: 13px; margin-bottom: 10px;
-}
-.project-detail-main .document-info { display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
-.project-detail-main .document-icon {
-    width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center;
-    border-radius: 7px; background: #EEF0E9; color: var(--ap-olive); font-size: 18px;
-}
-.project-detail-main .document-icon.drawing { background: #F0EBF5; color: #75628B; }
-.project-detail-main .document-info h6 { font-size: 13px; font-weight: 750; overflow-wrap: anywhere; }
-.project-detail-main .document-actions { display: flex; gap: 7px; flex-wrap: wrap; }
-.project-detail-main .type-badge {
-    display: inline-block; font-size: 10px; font-weight: 700; border-radius: 4px;
-    padding: 5px 8px; background: #F1F2ED; color: var(--ap-olive); margin-bottom: 7px;
-}
-.project-detail-main .empty-state {
-    padding: 25px 14px; text-align: center; background: #FAFAF7;
-    border: 1px dashed #DDE2D8; border-radius: 7px; color: #849083;
-}
-.project-detail-main .empty-state i { display: block; font-size: 25px; margin-bottom: 9px; }
-.project-detail-main .empty-state p { margin: 0; font-size: 12px; }
-.project-detail-main .media-card {
-    height: 100%; border: 1px solid var(--ap-border); border-radius: 8px;
-    overflow: hidden; background: #fff; transition: transform .2s, box-shadow .2s;
-}
-.project-detail-main .media-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,48,39,.07); }
-.project-detail-main .media-image, .project-detail-main .media-video {
-    width: 100%; height: 215px; display: block; object-fit: cover; background: #e9eef5;
-}
-.project-detail-main .media-card-body { padding: 16px; }
-.project-detail-main .media-card-body h6 { font-size: 13px; font-weight: 750; }
-.project-detail-main .page-footer { text-align: center; color: #9aa397; font-size: 11px; padding: 12px 0; }
 
-/* Dual 2D / 3D workspace */
+.project-detail-main .project-split-secondary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.project-detail-main .project-split-grid > .project-card {
+    min-width: 0;
+    height: 100%;
+    margin-bottom: 0;
+}
+
+.project-detail-main .project-card {
+    min-width: 0;
+    overflow: hidden;
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: 7px;
+    box-shadow: none;
+    margin-bottom: 20px;
+}
+
+.project-detail-main .project-card .card-body {
+    padding: 24px;
+}
+
+.project-detail-main .section-title {
+    color: var(--ap-navy);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+    margin-bottom: 6px;
+}
+
+.project-detail-main .section-subtitle {
+    color: var(--ap-muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.project-detail-main .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.project-detail-main .content-section {
+    scroll-margin-top: 24px;
+}
+
+/* =====================================================
+   PROJECT STATUS AND SUMMARY
+===================================================== */
+
+.project-detail-main .project-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ap-blue);
+    background: var(--ap-primary-soft);
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 13px;
+}
+
+.project-detail-main .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 4px;
+    padding: 8px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.project-detail-main .status-planning {
+    background: #E4EEF7;
+    color: #0A4174;
+}
+
+.project-detail-main .status-ongoing {
+    background: #E3F2EC;
+    color: #247454;
+}
+
+.project-detail-main .status-on-hold {
+    background: #FFF3DC;
+    color: #946719;
+}
+
+.project-detail-main .status-completed {
+    background: #DDF1E9;
+    color: #216C53;
+}
+
+.project-detail-main .status-cancelled {
+    background: #FCE9E7;
+    color: #A33D35;
+}
+
+.project-detail-main .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.project-detail-main .summary-box {
+    min-width: 0;
+    height: 100%;
+    padding: 14px;
+    background: var(--ap-surface-muted);
+    border: 1px solid var(--ap-border);
+    border-radius: 5px;
+}
+
+.project-detail-main .summary-label {
+    display: block;
+    color: var(--ap-muted);
+    font-size: 10px;
+    margin-bottom: 8px;
+}
+
+.project-detail-main .summary-value {
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    color: var(--ap-navy);
+}
+
+.project-detail-main .summary-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    color: var(--ap-blue);
+    background: var(--ap-primary-soft);
+    border-radius: 5px;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+/* =====================================================
+   PROGRESS
+===================================================== */
+
+.project-detail-main .progress {
+    height: 8px;
+    background: #E5EDF4;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.project-detail-main .progress-bar {
+    background: linear-gradient(90deg, var(--ap-blue), var(--ap-teal));
+    border-radius: 3px;
+    transition: width .5s ease;
+}
+
+.project-detail-main .overall-progress {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ap-border);
+}
+
+.project-detail-main .progress-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ap-navy);
+}
+
+.project-detail-main .progress-percent {
+    color: var(--ap-blue);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   RECENT UPDATES
+===================================================== */
+
+.project-detail-main .update-item {
+    padding: 13px;
+    border: 1px solid var(--ap-border);
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.project-detail-main .update-item:last-child {
+    margin-bottom: 0;
+}
+
+.project-detail-main .update-item:hover {
+    border-color: var(--ap-border-strong);
+}
+
+.project-detail-main .updates-list {
+    max-height: 600px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.project-detail-main .updates-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.project-detail-main .updates-list::-webkit-scrollbar-thumb {
+    background: var(--ap-border-strong);
+    border-radius: 5px;
+}
+
+.project-detail-main .item-heading {
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 6px;
+    color: var(--ap-navy);
+}
+
+.project-detail-main .muted-text {
+    color: var(--ap-muted);
+    font-size: 11px;
+}
+
+/* =====================================================
+   STAGE TIMELINE
+===================================================== */
+
+.project-detail-main .stage-item {
+    padding: 0 0 22px 25px;
+    border-left: 2px solid var(--ap-border);
+    position: relative;
+    margin-left: 8px;
+}
+
+.project-detail-main .stage-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.project-detail-main .stage-dot {
+    position: absolute;
+    left: -8px;
+    top: 2px;
+    width: 14px;
+    height: 14px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--ap-pale);
+    box-shadow: 0 0 0 2px var(--ap-border);
+}
+
+.project-detail-main .stage-dot.completed {
+    background: var(--ap-success);
+    box-shadow: 0 0 0 2px #DDF1E9;
+}
+
+.project-detail-main .stage-dot.active {
+    background: var(--ap-blue);
+    box-shadow: 0 0 0 2px var(--ap-primary-soft);
+}
+
+.project-detail-main .stage-progress {
+    margin-top: 11px;
+}
+
+/* =====================================================
+   DOCUMENTS
+===================================================== */
+
+.project-detail-main .document-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border: 1px solid var(--ap-border);
+    border-radius: 5px;
+    padding: 13px;
+    margin-bottom: 10px;
+}
+
+.project-detail-main .document-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+.project-detail-main .document-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+    background: var(--ap-primary-soft);
+    color: var(--ap-blue);
+    font-size: 18px;
+}
+
+.project-detail-main .document-info h6 {
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+    color: var(--ap-navy);
+}
+
+.project-detail-main .document-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+/* =====================================================
+   EMPTY STATE
+===================================================== */
+
+.project-detail-main .empty-state {
+    padding: 25px 14px;
+    text-align: center;
+    background: var(--ap-surface-muted);
+    border: 1px dashed var(--ap-border-strong);
+    border-radius: 5px;
+    color: var(--ap-muted);
+}
+
+.project-detail-main .empty-state i {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 9px;
+    color: var(--ap-steel);
+}
+
+.project-detail-main .empty-state p {
+    margin: 0;
+    font-size: 12px;
+}
+
+/* =====================================================
+   INSIGHTS
+===================================================== */
+
+.project-detail-main .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.project-detail-main .insight-card {
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--ap-border);
+    border-radius: 5px;
+    background: #fff;
+}
+
+.project-detail-main .insight-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: var(--ap-primary-soft);
+    color: var(--ap-blue);
+    border-radius: 5px;
+    font-size: 16px;
+    margin-bottom: 13px;
+}
+
+.project-detail-main .insight-label {
+    font-size: 11px;
+    color: var(--ap-muted);
+    margin-bottom: 7px;
+}
+
+.project-detail-main .insight-value {
+    font-size: clamp(17px, 2vw, 23px);
+    font-weight: 800;
+    color: var(--ap-navy);
+    overflow-wrap: anywhere;
+}
+
+.project-detail-main .insight-note {
+    font-size: 10px;
+    color: var(--ap-muted-light);
+    margin-top: 6px;
+}
+
+.project-detail-main .financial-card {
+    border-top: 3px solid var(--ap-blue);
+}
+
+.project-detail-main .financial-card.paid {
+    border-top-color: var(--ap-success);
+}
+
+.project-detail-main .financial-card.balance {
+    border-top-color: var(--ap-warning);
+}
+
+/* =====================================================
+   CHARTS
+===================================================== */
+
+.project-detail-main .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.project-detail-main .chart-card {
+    min-width: 0;
+    border: 1px solid var(--ap-border);
+    background: #fff;
+    border-radius: 5px;
+    padding: 17px;
+}
+
+.project-detail-main .chart-card.full-width {
+    grid-column: 1 / -1;
+}
+
+.project-detail-main .chart-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.project-detail-main .chart-heading h6 {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ap-navy);
+    margin: 0;
+}
+
+.project-detail-main .chart-heading p {
+    font-size: 10px;
+    color: var(--ap-muted);
+    margin: 5px 0 0;
+}
+
+.project-detail-main .chart-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 230px;
+}
+
+.project-detail-main .chart-canvas-wrap.doughnut-wrap {
+    height: 245px;
+}
+
+.project-detail-main .chart-empty {
+    display: none;
+    min-height: 190px;
+    align-items: center;
+    justify-content: center;
+    color: var(--ap-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* =====================================================
+   INVOICE
+===================================================== */
+
+.project-detail-main .invoice-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--ap-border);
+}
+
+.project-detail-main .invoice-row:last-child {
+    border-bottom: 0;
+}
+
+.project-detail-main .invoice-heading {
+    color: var(--ap-muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.project-detail-main .invoice-cell {
+    font-size: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.project-detail-main .invoice-cell strong {
+    font-weight: 750;
+    color: var(--ap-navy);
+}
+
+.project-detail-main .invoice-status {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--ap-primary-soft);
+    color: var(--ap-blue);
+}
+
+.project-detail-main .invoice-status.paid {
+    background: #DDF1E9;
+    color: #216C53;
+}
+
+.project-detail-main .invoice-status.overdue {
+    background: #FCE9E7;
+    color: #A33D35;
+}
+
+.project-detail-main .invoice-status.partially_paid {
+    background: #FFF3DC;
+    color: #946719;
+}
+
+.project-detail-main .invoice-status.sent {
+    background: #E4EEF7;
+    color: #0A4174;
+}
+
+.project-detail-main .invoice-status.draft {
+    background: #EEF2F5;
+    color: #65798C;
+}
+
+.project-detail-main .invoice-status.cancelled {
+    background: #FCE9E7;
+    color: #A33D35;
+}
+
+/* =====================================================
+   2D / 3D WORKSPACE
+===================================================== */
+
 .project-detail-main .dual-viewer {
-    overflow: hidden; border: 1px solid #DDE3D9; border-radius: 8px; background: #fff;
+    overflow: hidden;
+    border: 1px solid var(--ap-border);
+    border-radius: 7px;
+    background: #fff;
 }
+
 .project-detail-main .dual-toolbar {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-    gap: 14px; padding: 16px 18px; border-bottom: 1px solid #E7EBE3; background: #FBFCF9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--ap-border);
+    background: var(--ap-surface-muted);
 }
-.project-detail-main .dual-toolbar-title { display: flex; align-items: center; gap: 9px; color: #303B32; font-size: 14px; font-weight: 800; }
-.project-detail-main .dual-toolbar-title i { color: var(--ap-olive); font-size: 17px; }
-.project-detail-main .dual-toolbar-subtitle { color: #858D83; font-size: 11px; margin: 4px 0 0 26px; }
-.project-detail-main .dual-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.project-detail-main .dual-toolbar-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ap-navy);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.project-detail-main .dual-toolbar-title i {
+    color: var(--ap-blue);
+    font-size: 17px;
+}
+
+.project-detail-main .dual-toolbar-subtitle {
+    color: var(--ap-muted);
+    font-size: 11px;
+    margin: 4px 0 0 26px;
+}
+
+.project-detail-main .dual-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .project-detail-main .dual-control,
 .project-detail-main .dual-pane-footer button {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-height: 34px; padding: 7px 10px; border: 1px solid #DDE3D9; border-radius: 5px;
-    background: #fff; color: #59634F; font-size: 11px; font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 1px solid var(--ap-border-strong);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ap-blue);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
 }
-.project-detail-main .dual-control.active { color: #fff; background: var(--ap-olive); border-color: var(--ap-olive); }
-.project-detail-main .dual-sync-status { color: #788176; font-size: 10px; }
-.project-detail-main .dual-pane-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
-.project-detail-main .dual-pane { min-width: 0; }
-.project-detail-main .dual-pane + .dual-pane { border-left: 1px solid #E5EAE2; }
+
+.project-detail-main .dual-control.active {
+    color: #fff;
+    background: var(--ap-blue);
+    border-color: var(--ap-blue);
+}
+
+.project-detail-main .dual-sync-status {
+    color: var(--ap-muted);
+    font-size: 10px;
+}
+
+.project-detail-main .dual-pane-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.project-detail-main .dual-pane {
+    min-width: 0;
+}
+
+.project-detail-main .dual-pane + .dual-pane {
+    border-left: 1px solid var(--ap-border);
+}
+
 .project-detail-main .dual-pane-heading {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    min-height: 48px; padding: 12px 15px; border-bottom: 1px solid #E8ECE5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--ap-border);
 }
+
 .project-detail-main .dual-pane-heading h3 {
-    display: flex; align-items: center; gap: 8px; margin: 0; color: #4A5548;
-    font-size: 10px; letter-spacing: .55px; font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--ap-navy);
+    font-size: 10px;
+    letter-spacing: .55px;
+    font-weight: 800;
 }
-.project-detail-main .dual-pane-heading h3 i { font-size: 14px; color: var(--ap-olive); }
-.project-detail-main .dual-pane-heading span { color: #899286; font-size: 10px; text-align: right; }
-.project-detail-main .dual-pane-content { padding: 10px; background: #F4F6F1; }
+
+.project-detail-main .dual-pane-heading h3 i {
+    font-size: 14px;
+    color: var(--ap-blue);
+}
+
+.project-detail-main .dual-pane-heading span {
+    color: var(--ap-muted);
+    font-size: 10px;
+    text-align: right;
+}
+
+.project-detail-main .dual-pane-content {
+    padding: 10px;
+    background: var(--ap-background);
+}
+
 .project-detail-main .drawing-viewport,
 .project-detail-main .dual-model-viewport {
-    position: relative; width: 100%; height: 430px; overflow: hidden;
-    border: 1px solid #DDE3D9; border-radius: 5px; background: #E9EDE6;
+    position: relative;
+    width: 100%;
+    height: 430px;
+    overflow: hidden;
+    border: 1px solid var(--ap-border);
+    border-radius: 4px;
+    background: #E9F0F5;
 }
-.project-detail-main .drawing-viewport {
-    background-color: #F1F3EF;
-    background-image: linear-gradient(rgba(110,125,105,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(110,125,105,.08) 1px, transparent 1px);
-    background-size: 22px 22px;
-    cursor: grab; touch-action: none;
-}
-.project-detail-main .drawing-viewport.is-dragging { cursor: grabbing; }
-.project-detail-main .drawing-stage {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    transform-origin: center center; will-change: transform;
-}
-.project-detail-main .drawing-stage img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; pointer-events: none; }
-.project-detail-main .drawing-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
-.project-detail-main .drawing-fallback { padding: 24px; text-align: center; color: #657060; font-size: 12px; }
-.project-detail-main .dual-model-viewport { background: #202A26; }
-.project-detail-main .dual-model-viewport canvas { display: block; width: 100%; height: 100%; }
-.project-detail-main .viewer-empty {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 8px; padding: 20px;
-    color: #778173; text-align: center; pointer-events: none;
-}
-.project-detail-main .dual-model-viewport .viewer-empty { color: #D4DDD3; }
-.project-detail-main .viewer-empty i { font-size: 30px; opacity: .8; }
-.project-detail-main .viewer-empty strong { font-size: 12px; }
-.project-detail-main .viewer-empty span { font-size: 11px; opacity: .8; }
-.project-detail-main .dual-pane-footer {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-    gap: 10px; padding: 10px 13px; border-top: 1px solid #E8ECE5;
-}
-.project-detail-main .dual-pane-footer small { color: #7D8779; font-size: 10px; }
-.project-detail-main .dual-pane-footer button { min-height: 30px; padding: 5px 9px; }
-.project-detail-main .dual-file-selectors {
-    display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 13px 13px;
-    border-top: 1px solid #EEF0EB; min-height: 48px;
-}
-.project-detail-main .dual-file-option {
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    padding: 7px 10px; border: 1px solid #DDE3D9; border-radius: 5px;
-    background: #fff; color: #65705F; font-size: 10px; font-weight: 650;
-}
-.project-detail-main .dual-file-option.active { background: #EEF0E9; border-color: #87927B; color: #46513F; }
-.project-detail-main .dual-no-files { color: #8A9386; font-size: 11px; padding: 5px 0; }
-.project-detail-main .dual-viewer:fullscreen { width: 100vw; height: 100vh; overflow: auto; background: #fff; }
-.project-detail-main .dual-viewer:fullscreen .drawing-viewport,
-.project-detail-main .dual-viewer:fullscreen .dual-model-viewport { height: calc(100vh - 250px); min-height: 300px; }
-.project-detail-main .content-section { scroll-margin-top: 24px; }
 
-@media (max-width: 1100px) {
-    .project-detail-main .project-split-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
-    .project-detail-main .drawing-viewport, .project-detail-main .dual-model-viewport { height: 360px; }
+.project-detail-main .drawing-viewport {
+    background-color: #F2F6FA;
+    background-image:
+        linear-gradient(rgba(73, 118, 159, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(73, 118, 159, .08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    cursor: grab;
+    touch-action: none;
 }
-@media (max-width: 760px) {
+
+.project-detail-main .drawing-viewport.is-dragging {
+    cursor: grabbing;
+}
+
+.project-detail-main .drawing-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.project-detail-main .drawing-stage img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+}
+
+.project-detail-main .drawing-stage iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+}
+
+.project-detail-main .drawing-fallback {
+    padding: 24px;
+    text-align: center;
+    color: var(--ap-muted);
+    font-size: 12px;
+}
+
+.project-detail-main .dual-model-viewport {
+    background: #202A36;
+}
+
+.project-detail-main .dual-model-viewport canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.project-detail-main .viewer-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    color: var(--ap-muted);
+    text-align: center;
+    pointer-events: none;
+}
+
+.project-detail-main .dual-model-viewport .viewer-empty {
+    color: #D4E1EC;
+}
+
+.project-detail-main .viewer-empty i {
+    font-size: 30px;
+    opacity: .8;
+}
+
+.project-detail-main .viewer-empty strong {
+    font-size: 12px;
+}
+
+.project-detail-main .viewer-empty span {
+    font-size: 11px;
+    opacity: .8;
+}
+
+.project-detail-main .dual-pane-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 13px;
+    border-top: 1px solid var(--ap-border);
+}
+
+.project-detail-main .dual-pane-footer small {
+    color: var(--ap-muted);
+    font-size: 10px;
+}
+
+.project-detail-main .dual-pane-footer button {
+    min-height: 30px;
+    padding: 5px 9px;
+}
+
+.project-detail-main .dual-file-selectors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px 13px 13px;
+    border-top: 1px solid var(--ap-border);
+    min-height: 48px;
+}
+
+.project-detail-main .dual-file-option {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 7px 10px;
+    border: 1px solid var(--ap-border-strong);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ap-muted);
+    font-size: 10px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.project-detail-main .dual-file-option:hover,
+.project-detail-main .dual-file-option.active {
+    background: var(--ap-primary-soft);
+    border-color: var(--ap-steel);
+    color: var(--ap-blue);
+}
+
+.project-detail-main .dual-no-files {
+    color: var(--ap-muted);
+    font-size: 11px;
+    padding: 5px 0;
+}
+
+.project-detail-main .dual-viewer:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    overflow: auto;
+    background: #fff;
+}
+
+.project-detail-main .dual-viewer:fullscreen .drawing-viewport,
+.project-detail-main .dual-viewer:fullscreen .dual-model-viewport {
+    height: calc(100vh - 250px);
+    min-height: 300px;
+}
+
+.project-detail-main .page-footer {
+    text-align: center;
+    color: var(--ap-muted-light);
+    font-size: 11px;
+    padding: 12px 0;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media(max-width: 1100px) {
+    .project-detail-main .project-split-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .project-detail-main .drawing-viewport,
+    .project-detail-main .dual-model-viewport {
+        height: 360px;
+    }
+
+    .project-detail-main .insights-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .project-detail-main .project-section-nav {
+        max-width: calc(100vw - 110px);
+    }
+}
+
+@media(max-width: 760px) {
     .project-detail-main .project-split-grid,
     .project-detail-main .project-split-secondary,
-    .project-detail-main .dual-pane-grid { grid-template-columns: minmax(0,1fr); }
-    .project-detail-main .dual-pane + .dual-pane { border-left: 0; border-top: 1px solid #E5EAE2; }
-    .project-detail-main .dual-toolbar { align-items: flex-start; }
-    .project-detail-main .dual-toolbar-actions { width: 100%; }
-    .project-detail-main .dual-sync-status { flex: 1; }
-    .project-detail-main .drawing-viewport, .project-detail-main .dual-model-viewport { height: 350px; }
+    .project-detail-main .dual-pane-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .project-detail-main .dual-pane + .dual-pane {
+        border-left: 0;
+        border-top: 1px solid var(--ap-border);
+    }
+
+    .project-detail-main .dual-toolbar {
+        align-items: flex-start;
+    }
+
+    .project-detail-main .dual-toolbar-actions {
+        width: 100%;
+    }
+
+    .project-detail-main .dual-sync-status {
+        flex: 1;
+    }
+
+    .project-detail-main .drawing-viewport,
+    .project-detail-main .dual-model-viewport {
+        height: 350px;
+    }
+
+    .project-detail-main .invoice-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .project-detail-main .invoice-heading {
+        display: none;
+    }
+
+    .project-detail-main .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-detail-main .chart-card.full-width {
+        grid-column: auto;
+    }
+
+    .project-detail-main .project-section-nav {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        transform: none;
+        max-width: none;
+        width: auto;
+        justify-content: flex-start;
+    }
+
+    .project-detail-main .project-floating-chat {
+        right: 16px;
+        bottom: 82px;
+    }
+
+    .project-detail-main {
+        padding-bottom: 125px;
+    }
 }
-@media (max-width: 600px) {
-    .project-detail-main .topbar { gap: 14px; }
-    .project-detail-main .topbar-actions { width: 100%; }
-    .project-detail-main .topbar-actions .btn { flex: 1; }
-    .project-detail-main .project-card .card-body { padding: 17px; }
-    .project-detail-main .summary-grid { grid-template-columns: 1fr; gap: 9px; }
-    .project-detail-main .summary-box { padding: 13px; }
-    .project-detail-main .document-actions { width: 100%; }
-    .project-detail-main .media-image, .project-detail-main .media-video { height: 200px; }
-    .project-detail-main .dual-toolbar { padding: 13px; }
-    .project-detail-main .dual-pane-content { padding: 7px; }
-    .project-detail-main .drawing-viewport, .project-detail-main .dual-model-viewport { height: 300px; }
+
+@media(max-width: 600px) {
+    .project-detail-main .topbar {
+        gap: 14px;
+    }
+
+    .project-detail-main .topbar-actions {
+        width: 100%;
+    }
+
+    .project-detail-main .topbar-actions .btn {
+        flex: 1;
+    }
+
+    .project-detail-main .project-card .card-body {
+        padding: 17px;
+    }
+
+    .project-detail-main .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .project-detail-main .summary-box {
+        padding: 13px;
+    }
+
+    .project-detail-main .document-actions {
+        width: 100%;
+    }
+
+    .project-detail-main .dual-toolbar {
+        padding: 13px;
+    }
+
+    .project-detail-main .dual-pane-content {
+        padding: 7px;
+    }
+
+    .project-detail-main .drawing-viewport,
+    .project-detail-main .dual-model-viewport {
+        height: 300px;
+    }
+
+    .project-detail-main .insights-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .project-detail-main .insight-card {
+        padding: 12px;
+    }
+
+    .project-detail-main .insight-value {
+        font-size: 17px;
+    }
+
+    .project-detail-main .chart-canvas-wrap {
+        height: 210px;
+    }
+
+    .project-detail-main .chart-canvas-wrap.doughnut-wrap {
+        height: 220px;
+    }
+
+    .project-detail-main .project-section-nav a {
+        padding: 9px 10px;
+        font-size: 10px;
+    }
+
+    .project-detail-main .project-floating-chat {
+        min-height: 44px;
+        padding: 0 15px;
+        font-size: 11px;
+    }
 }
 </style>
 
+
 <div class="project-detail-main">
 
-<!-- PAGE HEADER -->
-
+    <!-- PAGE HEADER -->
     <header class="topbar">
-
         <div>
-
             <div class="breadcrumb-text">
-
                 <i class="bi bi-grid"></i>
-
                 Client Portal
-
                 <i class="bi bi-chevron-right"></i>
-
                 Project Details
-
             </div>
 
             <h1 class="page-title">{{ project.name }}</h1>
 
             <div class="page-subtitle">
-
                 <i class="bi bi-geo-alt me-1"></i>
-
                 {{ project.location|default:"Location not specified" }}
-
                 <span class="mx-2">•</span>
-
                 Project Code: {{ project.project_code }}
-
             </div>
-
         </div>
 
         <div class="topbar-actions">
-
-            <a href="{% url 'client_project_messages' project.id %}"
-
-               class="btn btn-primary">
-
-                <i class="bi bi-chat-dots me-1"></i>
-
-                Project Chat
-
-            </a>
-
             <a href="{% url 'client_dashboard' %}"
-
-               class="btn btn-outline-secondary bg-white">
-
-                <i class="bi bi-arrow-left me-1"></i>
-
-                Dashboard
-
+               class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
             </a>
-
         </div>
-
     </header>
 
+
+    <!-- FLOATING SECTION NAVIGATION -->
     <nav class="project-section-nav" aria-label="Project sections">
-
         <a href="#projectOverview"><i class="bi bi-house-door"></i><span>Overview</span></a>
-
+        <a href="#projectInsights"><i class="bi bi-bar-chart"></i><span>Insights</span></a>
+        <a href="#financialOverview"><i class="bi bi-wallet2"></i><span>Financials</span></a>
         <a href="#progressUpdates"><i class="bi bi-activity"></i><span>Updates</span></a>
-
         <a href="#projectStages"><i class="bi bi-diagram-3"></i><span>Stages</span></a>
-
         <a href="#floorPlans"><i class="bi bi-rulers"></i><span>Floor plans</span></a>
-
         <a href="#projectDocuments"><i class="bi bi-folder2-open"></i><span>Documents</span></a>
-
         <a href="#threeDModels"><i class="bi bi-box"></i><span>3D model</span></a>
-
         <a href="{% url 'client_project_media_gallery' project.id %}">
-            <i class="bi bi-images"></i>
-            <span>Site media</span>
+            <i class="bi bi-images"></i><span>Site media</span>
         </a>
-
     </nav>
 
-<div class="project-split-grid project-split-overview">
 
-<!-- PROJECT OVERVIEW -->
+    <!-- FLOATING CHAT BUTTON -->
+    <a href="{% url 'client_project_messages' project.id %}"
+       class="project-floating-chat"
+       aria-label="Open project chat">
+        <i class="bi bi-chat-dots-fill"></i>
+        <span>Project Chat</span>
+    </a>
 
-    <section class="project-card content-section"
 
-             id="projectOverview">
+    <!-- PROJECT OVERVIEW + RECENT UPDATES -->
+    <div class="project-split-grid">
 
-        <div class="card-body project-hero">
-
-            <div class="section-heading">
-
-                <div>
-
-                    <div class="project-code">
-
-                        <i class="bi bi-folder2"></i>
-
-                        {{ project.project_code }}
-
-                    </div>
-
-                    <h2 class="section-title fs-4">
-
-                        Project Overview
-
-                    </h2>
-
-                    {% if project.description %}
-
-                        <p class="text-secondary mt-2 mb-0"
-
-                           style="line-height: 1.8;">
-
-                            {{ project.description }}
-
-                        </p>
-
-                    {% else %}
-
-                        <p class="text-secondary mt-2 mb-0">
-
-                            Track your project progress and shared resources.
-
-                        </p>
-
-                    {% endif %}
-
-                </div>
-
-                <div>
-
-                    {% if project.status == 'planning' %}
-
-                        <span class="status-badge status-planning">
-
-                            <i class="bi bi-calendar3"></i> Planning
-
-                        </span>
-
-                    {% elif project.status == 'ongoing' %}
-
-                        <span class="status-badge status-ongoing">
-
-                            <i class="bi bi-arrow-repeat"></i> Ongoing
-
-                        </span>
-
-                    {% elif project.status == 'on_hold' %}
-
-                        <span class="status-badge status-on-hold">
-
-                            <i class="bi bi-pause-circle"></i> On Hold
-
-                        </span>
-
-                    {% elif project.status == 'completed' %}
-
-                        <span class="status-badge status-completed">
-
-                            <i class="bi bi-check-circle"></i> Completed
-
-                        </span>
-
-                    {% elif project.status == 'cancelled' %}
-
-                        <span class="status-badge status-cancelled">
-
-                            <i class="bi bi-x-circle"></i> Cancelled
-
-                        </span>
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-            <div class="summary-grid">
-
-                <div class="summary-box">
-
-                    <span class="summary-icon">
-
-                        <i class="bi bi-geo-alt"></i>
-
-                    </span>
-
-                    <span class="summary-label">Project Location</span>
-
-                    <div class="summary-value">
-
-                        {{ project.location|default:"Not specified" }}
-
-                    </div>
-
-                </div>
-
-                <div class="summary-box">
-
-                    <span class="summary-icon">
-
-                        <i class="bi bi-calendar-check"></i>
-
-                    </span>
-
-                    <span class="summary-label">Start Date</span>
-
-                    <div class="summary-value">
-
-                        {% if project.start_date %}
-
-                            {{ project.start_date|date:"d M Y" }}
-
-                        {% else %}
-
-                            Not specified
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-                <div class="summary-box">
-
-                    <span class="summary-icon">
-
-                        <i class="bi bi-flag"></i>
-
-                    </span>
-
-                    <span class="summary-label">Expected Completion</span>
-
-                    <div class="summary-value">
-
-                        {% if project.expected_end_date %}
-
-                            {{ project.expected_end_date|date:"d M Y" }}
-
-                        {% else %}
-
-                            Not specified
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="overall-progress">
-
-                <div class="d-flex justify-content-between align-items-center mb-3 gap-3">
-
+        <section class="project-card content-section" id="projectOverview">
+            <div class="card-body">
+                <div class="section-heading">
                     <div>
-
-                        <div class="progress-label">
-
-                            Overall Project Progress
-
+                        <div class="project-code">
+                            <i class="bi bi-folder2"></i> {{ project.project_code }}
                         </div>
 
-                        <small class="text-secondary">
+                        <h2 class="section-title fs-4">Project Overview</h2>
 
-                            Current completion status
-
-                        </small>
-
+                        {% if project.description %}
+                            <p class="text-secondary mt-2 mb-0" style="line-height:1.8;">
+                                {{ project.description }}
+                            </p>
+                        {% else %}
+                            <p class="text-secondary mt-2 mb-0">
+                                Track your project progress and shared resources.
+                            </p>
+                        {% endif %}
                     </div>
 
-                    <div class="progress-percent">
-
-                        {{ project.progress }}%
-
+                    <div>
+                        {% if project.status == 'planning' %}
+                            <span class="status-badge status-planning"><i class="bi bi-calendar3"></i> Planning</span>
+                        {% elif project.status == 'ongoing' %}
+                            <span class="status-badge status-ongoing"><i class="bi bi-arrow-repeat"></i> Ongoing</span>
+                        {% elif project.status == 'on_hold' %}
+                            <span class="status-badge status-on-hold"><i class="bi bi-pause-circle"></i> On Hold</span>
+                        {% elif project.status == 'completed' %}
+                            <span class="status-badge status-completed"><i class="bi bi-check-circle"></i> Completed</span>
+                        {% elif project.status == 'cancelled' %}
+                            <span class="status-badge status-cancelled"><i class="bi bi-x-circle"></i> Cancelled</span>
+                        {% endif %}
                     </div>
-
                 </div>
 
-                <div class="progress">
-
-                    <div class="progress-bar"
-
-                         role="progressbar"
-
-                         data-progress="{{ project.progress }}"
-
-                         aria-valuenow="{{ project.progress }}"
-
-                         aria-valuemin="0"
-
-                         aria-valuemax="100">
-
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <span class="summary-icon"><i class="bi bi-geo-alt"></i></span>
+                        <span class="summary-label">Project Location</span>
+                        <div class="summary-value">{{ project.location|default:"Not specified" }}</div>
                     </div>
 
+                    <div class="summary-box">
+                        <span class="summary-icon"><i class="bi bi-calendar-check"></i></span>
+                        <span class="summary-label">Start Date</span>
+                        <div class="summary-value">
+                            {% if project.start_date %}
+                                {{ project.start_date|date:"d M Y" }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="summary-box">
+                        <span class="summary-icon"><i class="bi bi-flag"></i></span>
+                        <span class="summary-label">Expected Completion</span>
+                        <div class="summary-value">
+                            {% if project.expected_end_date %}
+                                {{ project.expected_end_date|date:"d M Y" }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
 
+                <div class="overall-progress">
+                    <div class="d-flex justify-content-between align-items-center mb-3 gap-3">
+                        <div>
+                            <div class="progress-label">Overall Project Progress</div>
+                            <small class="text-secondary">Current completion status</small>
+                        </div>
+                        <div class="progress-percent">{{ project.progress }}%</div>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             data-progress="{{ project.progress }}"
+                             aria-valuenow="{{ project.progress }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'client_project_history' %}?project={{ project.id }}"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-clock-history me-1"></i> View Stage History
+                    </a>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- RECENT PROGRESS UPDATES -->
+        <section class="project-card content-section" id="progressUpdates">
+            <div class="card-body">
+                <div class="section-heading">
+                    <div>
+                        <h5 class="section-title">Recent Progress Updates</h5>
+                        <p class="section-subtitle mb-0">Latest updates from your project team</p>
+                    </div>
+                    <i class="bi bi-graph-up-arrow fs-4" style="color:#0A4174;"></i>
+                </div>
+
+                <div class="updates-list">
+                    {% for update in progress_updates %}
+                        {% if forloop.counter <= 4 %}
+                            <div class="update-item">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <h6 class="item-heading">{{ update.stage.name }}</h6>
+                                        <span class="muted-text">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            {{ update.update_date|date:"d M Y" }}
+                                        </span>
+                                    </div>
+
+                                    <span class="status-badge status-planning">{{ update.progress }}%</span>
+                                </div>
+
+                                <div class="progress mt-3">
+                                    <div class="progress-bar"
+                                         data-progress="{{ update.progress }}"
+                                         role="progressbar"
+                                         aria-valuenow="{{ update.progress }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"></div>
+                                </div>
+
+                                {% if update.remarks %}
+                                    <p class="mt-3 mb-0 text-secondary" style="line-height:1.7;font-size:12px;">
+                                        {{ update.remarks }}
+                                    </p>
+                                {% endif %}
+
+                                {% if update.updated_by %}
+                                    <div class="muted-text mt-3">
+                                        <i class="bi bi-person me-1"></i>
+                                        Updated by: {{ update.updated_by.username }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% empty %}
+                        <div class="empty-state">
+                            <i class="bi bi-graph-up"></i>
+                            <p>No progress updates are currently available.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+
+    <!-- PROJECT INSIGHTS -->
+    <section class="project-card content-section" id="projectInsights">
+        <div class="card-body">
+            <div class="section-heading">
+                <div>
+                    <h5 class="section-title">Project Insights</h5>
+                    <p class="section-subtitle">
+                        A quick overview of your project's stage completion.
+                    </p>
+                </div>
+                <i class="bi bi-bar-chart-line fs-4" style="color:#0A4174;"></i>
+            </div>
+
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-icon"><i class="bi bi-diagram-3"></i></div>
+                    <div class="insight-label">Total Stages</div>
+                    <div class="insight-value">{{ total_stages }}</div>
+                    <div class="insight-note">Client-visible stages</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"><i class="bi bi-check-circle"></i></div>
+                    <div class="insight-label">Completed Stages</div>
+                    <div class="insight-value">{{ completed_stages }}</div>
+                    <div class="insight-note">Successfully completed</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"><i class="bi bi-hourglass-split"></i></div>
+                    <div class="insight-label">Remaining Stages</div>
+                    <div class="insight-value">{{ remaining_stages }}</div>
+                    <div class="insight-note">Not yet completed</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"><i class="bi bi-speedometer2"></i></div>
+                    <div class="insight-label">Stage Completion</div>
+                    <div class="insight-value">{{ stage_completion_percentage }}%</div>
+                    <div class="insight-note">Based on completed stages</div>
+                </div>
             </div>
 
             <div class="mt-4">
-
-                <a href="{% url 'client_project_history' %}?project={{ project.id }}"
-
-                   class="btn btn-outline-primary">
-
-                    <i class="bi bi-clock-history me-1"></i>
-
-                    View Stage History
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <!-- PROGRESS UPDATES -->
-
-    <section class="project-card content-section"
-
-             id="progressUpdates">
-
-        <div class="card-body">
-
-            <div class="section-heading">
-
-                <div>
-
-                    <h5 class="section-title">Progress Updates</h5>
-
-                    <p class="section-subtitle">
-
-                        Recent updates from your project team
-
-                    </p>
-
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="progress-label">Average Stage Progress</span>
+                    <strong style="color:#0A4174;">{{ stage_progress_average }}%</strong>
                 </div>
 
-                <i class="bi bi-graph-up-arrow fs-4 text-primary"></i>
-
+                <div class="progress">
+                    <div class="progress-bar"
+                         data-progress="{{ stage_progress_average }}"
+                         role="progressbar"
+                         aria-valuenow="{{ stage_progress_average }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100"></div>
+                </div>
             </div>
 
-            {% for update in progress_updates %}
 
-                <div class="update-item">
+            <!-- PROJECT CHARTS -->
+            <div class="charts-grid">
 
-                    <div class="d-flex justify-content-between align-items-start gap-3">
-
+                <div class="chart-card full-width">
+                    <div class="chart-heading">
                         <div>
-
-                            <h6 class="item-heading">
-
-                                {{ update.stage.name }}
-
-                            </h6>
-
-                            <span class="muted-text">
-
-                                <i class="bi bi-calendar3 me-1"></i>
-
-                                {{ update.update_date|date:"d M Y" }}
-
-                            </span>
-
+                            <h6>Stage Progress</h6>
+                            <p>Progress percentage of each shared project stage</p>
                         </div>
-
-                        <span class="status-badge status-planning">
-
-                            {{ update.progress }}%
-
-                        </span>
-
+                        <i class="bi bi-bar-chart-fill" style="color:#0A4174;"></i>
                     </div>
 
-                    <div class="progress mt-3">
-
-                        <div class="progress-bar"
-
-                             data-progress="{{ update.progress }}"
-
-                             role="progressbar"
-
-                             aria-valuenow="{{ update.progress }}"
-
-                             aria-valuemin="0"
-
-                             aria-valuemax="100">
-
-                        </div>
-
+                    <div class="chart-canvas-wrap">
+                        <canvas id="stageProgressChart"></canvas>
                     </div>
-
-                    {% if update.remarks %}
-
-                        <p class="mt-3 mb-0 text-secondary"
-
-                           style="line-height: 1.7;">
-
-                            {{ update.remarks }}
-
-                        </p>
-
-                    {% endif %}
-
-                    {% if update.updated_by %}
-
-                        <div class="muted-text mt-3">
-
-                            <i class="bi bi-person me-1"></i>
-
-                            Updated by: {{ update.updated_by.username }}
-
-                        </div>
-
-                    {% endif %}
-
+                    <div class="chart-empty" id="stageProgressEmpty">
+                        No stage progress data available.
+                    </div>
                 </div>
 
-            {% empty %}
 
-                <div class="empty-state">
-
-                    <i class="bi bi-graph-up"></i>
-
-                    <p>No progress updates are currently available.</p>
-
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-    </section>
-
-
-</div>
-
-<div class="project-split-grid project-split-secondary">
-
-<!-- PROJECT STAGES -->
-
-    <section class="project-card content-section"
-
-             id="projectStages">
-
-        <div class="card-body">
-
-            <div class="section-heading">
-
-                <div>
-
-                    <h5 class="section-title">Project Stages</h5>
-
-                    <p class="section-subtitle">
-
-                        Follow the progress of each construction stage
-
-                    </p>
-
-                </div>
-
-                <i class="bi bi-diagram-3 fs-4 text-primary"></i>
-
-            </div>
-
-            {% for stage in stages %}
-
-                <div class="stage-item">
-
-                    {% if stage.status == 'completed' %}
-
-                        <span class="stage-dot completed"></span>
-
-                    {% elif stage.status == 'in_progress' or stage.status == 'ongoing' %}
-
-                        <span class="stage-dot active"></span>
-
-                    {% else %}
-
-                        <span class="stage-dot"></span>
-
-                    {% endif %}
-
-                    <div class="d-flex justify-content-between align-items-start gap-3">
-
+                <div class="chart-card">
+                    <div class="chart-heading">
                         <div>
-
-                            <h6 class="item-heading">
-
-                                {{ stage.order }}. {{ stage.name }}
-
-                            </h6>
-
-                            <span class="muted-text">
-
-                                {{ stage.get_status_display }}
-
-                            </span>
-
+                            <h6>Stage Status Distribution</h6>
+                            <p>Current status of your project stages</p>
                         </div>
-
-                        <strong>{{ stage.progress }}%</strong>
-
+                        <i class="bi bi-pie-chart-fill" style="color:#0A4174;"></i>
                     </div>
 
-                    <div class="progress stage-progress">
+                    <div class="chart-canvas-wrap doughnut-wrap">
+                        <canvas id="stageStatusChart"></canvas>
+                    </div>
+                    <div class="chart-empty" id="stageStatusEmpty">
+                        No stage status data available.
+                    </div>
+                </div>
 
-                        <div class="progress-bar"
 
-                             data-progress="{{ stage.progress }}"
-
-                             role="progressbar"
-
-                             aria-valuenow="{{ stage.progress }}"
-
-                             aria-valuemin="0"
-
-                             aria-valuemax="100">
-
+                <div class="chart-card">
+                    <div class="chart-heading">
+                        <div>
+                            <h6>Payment Overview</h6>
+                            <p>Paid amount compared with outstanding balance</p>
                         </div>
-
+                        <i class="bi bi-wallet2" style="color:#0A4174;"></i>
                     </div>
 
-                    {% if stage.description %}
-
-                        <p class="text-secondary mt-3 mb-0"
-
-                           style="line-height: 1.7;">
-
-                            {{ stage.description }}
-
-                        </p>
-
-                    {% endif %}
-
+                    <div class="chart-canvas-wrap doughnut-wrap">
+                        <canvas id="financialChart"></canvas>
+                    </div>
+                    <div class="chart-empty" id="financialChartEmpty">
+                        No invoice information available.
+                    </div>
                 </div>
-
-            {% empty %}
-
-                <div class="empty-state">
-
-                    <i class="bi bi-diagram-3"></i>
-
-                    <p>No project stages are available yet.</p>
-
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-    </section>
-
-    <!-- PROJECT DOCUMENTS -->
-
-    <section class="project-card content-section"
-
-             id="projectDocuments">
-
-        <div class="card-body">
-
-            <div class="section-heading">
-
-                <div>
-
-                    <h5 class="section-title">Project Documents</h5>
-
-                    <p class="section-subtitle">
-
-                        Access documents shared with you by the project team
-
-                    </p>
-
-                </div>
-
-                <i class="bi bi-folder2-open fs-4 text-primary"></i>
-
             </div>
 
-            {% for document in documents %}
 
-                {% if document.document_type != 'floor_plan' and document.document_type != 'elevation' %}
+            <!-- HIDDEN STAGE DATA -->
+            <div id="stageChartData" class="d-none">
+                {% for stage in stages %}
+                    <span class="stage-chart-data"
+                          data-name="{{ stage.name }}"
+                          data-progress="{{ stage.progress }}"
+                          data-status="{{ stage.status }}">
+                    </span>
+                {% endfor %}
+            </div>
 
-                    <div class="document-item">
 
-                        <div class="document-info">
+            <!-- FINANCIAL CHART VALUES -->
+            <div id="financialChartData"
+                 class="d-none"
+                 data-paid="{{ total_paid|default:0 }}"
+                 data-balance="{{ total_balance|default:0 }}"
+                 data-invoiced="{{ total_invoiced|default:0 }}">
+            </div>
+        </div>
+    </section>
 
-                            <div class="document-icon">
 
-                                <i class="bi bi-file-earmark-text"></i>
+    <!-- FINANCIAL OVERVIEW -->
+    <section class="project-card content-section" id="financialOverview">
+        <div class="card-body">
+            <div class="section-heading">
+                <div>
+                    <h5 class="section-title">Financial Overview</h5>
+                    <p class="section-subtitle">
+                        Invoice and payment summary for this project.
+                    </p>
+                </div>
+                <i class="bi bi-wallet2 fs-4" style="color:#0A4174;"></i>
+            </div>
 
+            <div class="insights-grid">
+                <div class="insight-card financial-card">
+                    <div class="insight-icon"><i class="bi bi-receipt"></i></div>
+                    <div class="insight-label">Total Invoiced</div>
+                    <div class="insight-value">₹{{ total_invoiced|floatformat:2 }}</div>
+                    <div class="insight-note">{{ total_invoice_count }} invoice(s)</div>
+                </div>
+
+                <div class="insight-card financial-card paid">
+                    <div class="insight-icon"><i class="bi bi-check2-circle"></i></div>
+                    <div class="insight-label">Amount Paid</div>
+                    <div class="insight-value">₹{{ total_paid|floatformat:2 }}</div>
+                    <div class="insight-note">{{ paid_invoice_count }} fully paid invoice(s)</div>
+                </div>
+
+                <div class="insight-card financial-card balance">
+                    <div class="insight-icon"><i class="bi bi-hourglass"></i></div>
+                    <div class="insight-label">Outstanding Balance</div>
+                    <div class="insight-value">₹{{ total_balance|floatformat:2 }}</div>
+                    <div class="insight-note">{{ unpaid_invoice_count }} unpaid / partially paid invoice(s)</div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon"><i class="bi bi-file-earmark-text"></i></div>
+                    <div class="insight-label">Total Invoices</div>
+                    <div class="insight-value">{{ total_invoice_count }}</div>
+                    <div class="insight-note">Excluding cancelled invoices</div>
+                </div>
+            </div>
+
+
+            <div class="mt-4">
+                <div class="section-heading mb-3">
+                    <div>
+                        <h6 class="item-heading mb-1">Invoice Details</h6>
+                        <p class="muted-text mb-0">Invoices associated with this project</p>
+                    </div>
+
+                    <a href="{% url 'client_invoices' %}?project={{ project.id }}"
+                       class="btn btn-outline-primary">
+                        View All Invoices <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                {% if invoices %}
+                    <div class="invoice-row invoice-heading">
+                        <div>Invoice</div>
+                        <div>Date</div>
+                        <div>Total Amount</div>
+                        <div>Balance</div>
+                        <div>Status</div>
+                    </div>
+
+                    {% for invoice in invoices %}
+                        <div class="invoice-row">
+                            <div class="invoice-cell">
+                                <strong>{{ invoice.invoice_number }}</strong>
                             </div>
 
-                            <div>
-
-                                <h6 class="mb-1">{{ document.title }}</h6>
-
-                                <span class="muted-text">
-
-                                    {{ document.get_document_type_display }}
-
-                                    &nbsp;·&nbsp;
-
-                                    {{ document.created_at|date:"d M Y" }}
-
-                                </span>
-
-                                {% if document.description %}
-
-                                    <p class="text-secondary small mt-2 mb-0">
-
-                                        {{ document.description }}
-
-                                    </p>
-
+                            <div class="invoice-cell">
+                                {% if invoice.invoice_date %}
+                                    {{ invoice.invoice_date|date:"d M Y" }}
+                                {% else %}
+                                    —
                                 {% endif %}
-
                             </div>
 
+                            <div class="invoice-cell">
+                                ₹{{ invoice.total_amount|floatformat:2 }}
+                                <div class="muted-text">
+                                    Paid: ₹{{ invoice.amount_paid|floatformat:2 }}
+                                </div>
+                            </div>
+
+                            <div class="invoice-cell">
+                                <strong>₹{{ invoice.balance_due|floatformat:2 }}</strong>
+                            </div>
+
+                            <div class="invoice-cell">
+                                <span class="invoice-status {{ invoice.status }}">
+                                    {{ invoice.get_status_display }}
+                                </span>
+                            </div>
                         </div>
-
-                        <div class="document-actions">
-
-                            <a href="{{ document.file.url }}"
-
-                               target="_blank"
-
-                               rel="noopener noreferrer"
-
-                               class="btn btn-outline-primary">
-
-                                <i class="bi bi-eye me-1"></i> View
-
-                            </a>
-
-                            <a href="{{ document.file.url }}"
-
-                               download
-
-                               class="btn btn-primary">
-
-                                <i class="bi bi-download me-1"></i> Download
-
-                            </a>
-
-                        </div>
-
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-receipt"></i>
+                        <p>No invoices are currently available for this project.</p>
                     </div>
-
                 {% endif %}
-
-            {% empty %}
-
-                <div class="empty-state">
-
-                    <i class="bi bi-folder2-open"></i>
-
-                    <p>No project documents are currently available.</p>
-
-                </div>
-
-            {% endfor %}
-
+            </div>
         </div>
-
     </section>
 
 
-</div>
+    <!-- PROJECT STAGES + DOCUMENTS -->
+    <div class="project-split-grid project-split-secondary">
+
+        <section class="project-card content-section" id="projectStages">
+            <div class="card-body">
+                <div class="section-heading">
+                    <div>
+                        <h5 class="section-title">Project Stages</h5>
+                        <p class="section-subtitle">
+                            Follow the progress of each construction stage
+                        </p>
+                    </div>
+                    <i class="bi bi-diagram-3 fs-4" style="color:#0A4174;"></i>
+                </div>
+
+                {% for stage in stages %}
+                    <div class="stage-item">
+                        {% if stage.status == 'completed' %}
+                            <span class="stage-dot completed"></span>
+                        {% elif stage.status == 'in_progress' %}
+                            <span class="stage-dot active"></span>
+                        {% else %}
+                            <span class="stage-dot"></span>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <h6 class="item-heading">{{ stage.order }}. {{ stage.name }}</h6>
+                                <span class="muted-text">{{ stage.get_status_display }}</span>
+                            </div>
+                            <strong>{{ stage.progress }}%</strong>
+                        </div>
+
+                        <div class="progress stage-progress">
+                            <div class="progress-bar"
+                                 data-progress="{{ stage.progress }}"
+                                 role="progressbar"
+                                 aria-valuenow="{{ stage.progress }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"></div>
+                        </div>
+
+                        {% if stage.description %}
+                            <p class="text-secondary mt-3 mb-0" style="line-height:1.7;">
+                                {{ stage.description }}
+                            </p>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-diagram-3"></i>
+                        <p>No project stages are available yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+
+        <!-- PROJECT DOCUMENTS -->
+        <section class="project-card content-section" id="projectDocuments">
+            <div class="card-body">
+                <div class="section-heading">
+                    <div>
+                        <h5 class="section-title">Project Documents</h5>
+                        <p class="section-subtitle">
+                            Access documents shared with you by the project team
+                        </p>
+                    </div>
+                    <i class="bi bi-folder2-open fs-4" style="color:#0A4174;"></i>
+                </div>
+
+                {% for document in documents %}
+                    {% if document.document_type != 'floor_plan' and document.document_type != 'elevation' %}
+                        <div class="document-item">
+                            <div class="document-info">
+                                <div class="document-icon">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                </div>
+
+                                <div>
+                                    <h6 class="mb-1">{{ document.title }}</h6>
+                                    <span class="muted-text">
+                                        {{ document.get_document_type_display }}
+                                        &nbsp;·&nbsp;
+                                        {{ document.created_at|date:"d M Y" }}
+                                    </span>
+
+                                    {% if document.description %}
+                                        <p class="text-secondary small mt-2 mb-0">
+                                            {{ document.description }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="document-actions">
+                                <a href="{{ document.file.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i> View
+                                </a>
+
+                                <a href="{{ document.file.url }}"
+                                   download
+                                   class="btn btn-primary">
+                                    <i class="bi bi-download me-1"></i> Download
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-folder2-open"></i>
+                        <p>No project documents are currently available.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
 
 
     <!-- ARCHITECTURAL MODEL WORKSPACE -->
@@ -965,7 +1853,7 @@
                         View shared 2D drawings alongside the interactive 3D building model
                     </p>
                 </div>
-                <i class="bi bi-columns-gap fs-4" style="color:#59634F;"></i>
+                <i class="bi bi-columns-gap fs-4" style="color:#0A4174;"></i>
             </div>
 
             <div class="dual-viewer" id="dualViewer">
@@ -979,26 +1867,30 @@
                             Synchronized 2D drawing and interactive 3D model
                         </div>
                     </div>
+
                     <div class="dual-toolbar-actions">
                         <button type="button" class="dual-control active" id="syncToggle" aria-pressed="true">
-                            <i class="bi bi-link-45deg"></i>
-                            Sync On
+                            <i class="bi bi-link-45deg"></i> Sync On
                         </button>
+
                         <span class="dual-sync-status" id="syncStatus">Zoom synchronized</span>
+
                         <button type="button" class="dual-control" id="dualFullscreen">
-                            <i class="bi bi-arrows-fullscreen"></i>
-                            Fullscreen
+                            <i class="bi bi-arrows-fullscreen"></i> Fullscreen
                         </button>
                     </div>
                 </div>
 
+
                 <div class="dual-pane-grid">
+
                     <!-- 2D DRAWING PANE -->
                     <section class="dual-pane" aria-label="2D Drawing Viewer">
                         <div class="dual-pane-heading">
                             <h3><i class="bi bi-grid-3x3"></i> 2D DRAWING VIEWER</h3>
                             <span id="drawingCounter">No drawing selected</span>
                         </div>
+
                         <div class="dual-pane-content">
                             <div class="drawing-viewport" id="drawingViewport">
                                 <div class="drawing-stage" id="drawingStage">
@@ -1010,6 +1902,7 @@
                                 </div>
                             </div>
                         </div>
+
                         <div class="dual-pane-footer">
                             <small><i class="bi bi-mouse"></i> Scroll to zoom · Drag to pan</small>
                             <div class="d-flex gap-1">
@@ -1018,6 +1911,7 @@
                                 <button type="button" id="drawingZoomIn" aria-label="Zoom in">+</button>
                             </div>
                         </div>
+
                         <div class="dual-file-selectors" id="drawingSelectors">
                             {% for drawing in drawings_2d %}
                                 <button type="button"
@@ -1035,12 +1929,14 @@
                         </div>
                     </section>
 
+
                     <!-- 3D MODEL PANE -->
                     <section class="dual-pane" id="threeDModels" aria-label="Interactive 3D Model">
                         <div class="dual-pane-heading">
                             <h3><i class="bi bi-box"></i> INTERACTIVE 3D MODEL</h3>
                             <span id="modelCounter">No model selected</span>
                         </div>
+
                         <div class="dual-pane-content">
                             <div class="dual-model-viewport" id="dualModelViewport">
                                 <div class="viewer-empty" id="modelEmptyState">
@@ -1050,11 +1946,11 @@
                                 </div>
                             </div>
                         </div>
+
                         <div class="dual-pane-footer">
                             <small><i class="bi bi-mouse"></i> Drag to rotate · Scroll to zoom · Right-click to pan</small>
                             <button type="button" id="modelReset">
-                                <i class="bi bi-arrow-counterclockwise"></i>
-                                Reset View
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset View
                             </button>
                         </div>
 
@@ -1074,7 +1970,6 @@
                                 </div>
                             {% endfor %}
                         </div>
-
                     </section>
                 </div>
             </div>
@@ -1082,18 +1977,28 @@
     </section>
 
 
-<!-- CONSTRUCTION PHOTOS AND VIDEOS -->
+    <!-- SITE MEDIA LINK -->
+    <section class="project-card">
+        <div class="card-body">
+            <div class="section-heading">
+                <div>
+                    <h5 class="section-title">Construction Photos & Videos</h5>
+                    <p class="section-subtitle mb-0">
+                        Explore photos and videos shared by your project team.
+                    </p>
+                </div>
+
+                <a href="{% url 'client_project_media_gallery' project.id %}"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-images me-1"></i> Open Media Gallery
+                </a>
+            </div>
+        </div>
+    </section>
 
 
-
-
-
-
-
-<footer class="page-footer">
-
+    <footer class="page-footer">
         ArchitectPACE Client Portal
-
     </footer>
 
 </div>
@@ -1104,14 +2009,407 @@
 {% block extra_js %}
 {{ block.super }}
 
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
 <script>
-document.querySelectorAll(".project-detail-main .progress-bar[data-progress]").forEach(function (bar) {
-    const rawValue = Number(bar.dataset.progress);
-    const value = Number.isFinite(rawValue) ? Math.max(0, Math.min(100, rawValue)) : 0;
-    bar.style.width = value + "%";
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* ==========================================
+       PROGRESS BARS
+    ========================================== */
+
+    document.querySelectorAll(
+        ".project-detail-main .progress-bar[data-progress]"
+    ).forEach(function (bar) {
+        const rawValue = Number(bar.dataset.progress);
+
+        const value = Number.isFinite(rawValue)
+            ? Math.max(0, Math.min(100, rawValue))
+            : 0;
+
+        bar.style.width = value + "%";
+    });
+
+
+    /* ==========================================
+       CHART DEFAULTS
+    ========================================== */
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+        return;
+    }
+
+    Chart.defaults.font.family =
+        "'Inter', 'Segoe UI', sans-serif";
+
+    Chart.defaults.color = "#5E7389";
+
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.legend.labels.padding = 16;
+
+
+    /* ==========================================
+       READ STAGE DATA
+    ========================================== */
+
+    const stageElements = document.querySelectorAll(
+        "#stageChartData .stage-chart-data"
+    );
+
+    const stageNames = [];
+    const stageProgress = [];
+
+    const stageStatusCounts = {
+        completed: 0,
+        in_progress: 0,
+        not_started: 0,
+        on_hold: 0
+    };
+
+    stageElements.forEach(function (element) {
+        const name = element.dataset.name || "Stage";
+        const progressValue = Number(element.dataset.progress);
+        const status = element.dataset.status;
+
+        stageNames.push(name);
+
+        stageProgress.push(
+            Number.isFinite(progressValue)
+                ? Math.max(0, Math.min(100, progressValue))
+                : 0
+        );
+
+        if (
+            Object.prototype.hasOwnProperty.call(
+                stageStatusCounts,
+                status
+            )
+        ) {
+            stageStatusCounts[status]++;
+        }
+    });
+
+
+    /* ==========================================
+       STAGE PROGRESS BAR CHART
+    ========================================== */
+
+    const stageProgressCanvas = document.getElementById(
+        "stageProgressChart"
+    );
+
+    const stageProgressEmpty = document.getElementById(
+        "stageProgressEmpty"
+    );
+
+    if (stageProgressCanvas && stageNames.length > 0) {
+
+        new Chart(stageProgressCanvas, {
+            type: "bar",
+
+            data: {
+                labels: stageNames,
+
+                datasets: [{
+                    label: "Stage Progress",
+                    data: stageProgress,
+
+                    backgroundColor: [
+                        "#0A4174",
+                        "#4E8EA2",
+                        "#49769F",
+                        "#7BBDE8",
+                        "#BDD8E9",
+                        "#3A7284"
+                    ],
+
+                    borderRadius: 4,
+                    borderSkipped: false,
+                    barThickness: 24,
+                    maxBarThickness: 30
+                }]
+            },
+
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            callback: function (value) {
+                                return value + "%";
+                            },
+                            stepSize: 20
+                        },
+
+                        grid: {
+                            color: "#E8EEF4"
+                        }
+                    },
+
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return "Progress: " + context.raw + "%";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    } else if (stageProgressEmpty) {
+        stageProgressEmpty.style.display = "flex";
+
+        if (stageProgressCanvas) {
+            stageProgressCanvas.style.display = "none";
+        }
+    }
+
+
+    /* ==========================================
+       STAGE STATUS DOUGHNUT CHART
+    ========================================== */
+
+    const stageStatusCanvas = document.getElementById(
+        "stageStatusChart"
+    );
+
+    const stageStatusEmpty = document.getElementById(
+        "stageStatusEmpty"
+    );
+
+    const stageStatusValues = [
+        stageStatusCounts.completed,
+        stageStatusCounts.in_progress,
+        stageStatusCounts.not_started,
+        stageStatusCounts.on_hold
+    ];
+
+    const hasStageStatusData = stageStatusValues.some(
+        value => value > 0
+    );
+
+    if (stageStatusCanvas && hasStageStatusData) {
+
+        new Chart(stageStatusCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Completed",
+                    "In Progress",
+                    "Not Started",
+                    "On Hold"
+                ],
+
+                datasets: [{
+                    data: stageStatusValues,
+
+                    backgroundColor: [
+                        "#2E8B6E",
+                        "#0A4174",
+                        "#BDD8E9",
+                        "#C98A1B"
+                    ],
+
+                    borderWidth: 3,
+                    borderColor: "#FFFFFF",
+                    hoverOffset: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return context.label + ": " +
+                                    context.raw + " stage(s)";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    } else if (stageStatusEmpty) {
+        stageStatusEmpty.style.display = "flex";
+
+        if (stageStatusCanvas) {
+            stageStatusCanvas.style.display = "none";
+        }
+    }
+
+
+    /* ==========================================
+       FINANCIAL PAID VS OUTSTANDING CHART
+    ========================================== */
+
+    const financialCanvas = document.getElementById(
+        "financialChart"
+    );
+
+    const financialEmpty = document.getElementById(
+        "financialChartEmpty"
+    );
+
+    const financialDataElement = document.getElementById(
+        "financialChartData"
+    );
+
+    if (financialDataElement && financialCanvas) {
+
+        const paidAmount = Math.max(
+            0,
+            Number(financialDataElement.dataset.paid) || 0
+        );
+
+        const outstandingAmount = Math.max(
+            0,
+            Number(financialDataElement.dataset.balance) || 0
+        );
+
+        const invoicedAmount = Math.max(
+            0,
+            Number(financialDataElement.dataset.invoiced) || 0
+        );
+
+        if (invoicedAmount > 0) {
+
+            new Chart(financialCanvas, {
+                type: "doughnut",
+
+                data: {
+                    labels: [
+                        "Amount Paid",
+                        "Outstanding Balance"
+                    ],
+
+                    datasets: [{
+                        data: [
+                            paidAmount,
+                            outstandingAmount
+                        ],
+
+                        backgroundColor: [
+                            "#2E8B6E",
+                            "#C98A1B"
+                        ],
+
+                        borderWidth: 3,
+                        borderColor: "#FFFFFF",
+                        hoverOffset: 7
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "68%",
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ": ₹" +
+                                        Number(context.raw).toLocaleString(
+                                            "en-IN",
+                                            {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }
+                                        );
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+        } else {
+            financialEmpty.style.display = "flex";
+            financialCanvas.style.display = "none";
+        }
+    }
+
+
+    /* ==========================================
+       FLOATING NAV ACTIVE SECTION
+    ========================================== */
+
+    const sectionLinks = document.querySelectorAll(
+        ".project-detail-main .project-section-nav a[href^='#']"
+    );
+
+    const observedSections = Array.from(sectionLinks)
+        .map(link => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+    if ("IntersectionObserver" in window) {
+
+        const sectionObserver = new IntersectionObserver(
+            entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+
+                    sectionLinks.forEach(link => {
+                        link.classList.toggle(
+                            "active",
+                            link.getAttribute("href") === "#" + entry.target.id
+                        );
+                    });
+                });
+            },
+            {
+                root: null,
+                rootMargin: "-20% 0px -65% 0px",
+                threshold: 0
+            }
+        );
+
+        observedSections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+    }
+
 });
 </script>
 
+
+<!-- Three.js Import Map -->
 <script type="importmap">
 {
     "imports": {
@@ -1121,376 +2419,863 @@ document.querySelectorAll(".project-detail-main .progress-bar[data-progress]").f
 }
 </script>
 
+
+<!-- THREE.JS 2D / 3D WORKSPACE -->
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+
 const drawingViewport = document.getElementById("drawingViewport");
 const drawingStage = document.getElementById("drawingStage");
 const drawingCounter = document.getElementById("drawingCounter");
-const drawingButtons = Array.from(document.querySelectorAll("#drawingSelectors [data-drawing-url]"));
+
+const drawingButtons = Array.from(
+    document.querySelectorAll("#drawingSelectors [data-drawing-url]")
+);
+
 const modelViewport = document.getElementById("dualModelViewport");
 const modelCounter = document.getElementById("modelCounter");
-const modelButtons = Array.from(document.querySelectorAll("#modelSelectors [data-model-url]"));
+
+const modelButtons = Array.from(
+    document.querySelectorAll("#modelSelectors [data-model-url]")
+);
+
 const syncToggle = document.getElementById("syncToggle");
 const syncStatus = document.getElementById("syncStatus");
 const dualViewer = document.getElementById("dualViewer");
 
+
+/* ==========================================
+   DRAWING VIEWER STATE
+========================================== */
+
 let drawingScale = 1;
 let drawingOffsetX = 0;
 let drawingOffsetY = 0;
+
 let dragging = false;
+
 let dragStartX = 0;
 let dragStartY = 0;
+
 let dragOriginX = 0;
 let dragOriginY = 0;
+
 let syncEnabled = true;
 let syncing = false;
+
+
+/* ==========================================
+   THREE.JS STATE
+========================================== */
 
 let renderer = null;
 let scene = null;
 let camera = null;
 let controls = null;
 let loader = null;
+
 let activeModel = null;
 let baseModelDistance = 0;
+
 let resizeObserver = null;
 let animationFrame = null;
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const clamp = (value, min, max) =>
+    Math.min(max, Math.max(min, value));
+
+
+/* ==========================================
+   DRAWING TRANSFORM
+========================================== */
 
 function applyDrawingTransform() {
     if (!drawingStage) return;
+
     drawingStage.style.transform =
         `translate(${drawingOffsetX}px, ${drawingOffsetY}px) scale(${drawingScale})`;
 }
 
+
 function setDrawingZoom(nextScale, syncModel = true) {
     drawingScale = clamp(nextScale, 0.5, 4);
+
     applyDrawingTransform();
-    if (syncModel && syncEnabled) syncModelZoomFromDrawing();
+
+    if (syncModel && syncEnabled) {
+        syncModelZoomFromDrawing();
+    }
 }
+
 
 function syncModelZoomFromDrawing() {
-    if (!camera || !controls || !activeModel || !baseModelDistance || syncing) return;
+    if (
+        !camera ||
+        !controls ||
+        !activeModel ||
+        !baseModelDistance ||
+        syncing
+    ) {
+        return;
+    }
+
     syncing = true;
+
     const desiredDistance = baseModelDistance / drawingScale;
-    const direction = camera.position.clone().sub(controls.target).normalize();
-    camera.position.copy(controls.target).addScaledVector(direction, desiredDistance);
+
+    const direction = camera.position
+        .clone()
+        .sub(controls.target)
+        .normalize();
+
+    camera.position
+        .copy(controls.target)
+        .addScaledVector(direction, desiredDistance);
+
     controls.update();
+
     syncing = false;
 }
 
+
 function syncDrawingFromModel() {
-    if (!camera || !controls || !activeModel || !baseModelDistance || syncing || !syncEnabled) return;
+    if (
+        !camera ||
+        !controls ||
+        !activeModel ||
+        !baseModelDistance ||
+        syncing ||
+        !syncEnabled
+    ) {
+        return;
+    }
+
     const distance = camera.position.distanceTo(controls.target);
+
     if (!distance) return;
+
     syncing = true;
+
     drawingScale = clamp(baseModelDistance / distance, 0.5, 4);
+
     applyDrawingTransform();
+
     syncing = false;
 }
+
 
 function resetDrawingView() {
     drawingScale = 1;
     drawingOffsetX = 0;
     drawingOffsetY = 0;
+
     applyDrawingTransform();
 }
 
+
+/* ==========================================
+   FILE EXTENSION
+========================================== */
+
 function getExtension(fileName, url) {
-    const source = fileName || (url ? new URL(url, window.location.href).pathname : "");
+    const source = fileName || (
+        url ? new URL(url, window.location.href).pathname : ""
+    );
+
     const clean = source.split("?")[0].toLowerCase();
-    return clean.includes(".") ? clean.split(".").pop() : "";
+
+    return clean.includes(".")
+        ? clean.split(".").pop()
+        : "";
 }
+
+
+/* ==========================================
+   DRAWING FALLBACK
+========================================== */
 
 function showDrawingFallback(url, message) {
     drawingStage.innerHTML = "";
+
     const wrapper = document.createElement("div");
     wrapper.className = "drawing-fallback";
+
     const text = document.createElement("p");
     text.textContent = message;
+
     const link = document.createElement("a");
+
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.className = "btn btn-outline-primary btn-sm";
     link.textContent = "Open drawing in a new tab";
+
     wrapper.append(text, link);
+
     drawingStage.appendChild(wrapper);
 }
 
+
+/* ==========================================
+   SELECT 2D DRAWING
+========================================== */
+
 function selectDrawing(button) {
     const url = button.dataset.drawingUrl;
-    const title = button.dataset.drawingTitle || "Drawing";
-    const extension = getExtension(button.dataset.drawingFile, url);
 
-    drawingButtons.forEach(item => item.classList.toggle("active", item === button));
+    const title = button.dataset.drawingTitle || "Drawing";
+
+    const extension = getExtension(
+        button.dataset.drawingFile,
+        url
+    );
+
+    drawingButtons.forEach(item => {
+        item.classList.toggle("active", item === button);
+    });
+
     drawingCounter.textContent = title;
+
     resetDrawingView();
+
     drawingStage.innerHTML = "";
 
-    if (["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg"].includes(extension)) {
+    if (
+        ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg"]
+            .includes(extension)
+    ) {
         const image = document.createElement("img");
+
         image.src = url;
         image.alt = title;
         image.draggable = false;
-        image.addEventListener("error", () => showDrawingFallback(url, "This drawing could not be previewed in the browser."));
+
+        image.addEventListener("error", () => {
+            showDrawingFallback(
+                url,
+                "This drawing could not be previewed in the browser."
+            );
+        });
+
         drawingStage.appendChild(image);
+
     } else if (extension === "pdf") {
+
         const frame = document.createElement("iframe");
+
         frame.src = url;
         frame.title = title;
         frame.loading = "lazy";
+
         drawingStage.appendChild(frame);
+
     } else {
-        showDrawingFallback(url, "This file type cannot be previewed in the drawing workspace.");
+
+        showDrawingFallback(
+            url,
+            "This file type cannot be previewed in the drawing workspace."
+        );
     }
 }
 
-drawingButtons.forEach(button => button.addEventListener("click", () => selectDrawing(button)));
+
+drawingButtons.forEach(button => {
+    button.addEventListener("click", () => selectDrawing(button));
+});
+
 
 if (drawingButtons.length) {
     selectDrawing(drawingButtons[0]);
+
 } else if (drawingCounter) {
     drawingCounter.textContent = "No drawing available";
 }
 
+
+/* ==========================================
+   DRAWING ZOOM AND PAN
+========================================== */
+
 if (drawingViewport) {
+
     drawingViewport.addEventListener("wheel", event => {
         event.preventDefault();
-        const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
+
+        const factor = event.deltaY < 0
+            ? 1.12
+            : 1 / 1.12;
+
         setDrawingZoom(drawingScale * factor);
+
     }, { passive: false });
+
 
     drawingViewport.addEventListener("pointerdown", event => {
         if (event.button !== 0) return;
+
         dragging = true;
+
         dragStartX = event.clientX;
         dragStartY = event.clientY;
+
         dragOriginX = drawingOffsetX;
         dragOriginY = drawingOffsetY;
+
         drawingViewport.classList.add("is-dragging");
+
         drawingViewport.setPointerCapture(event.pointerId);
     });
 
+
     drawingViewport.addEventListener("pointermove", event => {
         if (!dragging) return;
-        drawingOffsetX = dragOriginX + (event.clientX - dragStartX);
-        drawingOffsetY = dragOriginY + (event.clientY - dragStartY);
+
+        drawingOffsetX =
+            dragOriginX + (event.clientX - dragStartX);
+
+        drawingOffsetY =
+            dragOriginY + (event.clientY - dragStartY);
+
         applyDrawingTransform();
     });
 
+
     const stopDrawingDrag = () => {
         dragging = false;
+
         drawingViewport.classList.remove("is-dragging");
     };
+
+
     drawingViewport.addEventListener("pointerup", stopDrawingDrag);
+
     drawingViewport.addEventListener("pointercancel", stopDrawingDrag);
 }
 
-document.getElementById("drawingZoomIn")?.addEventListener("click", () => setDrawingZoom(drawingScale * 1.2));
-document.getElementById("drawingZoomOut")?.addEventListener("click", () => setDrawingZoom(drawingScale / 1.2));
-document.getElementById("drawingZoomReset")?.addEventListener("click", resetDrawingView);
+
+document.getElementById("drawingZoomIn")?.addEventListener(
+    "click",
+    () => setDrawingZoom(drawingScale * 1.2)
+);
+
+
+document.getElementById("drawingZoomOut")?.addEventListener(
+    "click",
+    () => setDrawingZoom(drawingScale / 1.2)
+);
+
+
+document.getElementById("drawingZoomReset")?.addEventListener(
+    "click",
+    resetDrawingView
+);
+
+
+/* ==========================================
+   SYNCHRONIZED ZOOM TOGGLE
+========================================== */
 
 if (syncToggle) {
+
     syncToggle.addEventListener("click", () => {
+
         syncEnabled = !syncEnabled;
+
         syncToggle.classList.toggle("active", syncEnabled);
-        syncToggle.setAttribute("aria-pressed", String(syncEnabled));
+
+        syncToggle.setAttribute(
+            "aria-pressed",
+            String(syncEnabled)
+        );
+
         syncToggle.innerHTML = syncEnabled
             ? '<i class="bi bi-link-45deg"></i> Sync On'
             : '<i class="bi bi-link-45deg"></i> Sync Off';
-        if (syncStatus) syncStatus.textContent = syncEnabled ? "Zoom synchronized" : "Independent zoom";
-        if (syncEnabled) syncModelZoomFromDrawing();
+
+        if (syncStatus) {
+            syncStatus.textContent = syncEnabled
+                ? "Zoom synchronized"
+                : "Independent zoom";
+        }
+
+        if (syncEnabled) {
+            syncModelZoomFromDrawing();
+        }
     });
 }
 
+
+/* ==========================================
+   DISPOSE MODEL
+========================================== */
+
 function disposeModel(object) {
     if (!object) return;
+
     object.traverse(child => {
-        if (child.geometry) child.geometry.dispose();
+
+        if (child.geometry) {
+            child.geometry.dispose();
+        }
+
         if (child.material) {
-            const materials = Array.isArray(child.material) ? child.material : [child.material];
+
+            const materials = Array.isArray(child.material)
+                ? child.material
+                : [child.material];
+
             materials.forEach(material => {
+
                 Object.values(material).forEach(value => {
-                    if (value && value.isTexture) value.dispose();
+                    if (value && value.isTexture) {
+                        value.dispose();
+                    }
                 });
+
                 material.dispose();
             });
         }
     });
 }
 
+
+/* ==========================================
+   INITIALIZE 3D VIEWER
+========================================== */
+
 function initializeModelViewer() {
     if (renderer || !modelViewport) return;
+
     const width = Math.max(modelViewport.clientWidth, 1);
     const height = Math.max(modelViewport.clientHeight, 1);
 
     scene = new THREE.Scene();
+
     scene.background = new THREE.Color(0xffffff);
-    camera = new THREE.PerspectiveCamera(45, width / height, 0.01, 10000);
+
+
+    camera = new THREE.PerspectiveCamera(
+        45,
+        width / height,
+        0.01,
+        10000
+    );
+
     camera.position.set(5, 4, 7);
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false
+    });
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 2)
+    );
+
     renderer.setSize(width, height);
+
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
     renderer.toneMappingExposure = 1;
+
     modelViewport.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x7a887c, 2.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
-    keyLight.position.set(6, 10, 8);
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xdce8d9, 1.1);
-    fillLight.position.set(-6, 4, -5);
-    scene.add(fillLight);
-    // scene.add(new THREE.GridHelper(30, 30, 0x718075, 0x3b4941));
 
-    controls = new OrbitControls(camera, renderer.domElement);
+    /* LIGHTING */
+
+    scene.add(
+        new THREE.HemisphereLight(
+            0xffffff,
+            0x7a887c,
+            2.1
+        )
+    );
+
+
+    const keyLight = new THREE.DirectionalLight(
+        0xffffff,
+        2.4
+    );
+
+    keyLight.position.set(6, 10, 8);
+
+    scene.add(keyLight);
+
+
+    const fillLight = new THREE.DirectionalLight(
+        0xdce8d9,
+        1.1
+    );
+
+    fillLight.position.set(-6, 4, -5);
+
+    scene.add(fillLight);
+
+
+    /* ORBIT CONTROLS */
+
+    controls = new OrbitControls(
+        camera,
+        renderer.domElement
+    );
+
     controls.enableDamping = true;
+
     controls.dampingFactor = 0.06;
+
     controls.enablePan = true;
+
     controls.minDistance = 0.1;
+
     controls.maxDistance = 10000;
-    controls.addEventListener("change", syncDrawingFromModel);
+
+    controls.addEventListener(
+        "change",
+        syncDrawingFromModel
+    );
+
 
     loader = new GLTFLoader();
 
+
+    /* RESPONSIVE VIEWER */
+
     const resizeViewer = () => {
+
         if (!modelViewport || !renderer || !camera) return;
+
         const w = modelViewport.clientWidth;
         const h = modelViewport.clientHeight;
+
         if (!w || !h) return;
+
         camera.aspect = w / h;
+
         camera.updateProjectionMatrix();
+
         renderer.setSize(w, h);
     };
 
+
     if ("ResizeObserver" in window) {
+
         resizeObserver = new ResizeObserver(resizeViewer);
+
         resizeObserver.observe(modelViewport);
+
     } else {
+
         window.addEventListener("resize", resizeViewer);
     }
 
+
+    /* RENDER LOOP */
+
     const animate = () => {
+
         if (!modelViewport.isConnected) {
+
             cancelAnimationFrame(animationFrame);
+
             resizeObserver?.disconnect();
+
             controls?.dispose();
+
             renderer?.dispose();
+
             return;
         }
+
         animationFrame = requestAnimationFrame(animate);
+
         controls.update();
+
         renderer.render(scene, camera);
     };
+
     animate();
 }
 
+
+/* ==========================================
+   RESET 3D MODEL VIEW
+========================================== */
+
 function resetModelView() {
+
     resetDrawingView();
-    if (!camera || !controls || !activeModel || !baseModelDistance) return;
-    camera.position.set(baseModelDistance, baseModelDistance * 0.7, baseModelDistance);
+
+    if (
+        !camera ||
+        !controls ||
+        !activeModel ||
+        !baseModelDistance
+    ) {
+        return;
+    }
+
+    camera.position.set(
+        baseModelDistance,
+        baseModelDistance * 0.7,
+        baseModelDistance
+    );
+
     controls.target.set(0, 0, 0);
+
     controls.update();
 }
 
+
+/* ==========================================
+   LOAD 3D MODEL
+========================================== */
+
 function loadModel(button) {
+
     const url = button.dataset.modelUrl;
+
     const title = button.dataset.modelTitle || "3D Model";
+
     if (!url) return;
 
-    modelButtons.forEach(item => item.classList.toggle("active", item === button));
-    if (modelCounter) modelCounter.textContent = title;
 
-    const emptyState = document.getElementById("modelEmptyState");
-    if (emptyState) {
-        emptyState.style.display = "flex";
-        emptyState.innerHTML = '<i class="bi bi-arrow-repeat"></i><strong>Loading 3D model...</strong><span>Please wait</span>';
+    modelButtons.forEach(item => {
+        item.classList.toggle("active", item === button);
+    });
+
+
+    if (modelCounter) {
+        modelCounter.textContent = title;
     }
 
+
+    const emptyState = document.getElementById("modelEmptyState");
+
+    if (emptyState) {
+
+        emptyState.style.display = "flex";
+
+        emptyState.innerHTML =
+            '<i class="bi bi-arrow-repeat"></i><strong>Loading 3D model...</strong><span>Please wait</span>';
+    }
+
+
     initializeModelViewer();
+
+
     if (activeModel) {
+
         scene.remove(activeModel);
+
         disposeModel(activeModel);
+
         activeModel = null;
     }
 
+
     loader.load(
         url,
+
         gltf => {
+
             activeModel = gltf.scene;
+
             scene.add(activeModel);
 
-            const bounds = new THREE.Box3().setFromObject(activeModel);
-            const size = bounds.getSize(new THREE.Vector3());
-            const center = bounds.getCenter(new THREE.Vector3());
-            const maxDimension = Math.max(size.x, size.y, size.z);
+
+            const bounds = new THREE.Box3()
+                .setFromObject(activeModel);
+
+            const size = bounds.getSize(
+                new THREE.Vector3()
+            );
+
+            const center = bounds.getCenter(
+                new THREE.Vector3()
+            );
+
+            const maxDimension = Math.max(
+                size.x,
+                size.y,
+                size.z
+            );
+
 
             if (maxDimension > 0) {
+
                 activeModel.position.sub(center);
-                baseModelDistance = Math.max(maxDimension * 2.1, 1);
-                camera.near = Math.max(maxDimension / 1000, 0.01);
-                camera.far = Math.max(maxDimension * 100, 1000);
+
+                baseModelDistance = Math.max(
+                    maxDimension * 2.1,
+                    1
+                );
+
+
+                camera.near = Math.max(
+                    maxDimension / 1000,
+                    0.01
+                );
+
+                camera.far = Math.max(
+                    maxDimension * 100,
+                    1000
+                );
+
                 camera.updateProjectionMatrix();
-                controls.minDistance = Math.max(maxDimension * 0.1, 0.01);
-                controls.maxDistance = Math.max(maxDimension * 12, 10);
-                camera.position.set(baseModelDistance, baseModelDistance * 0.7, baseModelDistance);
+
+
+                controls.minDistance = Math.max(
+                    maxDimension * 0.1,
+                    0.01
+                );
+
+                controls.maxDistance = Math.max(
+                    maxDimension * 12,
+                    10
+                );
+
+
+                camera.position.set(
+                    baseModelDistance,
+                    baseModelDistance * 0.7,
+                    baseModelDistance
+                );
+
                 controls.target.set(0, 0, 0);
+
                 controls.update();
             }
 
-            if (emptyState) emptyState.style.display = "none";
-            if (syncEnabled) syncModelZoomFromDrawing();
-        },
-        undefined,
-        error => {
-            console.error("3D model loading failed:", error);
+
             if (emptyState) {
+                emptyState.style.display = "none";
+            }
+
+
+            if (syncEnabled) {
+                syncModelZoomFromDrawing();
+            }
+        },
+
+
+        undefined,
+
+
+        error => {
+
+            console.error(
+                "3D model loading failed:",
+                error
+            );
+
+            if (emptyState) {
+
                 emptyState.style.display = "flex";
-                emptyState.innerHTML = '<i class="bi bi-exclamation-triangle"></i><strong>Unable to load this model</strong><span>Check the file format and media access permissions.</span>';
+
+                emptyState.innerHTML =
+                    '<i class="bi bi-exclamation-triangle"></i><strong>Unable to load this model</strong><span>Check the file format and media access permissions.</span>';
             }
         }
     );
 }
 
-modelButtons.forEach(button => button.addEventListener("click", () => loadModel(button)));
 
-if (modelButtons.length) {
-    loadModel(modelButtons[0]);
-} else if (modelCounter) {
-    modelCounter.textContent = "No model available";
-}
-document.getElementById("modelReset")?.addEventListener("click", resetModelView);
-
-document.getElementById("dualFullscreen")?.addEventListener("click", async () => {
-    try {
-        if (!document.fullscreenElement) {
-            await dualViewer?.requestFullscreen?.();
-        } else {
-            await document.exitFullscreen?.();
-        }
-    } catch (error) {
-        console.warn("Fullscreen mode is unavailable:", error);
-    }
+modelButtons.forEach(button => {
+    button.addEventListener(
+        "click",
+        () => loadModel(button)
+    );
 });
 
+
+if (modelButtons.length) {
+
+    loadModel(modelButtons[0]);
+
+} else if (modelCounter) {
+
+    modelCounter.textContent = "No model available";
+}
+
+
+/* ==========================================
+   MODEL RESET BUTTON
+========================================== */
+
+document.getElementById("modelReset")?.addEventListener(
+    "click",
+    resetModelView
+);
+
+
+/* ==========================================
+   FULLSCREEN
+========================================== */
+
+document.getElementById("dualFullscreen")?.addEventListener(
+    "click",
+    async () => {
+
+        try {
+
+            if (!document.fullscreenElement) {
+
+                await dualViewer?.requestFullscreen?.();
+
+            } else {
+
+                await document.exitFullscreen?.();
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "Fullscreen mode is unavailable:",
+                error
+            );
+        }
+    }
+);
+
+
+/* ==========================================
+   FULLSCREEN CHANGE
+========================================== */
+
 document.addEventListener("fullscreenchange", () => {
+
     const button = document.getElementById("dualFullscreen");
+
     if (!button) return;
+
+
     button.innerHTML = document.fullscreenElement
         ? '<i class="bi bi-fullscreen-exit"></i> Exit Fullscreen'
         : '<i class="bi bi-arrows-fullscreen"></i> Fullscreen';
+
+
     if (renderer && modelViewport && camera) {
-        camera.aspect = modelViewport.clientWidth / Math.max(modelViewport.clientHeight, 1);
+
+        camera.aspect =
+            modelViewport.clientWidth /
+            Math.max(modelViewport.clientHeight, 1);
+
         camera.updateProjectionMatrix();
-        renderer.setSize(modelViewport.clientWidth, modelViewport.clientHeight);
+
+        renderer.setSize(
+            modelViewport.clientWidth,
+            modelViewport.clientHeight
+        );
     }
 });
+
 </script>
+
 {% endblock %}

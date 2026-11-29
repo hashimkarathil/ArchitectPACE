@@ -5,14 +5,18 @@
 
 {% block extra_css %}
 
+
 <style>
-    /* Main chat layout */
+    /* =========================================
+       FULL WORKSPACE CHAT LAYOUT
+    ========================================= */
+
     .chat-page {
         width: 100%;
-        max-width: 1150px;
-        height: calc(100dvh - 155px);
+        max-width: none;
+        height: calc(100dvh - 110px);
         min-height: 0;
-        margin: 0 auto;
+        margin: 0;
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -20,16 +24,21 @@
 
     .chat-container {
         flex: 1 1 auto;
-        min-height: 0;
         display: flex;
         flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
         overflow: hidden;
         background: #fff;
-        border: 1px solid var(--client-border, #e5eaf3);
-        border-radius: 12px;
+        border: 1px solid #E1E8F0;
+        border-radius: 8px;
     }
 
-    /* Fixed header */
+    /* =========================================
+       CHAT HEADER
+    ========================================= */
+
     .chat-header {
         flex: 0 0 auto;
         display: flex;
@@ -38,9 +47,9 @@
         gap: 15px;
         padding: 17px 22px;
         background: #fff;
-        border-bottom: 1px solid var(--client-border, #e5eaf3);
+        border-bottom: 1px solid #E1E8F0;
         position: relative;
-        z-index: 5;
+        z-index: 10;
     }
 
     .project-info {
@@ -108,26 +117,10 @@
         flex-shrink: 0;
     }
 
-    .back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 9px 12px;
-        border: 1px solid #e5eaf3;
-        border-radius: 8px;
-        color: #334155;
-        background: #fff;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 600;
-    }
+    /* =========================================
+       THREE DOT PROJECT MENU
+    ========================================= */
 
-    .back-link:hover {
-        background: #f8fafc;
-        color: #172554;
-    }
-
-    /* Three-dot project menu */
     .project-menu {
         position: relative;
     }
@@ -145,13 +138,15 @@
         background: #fff;
         cursor: pointer;
         font-size: 20px;
+        transition: background .2s, color .2s;
     }
 
     .project-menu summary::-webkit-details-marker {
         display: none;
     }
 
-    .project-menu summary:hover {
+    .project-menu summary:hover,
+    .project-menu[open] summary {
         background: #f1f5f9;
         color: #172554;
     }
@@ -160,7 +155,7 @@
         position: absolute;
         top: calc(100% + 9px);
         right: 0;
-        z-index: 100;
+        z-index: 1000;
         width: 270px;
         max-width: calc(100vw - 35px);
         max-height: 60vh;
@@ -230,15 +225,18 @@
         font-size: 12px;
     }
 
-    /* Scrollable message area */
+    /* =========================================
+       MESSAGE AREA
+    ========================================= */
+
     .chat-body {
         flex: 1 1 0;
         min-height: 0;
         height: 0;
         overflow-y: auto;
         overflow-x: hidden;
-        padding: 24px;
-        background: #f8fafc;
+        padding: 28px 35px;
+        background: #F2F6FA;
         scroll-behavior: smooth;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
@@ -274,7 +272,7 @@
     .message-content {
         display: flex;
         flex-direction: column;
-        max-width: min(68%, 520px);
+        max-width: min(68%, 700px);
         min-width: 0;
     }
 
@@ -359,7 +357,10 @@
         text-decoration: underline;
     }
 
-    /* Empty chat */
+    /* =========================================
+       EMPTY CHAT
+    ========================================= */
+
     .empty-chat {
         display: flex;
         min-height: 100%;
@@ -397,11 +398,15 @@
         line-height: 1.7;
     }
 
-    /* Fixed composer */
+    /* =========================================
+       MESSAGE COMPOSER
+    ========================================= */
+
     .chat-footer {
         flex: 0 0 auto;
-        padding: 13px 17px;
-        border-top: 1px solid #e5eaf3;
+        width: 100%;
+        padding: 15px 25px;
+        border-top: 1px solid #E1E8F0;
         background: #fff;
         position: relative;
         z-index: 5;
@@ -496,11 +501,13 @@
         cursor: not-allowed;
     }
 
-    /* Responsive */
+    /* =========================================
+       RESPONSIVE DESIGN
+    ========================================= */
+
     @media (max-width: 700px) {
         .chat-page {
             height: calc(100dvh - 135px);
-            min-height: 0;
         }
 
         .chat-header {
@@ -522,11 +529,6 @@
         .project-meta {
             font-size: 10px;
             gap: 5px;
-        }
-
-        .back-link {
-            padding: 8px;
-            font-size: 11px;
         }
 
         .chat-body {
@@ -555,14 +557,6 @@
             gap: 5px;
         }
 
-        .back-link {
-            padding: 7px;
-        }
-
-        .back-link span:last-child {
-            display: none;
-        }
-
         .project-dropdown {
             right: -4px;
         }
@@ -577,6 +571,7 @@
         }
     }
 </style>
+
 
 {% endblock %}
 
@@ -623,7 +618,7 @@
             <div class="header-actions">
 
                 <!-- Three-dot Project Menu -->
-                <details class="project-menu">
+                <details class="project-menu" id="projectMenu">
                     <summary title="Switch project">
                         <i class="bi bi-three-dots-vertical"></i>
                     </summary>
@@ -969,19 +964,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // Close project menu when clicking outside.
-    document.addEventListener(
-        "click",
-        function (event) {
+    document.addEventListener("click", function (event) {
 
-            if (
-                projectMenu &&
-                !projectMenu.contains(event.target)
-            ) {
-                projectMenu.removeAttribute("open");
-            }
-
+        if (
+            projectMenu &&
+            projectMenu.open &&
+            !projectMenu.contains(event.target)
+        ) {
+            projectMenu.removeAttribute("open");
         }
-    );
+
+    });
+
+    // Close menu after selecting another project.
+    if (projectMenu) {
+        projectMenu.querySelectorAll(".project-dropdown-link")
+            .forEach(function (link) {
+                link.addEventListener("click", function () {
+                    projectMenu.removeAttribute("open");
+                });
+            });
+    }
 
 });
 </script>

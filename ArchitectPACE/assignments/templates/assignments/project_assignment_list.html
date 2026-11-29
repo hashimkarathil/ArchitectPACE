@@ -1,74 +1,229 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "accounts/base_staff.html" %}
 
-    <title>{{ project.name }} - Assignments - ArchitectPACE</title>
+{% block extra_css %}
+<style>
+    .team-page {
+        color: #303630;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-</head>
+    .team-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
 
-<body class="bg-light">
+    .team-title {
+        font-size: 25px;
+        font-weight: 700;
+        color: #303630;
+        margin-bottom: 6px;
+    }
 
-<!-- Navbar -->
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
+    .team-subtitle {
+        color: #748064;
+        font-size: 14px;
+    }
 
-        <a class="navbar-brand fw-bold"
-           href="{% url 'staff_dashboard' %}">
-            ArchitectPACE
-        </a>
+    .project-code {
+        display: inline-block;
+        background: #E9E5DC;
+        color: #59634F;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 4px;
+        letter-spacing: .4px;
+    }
 
-        <a href="{% url 'staff_logout' %}"
-           class="btn btn-outline-light btn-sm">
-            Logout
-        </a>
+    .team-panel {
+        background: #FFFFFF;
+        border: 1px solid #E9E5DC;
+        border-radius: 6px;
+        overflow: hidden;
+    }
 
-    </div>
-</nav>
+    .team-panel-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #E9E5DC;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
 
-<div class="container py-4 py-md-5">
+    .team-panel-header h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        color: #303630;
+    }
 
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="{% url 'staff_dashboard' %}">
-                    Dashboard
-                </a>
-            </li>
+    .team-table {
+        margin-bottom: 0;
+    }
 
-            <li class="breadcrumb-item">
-                <a href="{% url 'assignment_list' %}">
-                    Team & Assignments
-                </a>
-            </li>
+    .team-table thead th {
+        background: #F8F7F3;
+        color: #59634F;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        padding: 15px;
+        border-bottom: 1px solid #E9E5DC;
+        white-space: nowrap;
+    }
 
-            <li class="breadcrumb-item active" aria-current="page">
-                Project Team
-            </li>
-        </ol>
-    </nav>
+    .team-table tbody td {
+        padding: 16px 15px;
+        border-color: #E9E5DC;
+        color: #303630;
+        font-size: 13px;
+    }
 
-    <!-- Project Header -->
-    <div class="d-flex flex-wrap justify-content-between
-                align-items-center gap-3 mb-4">
+    .staff-name {
+        font-weight: 700;
+        color: #303630;
+    }
+
+    .staff-username {
+        color: #858B80;
+        font-size: 12px;
+    }
+
+    .role-label {
+        display: inline-block;
+        background: #EEF0EA;
+        color: #59634F;
+        padding: 5px 10px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-active {
+        color: #496B4C;
+        background: #EAF2E8;
+        padding: 5px 10px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-inactive {
+        color: #777777;
+        background: #EEEEEE;
+        padding: 5px 10px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .btn-architect {
+        background: #59634F;
+        color: #FFFFFF;
+        border: 1px solid #59634F;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #FFFFFF;
+    }
+
+    .btn-outline-architect {
+        color: #59634F;
+        border: 1px solid #748064;
+        background: transparent;
+    }
+
+    .btn-outline-architect:hover {
+        background: #59634F;
+        color: #FFFFFF;
+    }
+
+    .btn-terracotta {
+        color: #A66C4E;
+        border: 1px solid #A66C4E;
+        background: transparent;
+    }
+
+    .btn-terracotta:hover {
+        background: #A66C4E;
+        color: #FFFFFF;
+    }
+
+    .empty-team {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-team h5 {
+        color: #303630;
+        font-weight: 700;
+    }
+
+    .empty-team p {
+        color: #858B80;
+        font-size: 13px;
+    }
+
+    .team-footer {
+        margin-top: 20px;
+    }
+
+    .team-footer a {
+        color: #59634F;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .team-footer a:hover {
+        color: #A66C4E;
+    }
+
+    @media (max-width: 767px) {
+        .team-title {
+            font-size: 21px;
+        }
+
+        .team-panel-header {
+            padding: 15px;
+        }
+
+        .team-table tbody td {
+            padding: 13px 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="team-page">
+
+    <!-- Page Header -->
+    <div class="team-header">
 
         <div>
-            <h2 class="fw-bold mb-2">Project Team</h2>
+            <h2 class="team-title">Project Team</h2>
 
-            <h5 class="mb-1">{{ project.name }}</h5>
+            <h6 class="mb-2">
+                {{ project.name }}
+            </h6>
 
-            <span class="badge bg-secondary">
+            <span class="project-code">
                 {{ project.project_code }}
             </span>
 
-            <p class="text-muted mt-2 mb-0">
+            <p class="team-subtitle mt-2 mb-0">
                 Manage the staff members and roles assigned to this project.
             </p>
         </div>
@@ -76,157 +231,193 @@
         <div class="d-flex flex-wrap gap-2">
 
             <a href="{% url 'assignment_list' %}"
-               class="btn btn-outline-secondary">
+               class="btn btn-outline-architect btn-sm">
+                <i class="bi bi-people me-1"></i>
                 All Assignments
             </a>
 
             <a href="{% url 'project_assignment_create' project.id %}"
-               class="btn btn-primary">
-                + Assign Staff
+               class="btn btn-architect btn-sm">
+                <i class="bi bi-person-plus me-1"></i>
+                Assign Staff
             </a>
 
         </div>
 
     </div>
+
 
     <!-- Messages -->
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
                  role="alert">
+
                 {{ message }}
+
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="alert"
                         aria-label="Close">
                 </button>
+
             </div>
         {% endfor %}
     {% endif %}
 
-    <!-- Assignment Table -->
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3">
-            <h5 class="mb-0">Assigned Team Members</h5>
+
+    <!-- Team Members -->
+    <div class="team-panel">
+
+        <div class="team-panel-header">
+
+            <h5>
+                <i class="bi bi-people me-2"></i>
+                Assigned Team Members
+            </h5>
+
+            <span class="text-muted small">
+                {{ assignments|length }} Members
+            </span>
+
         </div>
 
-        <div class="card-body">
 
-            {% if assignments %}
+        {% if assignments %}
 
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+            <div class="table-responsive">
 
-                        <thead class="table-light">
+                <table class="table table-hover align-middle team-table">
+
+                    <thead>
+                        <tr>
+                            <th width="5%">#</th>
+                            <th>Staff Member</th>
+                            <th>Role</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for assignment in assignments %}
+
                             <tr>
-                                <th>#</th>
-                                <th>Staff Member</th>
-                                <th>Role</th>
-                                <th>Notes</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
 
-                        <tbody>
-                            {% for assignment in assignments %}
-                                <tr>
-                                    <td>{{ forloop.counter }}</td>
+                                <td>
+                                    {{ forloop.counter }}
+                                </td>
 
-                                    <td>
-                                        <strong>
-                                            {{ assignment.user.get_full_name|default:assignment.user.username }}
-                                        </strong>
-                                        <br>
-                                        <small class="text-muted">
-                                            @{{ assignment.user.username }}
-                                        </small>
-                                    </td>
+                                <td>
+                                    <div class="staff-name">
+                                        {{ assignment.user.get_full_name|default:assignment.user.username }}
+                                    </div>
 
-                                    <td>
-                                        <span class="badge bg-primary">
-                                            {{ assignment.role.name }}
+                                    <div class="staff-username">
+                                        @{{ assignment.user.username }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="role-label">
+                                        {{ assignment.role.name }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if assignment.notes %}
+                                        {{ assignment.notes }}
+                                    {% else %}
+                                        <span class="text-muted">
+                                            No notes
                                         </span>
-                                    </td>
+                                    {% endif %}
+                                </td>
 
-                                    <td>
-                                        {% if assignment.notes %}
-                                            {{ assignment.notes }}
-                                        {% else %}
-                                            <span class="text-muted">
-                                                No notes
-                                            </span>
-                                        {% endif %}
-                                    </td>
+                                <td>
+                                    {% if assignment.is_active %}
+                                        <span class="status-active">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="status-inactive">
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+                                </td>
 
-                                    <td>
-                                        {% if assignment.is_active %}
-                                            <span class="badge bg-success">
-                                                Active
-                                            </span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">
-                                                Inactive
-                                            </span>
-                                        {% endif %}
-                                    </td>
+                                <td>
+                                    <div class="d-flex gap-2">
 
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-2">
+                                        <a href="{% url 'assignment_edit' assignment.id %}"
+                                           class="btn btn-sm btn-outline-architect"
+                                           title="Edit Assignment">
 
-                                            <a href="{% url 'assignment_edit' assignment.id %}"
-                                               class="btn btn-sm btn-outline-primary">
-                                                Edit
-                                            </a>
+                                            <i class="bi bi-pencil"></i>
 
-                                            <a href="{% url 'assignment_delete' assignment.id %}"
-                                               class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </a>
+                                        </a>
 
-                                        </div>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
+                                        <a href="{% url 'assignment_delete' assignment.id %}"
+                                           class="btn btn-sm btn-terracotta"
+                                           title="Delete Assignment">
 
-                    </table>
-                </div>
+                                            <i class="bi bi-trash"></i>
 
-            {% else %}
+                                        </a>
 
-                <div class="text-center py-5">
-                    <h5>No staff assigned yet</h5>
+                                    </div>
+                                </td>
 
-                    <p class="text-muted">
-                        Assign an architect, engineer, project manager,
-                        or other team member to this project.
-                    </p>
+                            </tr>
 
-                    <a href="{% url 'project_assignment_create' project.id %}"
-                       class="btn btn-primary">
-                        + Assign First Staff Member
-                    </a>
-                </div>
+                        {% endfor %}
 
-            {% endif %}
+                    </tbody>
 
-        </div>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-team">
+
+                <i class="bi bi-people display-5 mb-3 d-block"
+                   style="color: #A6AD9C;"></i>
+
+                <h5>No Staff Assigned Yet</h5>
+
+                <p>
+                    No team members have been assigned to this project.
+                </p>
+
+                <a href="{% url 'project_assignment_create' project.id %}"
+                   class="btn btn-architect btn-sm">
+
+                    <i class="bi bi-person-plus me-1"></i>
+                    Assign First Staff Member
+
+                </a>
+
+            </div>
+
+        {% endif %}
+
     </div>
 
-    <!-- Footer Navigation -->
-    <div class="mt-4">
-        <a href="{% url 'assignment_list' %}"
-           class="text-decoration-none">
-            &larr; Back to Team & Assignments
+
+    <!-- Footer -->
+    <div class="team-footer">
+
+        <a href="{% url 'assignment_list' %}">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Team & Assignments
         </a>
+
     </div>
 
 </div>
 
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
-</body>
-</html>
+{% endblock %}

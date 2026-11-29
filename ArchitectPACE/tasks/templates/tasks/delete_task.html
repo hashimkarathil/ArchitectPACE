@@ -1,84 +1,178 @@
+
 {% extends 'accounts/base_staff.html' %}
+
+{% block page_title %}Delete Task{% endblock %}
+
+{% block topbar_title %}Task Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-page {
+        max-width: 680px;
+        margin: 45px auto;
+    }
+
+    .delete-panel {
+        background: var(--ap-surface, #ffffff);
+        border: 1px solid var(--ap-line, #e9e5dc);
+        padding: 42px 35px;
+        text-align: center;
+    }
+
+    .delete-icon {
+        width: 76px;
+        height: 76px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(166, 108, 78, 0.10);
+        color: #A66C4E;
+        font-size: 30px;
+        margin-bottom: 24px;
+    }
+
+    .delete-title {
+        color: var(--ap-text, #303630);
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .delete-description {
+        color: var(--ap-muted, #747a70);
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 28px;
+    }
+
+    .task-name {
+        color: var(--ap-text, #303630);
+        font-weight: 700;
+    }
+
+    .delete-warning {
+        background: rgba(166, 108, 78, 0.07);
+        border-left: 3px solid #A66C4E;
+        color: #8a5a40;
+        padding: 12px 15px;
+        font-size: 13px;
+        text-align: left;
+        margin-bottom: 28px;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-cancel {
+        background: transparent;
+        border: 1px solid var(--ap-line, #e9e5dc);
+        color: var(--ap-text, #303630);
+        padding: 10px 22px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-cancel:hover {
+        background: #f4f3ef;
+        color: var(--ap-text, #303630);
+    }
+
+    .btn-delete {
+        background: #A66C4E;
+        border: 1px solid #A66C4E;
+        color: #ffffff;
+        padding: 10px 22px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-delete:hover {
+        background: #8f593e;
+        border-color: #8f593e;
+        color: #ffffff;
+    }
+
+    @media (max-width: 576px) {
+        .delete-page {
+            margin: 20px auto;
+        }
+
+        .delete-panel {
+            padding: 30px 20px;
+        }
+
+        .delete-actions {
+            flex-direction: column-reverse;
+        }
+
+        .delete-actions a,
+        .delete-actions button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block staff_content %}
 
-<div class="container py-5">
+<div class="container-fluid">
 
-    <div class="row justify-content-center">
+    <div class="delete-page">
 
-        <div class="col-md-6">
+        <div class="delete-panel">
 
-            <div class="card border-0 shadow-sm">
+            <div class="delete-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
 
-                <div class="card-body text-center p-5">
+            <h4 class="delete-title">
+                Delete Task?
+            </h4>
 
-                    <div class="mb-4">
+            <p class="delete-description">
+                Are you sure you want to delete
+                <span class="task-name">
+                    "{{ task.title }}"
+                </span>
+                from this project?
+            </p>
 
-                        <div
-                            class="rounded-circle bg-danger bg-opacity-10
-                                   d-inline-flex align-items-center
-                                   justify-content-center"
-                            style="width:80px;height:80px;"
-                        >
+            <div class="delete-warning">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                This action cannot be undone. The task and its
+                associated records may also be affected.
+            </div>
 
-                            <span
-                                class="text-danger"
-                                style="font-size:35px;"
-                            >
-                                ⚠
-                            </span>
+            <form method="POST">
 
-                        </div>
+                {% csrf_token %}
 
-                    </div>
+                <div class="delete-actions">
 
-                    <h4 class="fw-bold mb-3">
-                        Delete Task?
-                    </h4>
+                    <a
+                        href="{% url 'task_detail' project.id task.id %}"
+                        class="btn-cancel"
+                    >
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Cancel
+                    </a>
 
-                    <p class="text-muted mb-4">
-
-                        Are you sure you want to delete
-
-                        <strong>
-                            "{{ task.title }}"
-                        </strong>
-
-                        ?
-
-                        <br>
-
-                        This action cannot be undone.
-
-                    </p>
-
-                    <form method="POST">
-
-                        {% csrf_token %}
-
-                        <div class="d-flex justify-content-center gap-2">
-
-                            <a
-                                href="{% url 'task_detail' project.id task.id %}"
-                                class="btn btn-light border"
-                            >
-                                Cancel
-                            </a>
-
-                            <button
-                                type="submit"
-                                class="btn btn-danger"
-                            >
-                                Delete Task
-                            </button>
-
-                        </div>
-
-                    </form>
+                    <button
+                        type="submit"
+                        class="btn-delete"
+                    >
+                        <i class="bi bi-trash3 me-1"></i>
+                        Delete Task
+                    </button>
 
                 </div>
 
-            </div>
+            </form>
 
         </div>
 

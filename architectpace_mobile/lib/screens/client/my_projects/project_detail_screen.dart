@@ -1,8 +1,16 @@
 
 import 'package:flutter/material.dart';
-import 'project_stages_screen.dart';
+
+import '../messages/project_chat_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../services/auth_service.dart';
+
+import 'project_stages_screen.dart';
+import 'progress_updates_screen.dart';
+import 'three_d_experience_screen.dart';
+import 'documents_screen.dart';
+import 'site_media_screen.dart';
+import 'billing_screen.dart';
 
 class ClientProjectDetailScreen extends StatefulWidget {
   final Map<String, dynamic> project;
@@ -44,6 +52,8 @@ class _ClientProjectDetailScreenState
     );
 
     if (projectId == null) {
+      if (!mounted) return;
+
       setState(() {
         _isLoading = false;
         _errorMessage = 'Invalid project ID.';
@@ -75,8 +85,7 @@ class _ClientProjectDetailScreenState
     }
   }
 
-
-    // OPEN PROJECT WORKSPACE MODULE
+  // OPEN PROJECT WORKSPACE MODULE
   void _openWorkspace(String module) {
     final projectId = int.tryParse(
       _projectData['id']?.toString() ?? '',
@@ -91,19 +100,61 @@ class _ClientProjectDetailScreenState
       return;
     }
 
-    if (module == 'STAGES') {
+    Widget? screen;
+
+    switch (module) {
+      case 'STAGES':
+        screen = ProjectStagesScreen(
+          projectId: projectId,
+          projectName: projectName,
+        );
+        break;
+
+      case 'UPDATES':
+        screen = ProgressUpdatesScreen(
+          projectId: projectId,
+          projectName: projectName,
+        );
+        break;
+
+      case '3D':
+        screen = ThreeDExperienceScreen(
+          projectId: projectId,
+          projectName: projectName,
+        );
+        break;
+
+      case 'FILES':
+        screen = DocumentsScreen(
+          projectId: projectId,
+          projectName: projectName,
+        );
+        break;
+
+      case 'MEDIA':
+        screen = SiteMediaScreen(
+          projectId: projectId,
+          projectName: projectName,
+        );
+        break;
+
+      case 'BILLING':
+        screen = BillingScreen(
+          projectId: projectId,
+          projectName: projectName,
+        );
+        break;
+    }
+
+    if (screen != null) {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => ProjectStagesScreen(
-            projectId: projectId,
-            projectName: projectName,
-          ),
+          builder: (_) => screen!,
         ),
       );
     }
   }
-
 
   // PROJECT DATA
   String get projectName =>
@@ -142,9 +193,18 @@ class _ClientProjectDetailScreenState
       final date = DateTime.parse(value.toString());
 
       const months = [
-        'Jan', 'Feb', 'Mar', 'Apr',
-        'May', 'Jun', 'Jul', 'Aug',
-        'Sep', 'Oct', 'Nov', 'Dec',
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
       ];
 
       return '${date.day.toString().padLeft(2, '0')} '
@@ -163,7 +223,6 @@ class _ClientProjectDetailScreenState
   Color get statusColor {
     switch (projectStatus.toLowerCase()) {
       case 'ongoing':
-        return AppColors.success;
       case 'completed':
         return AppColors.success;
       case 'on_hold':
@@ -190,6 +249,26 @@ class _ClientProjectDetailScreenState
           const SizedBox(width: 6),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'client_project_chat',
+        backgroundColor: AppColors.olive,
+        foregroundColor: Colors.white,
+        tooltip: 'Project Chat',
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ProjectChatScreen(
+                project: _projectData,
+              ),
+            ),
+          );
+        },
+        child: const Icon(
+          Icons.chat_rounded,
+          size: 25,
+        ),
+      ),
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(),
@@ -201,7 +280,10 @@ class _ClientProjectDetailScreenState
                   color: AppColors.olive,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(
-                      18, 18, 18, 30,
+                      18,
+                      18,
+                      18,
+                      30,
                     ),
                     children: [
                       _buildHeroSection(),
@@ -300,24 +382,6 @@ class _ClientProjectDetailScreenState
         borderRadius: BorderRadius.circular(24),
         child: Stack(
           children: [
-            Positioned(
-              right: -35,
-              top: 15,
-              child: Icon(
-                Icons.architecture_rounded,
-                size: 230,
-                color: AppColors.textWhite.withValues(alpha: 0.07),
-              ),
-            ),
-            Positioned(
-              right: 25,
-              top: 38,
-              child: Icon(
-                Icons.apartment_rounded,
-                size: 115,
-                color: AppColors.textWhite.withValues(alpha: 0.10),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.all(22),
               child: Column(
@@ -664,34 +728,28 @@ class _ClientProjectDetailScreenState
         'UPDATES',
       ),
       (
-        Icons.grid_view_rounded,
-        'Floor Plans',
-        '2D drawings and layouts',
-        '2D',
-      ),
-      (
         Icons.view_in_ar_outlined,
         '3D Experience',
-        'Interactive building model',
+        '2D drawings, floor plans and interactive 3D models',
         '3D',
       ),
       (
         Icons.folder_open_outlined,
         'Documents',
-        'Drawings and project files',
+        'Project documents and files',
         'FILES',
       ),
       (
         Icons.photo_library_outlined,
         'Site Media',
-        'Photos and videos',
+        'Construction photos and videos',
         'MEDIA',
       ),
       (
-        Icons.bar_chart_rounded,
-        'Project Chart',
-        'Project progress overview',
-        'CHART',
+        Icons.receipt_long_outlined,
+        'Billing',
+        'Invoices and payment details',
+        'BILLING',
       ),
     ];
 
@@ -742,7 +800,8 @@ class _ClientProjectDetailScreenState
     );
   }
 
-    Widget _workspaceCard({
+  // WORKSPACE CARD
+  Widget _workspaceCard({
     required IconData icon,
     required String title,
     required String subtitle,

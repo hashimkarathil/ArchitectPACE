@@ -1,132 +1,557 @@
+
 {% extends 'portal/base_client.html' %}
 
 {% block page_title %}Client Dashboard{% endblock %}
 {% block topbar_title %}My Dashboard{% endblock %}
 
 {% block extra_css %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
     :root {
-        --ink: #12332b;
-        --ink-soft: #2f4d44;
-        --paper: #f1f3ef;
-        --sheet: #fbfcfa;
-        --line: #d5dbd3;
-        --muted: #62736c;
-        --accent: #d99a00;
-        --accent-soft: #fbf0d3;
-        --ok: #2f7d4f;
-        --blue: #2f5f9e;
+        --navy: #001D39;
+        --deep-blue: #0A4174;
+        --steel-blue: #49769F;
+        --teal: #4E8EA2;
+        --sea-blue: #6EA2B3;
+        --sky-blue: #7BBDE8;
+        --pale-blue: #BDD8E9;
+
+        --primary-tint: #E4EEF7;
+        --accent-soft: #E3F0F4;
+
+        --paper: #F2F6FA;
+        --sheet: #FFFFFF;
+        --surface-muted: #F8FAFC;
+
+        --line: #DCE6EF;
+        --line-strong: #C3D4E3;
+
+        --ink: #001D39;
+        --ink-soft: #0A4174;
+        --muted: #5E7389;
+        --text-muted: #8FA2B5;
+
+        --ok: #2E8B6E;
+        --warning: #C98A1B;
+        --danger: #C0453F;
+
         --head: "Familjen Grotesk", "Segoe UI", sans-serif;
+        --body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
     }
 
-    body { background: var(--paper); color: var(--ink); font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; }
-    h1, h2, h3, .num { font-family: var(--head); }
+    body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--body);
+    }
 
-    /* Masthead: the one bold moment */
-    .masthead { background: var(--ink); color: #fff; border-radius: 6px; padding: 34px 36px 0; margin-bottom: 30px; }
-    .masthead-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; }
-    .masthead h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); font-weight: 700; line-height: 1.1; letter-spacing: -.8px; margin: 0 0 10px; overflow-wrap: anywhere; }
-    .masthead p { color: #b8cdc5; max-width: 52ch; margin: 0; font-size: 1rem; line-height: 1.55; }
-    .masthead-date { color: #8fb0a4; font-size: .9rem; text-align: right; }
-    .masthead-link { display: inline-block; margin-top: 10px; padding: 9px 16px; background: var(--accent); color: var(--ink); font-weight: 700; font-size: .9rem; border-radius: 4px; text-decoration: none; }
-    .masthead-link:hover { background: #f0ad0c; color: var(--ink); }
+    h1, h2, h3, .num, .code {
+        font-family: var(--head);
+    }
 
-    .figures { display: grid; grid-template-columns: repeat(4, 1fr); margin: 30px -36px 0; border-top: 1px solid rgba(255, 255, 255, .14); }
-    .figure { padding: 20px 36px; border-right: 1px solid rgba(255, 255, 255, .14); color: inherit; text-decoration: none; }
-    .figure:last-child { border-right: 0; }
-    a.figure:hover { background: rgba(255, 255, 255, .06); color: #fff; }
-    .figure .num { display: block; font-size: 2.3rem; font-weight: 700; line-height: 1; }
-    .figure .lbl { display: block; margin-top: 6px; color: #9dbbb0; font-size: .88rem; }
-    .figure.avg .num { color: var(--accent); }
+    /* Masthead */
 
-    /* Register */
-    .register-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 0; }
-    .register-head h2 { font-size: 1.45rem; font-weight: 700; margin: 0; }
-    .register-head p { color: var(--muted); margin: 2px 0 0; font-size: .92rem; }
-    .search { width: 260px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); font-size: .92rem; }
-    .search:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .masthead {
+        background: var(--navy);
+        color: #fff;
+        border-radius: 5px;
+        padding: 34px 36px 0;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 16px 0 0; border-bottom: 2px solid var(--ink); }
-    .tab { padding: 8px 0; margin-bottom: -2px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--muted); font-weight: 600; font-size: .95rem; cursor: pointer; }
-    .tab:hover { color: var(--ink); }
-    .tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+    .masthead-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
 
-    .register { background: var(--sheet); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px; }
-    .row-item { display: grid; grid-template-columns: 110px minmax(0, 1.6fr) 130px minmax(150px, 1fr) auto; gap: 20px; align-items: center; padding: 20px 22px; border-bottom: 1px solid var(--line); }
-    .row-item:last-of-type { border-bottom: 0; }
-    .row-item:hover { background: #f6f8f4; }
+    .masthead h1 {
+        font-size: clamp(1.8rem, 4vw, 2.7rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -.8px;
+        margin: 0 0 10px;
+        overflow-wrap: anywhere;
+    }
 
-    .code { font-family: var(--head); font-weight: 600; font-size: .92rem; color: var(--ink-soft); overflow-wrap: anywhere; }
-    .name { font-family: var(--head); font-size: 1.12rem; font-weight: 600; line-height: 1.3; margin: 0 0 3px; overflow-wrap: anywhere; }
-    .name a { color: var(--ink); text-decoration: none; }
-    .name a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
-    .detail { color: var(--muted); font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .masthead p {
+        color: var(--pale-blue);
+        max-width: 52ch;
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.55;
+    }
 
-    .status { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: .88rem; }
-    .status::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--muted); }
-    .status-ongoing::before { background: var(--blue); }
-    .status-completed::before { background: var(--ok); }
-    .status-on-hold::before { background: var(--accent); }
-    .status-planning::before { background: #8a6fb0; }
+    .masthead-date {
+        color: var(--sky-blue);
+        font-size: .9rem;
+        text-align: right;
+    }
 
-    .pct { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 6px; }
-    .pct strong { font-family: var(--head); }
-    .pct span { color: var(--muted); }
-    .bar { height: 8px; background: #e1e6df; border-radius: 1px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--ink); transition: width .6s ease; }
-    .bar-fill.is-complete { background: var(--ok); }
-    .history { display: inline-block; margin-top: 7px; color: var(--ink-soft); font-size: .84rem; font-weight: 600; }
+    .masthead-link {
+        display: inline-block;
+        margin-top: 16px;
+        padding: 9px 16px;
+        background: var(--sky-blue);
+        color: var(--navy);
+        font-weight: 700;
+        font-size: .9rem;
+        border: 1px solid var(--sky-blue);
+        border-radius: 4px;
+        text-decoration: none;
+        transition: background .15s ease;
+    }
 
-    .acts { display: flex; gap: 8px; }
-    .btn-a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 4px; font-size: .86rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-    .btn-a.main { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
-    .btn-a.main:hover { background: var(--ink-soft); color: #fff; }
-    .btn-a.alt { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
-    .btn-a.alt:hover { background: var(--accent-soft); color: var(--ink); }
+    .masthead-link:hover {
+        background: var(--pale-blue);
+        border-color: var(--pale-blue);
+        color: var(--navy);
+    }
 
-    .empty { padding: 50px 20px; text-align: center; color: var(--muted); }
-    .empty i { font-size: 2.2rem; display: block; margin-bottom: 8px; }
-    .empty h3 { color: var(--ink); font-size: 1.15rem; }
-    #noMatch { display: none; }
+    /* Summary figures */
 
-    /* Notes strip under register */
-    .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 30px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
-    .note { padding: 22px 24px; border-right: 1px solid var(--line); }
-    .note:last-child { border-right: 0; }
-    .note h3 { font-size: 1rem; font-weight: 700; margin: 0 0 8px; }
-    .note p, .note li { color: var(--muted); font-size: .9rem; line-height: 1.55; }
-    .note ul { list-style: none; margin: 0; padding: 0; }
-    .note li { padding: 7px 0; border-top: 1px solid var(--line); }
-    .note li:first-child { border-top: 0; padding-top: 0; }
-    .note a { color: var(--ink); font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-    .note small { display: block; color: var(--muted); }
+    .figures {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 30px -36px 0;
+        border-top: 1px solid rgba(255, 255, 255, .14);
+    }
 
-    .footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 0 12px; }
+    .figure {
+        padding: 20px 36px;
+        border-right: 1px solid rgba(255, 255, 255, .14);
+        color: inherit;
+        text-decoration: none;
+        transition: background .15s ease;
+    }
 
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .figure:last-child {
+        border-right: 0;
+    }
+
+    a.figure:hover {
+        background: rgba(123, 189, 232, .10);
+        color: #fff;
+    }
+
+    .figure .num {
+        display: block;
+        font-size: 2.3rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #fff;
+    }
+
+    .figure .lbl {
+        display: block;
+        margin-top: 7px;
+        color: var(--pale-blue);
+        font-size: .88rem;
+    }
+
+    .figure.avg .num {
+        color: var(--sky-blue);
+    }
+
+    /* Project register heading */
+
+    .register-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 0;
+    }
+
+    .register-head h2 {
+        font-size: 1.45rem;
+        font-weight: 700;
+        margin: 0;
+        color: var(--navy);
+    }
+
+    .register-head p {
+        color: var(--muted);
+        margin: 2px 0 0;
+        font-size: .92rem;
+    }
+
+    .search {
+        width: 260px;
+        max-width: 100%;
+        padding: 9px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        background: var(--sheet);
+        color: var(--ink);
+        font-size: .92rem;
+    }
+
+    .search::placeholder {
+        color: var(--text-muted);
+    }
+
+    .search:focus {
+        outline: 2px solid var(--sky-blue);
+        border-color: var(--steel-blue);
+    }
+
+    /* Status tabs */
+
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 22px;
+        margin: 16px 0 0;
+        border-bottom: 2px solid var(--navy);
+    }
+
+    .tab {
+        padding: 8px 0;
+        margin-bottom: -2px;
+        background: none;
+        border: 0;
+        border-bottom: 4px solid transparent;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: .95rem;
+        cursor: pointer;
+        transition: color .15s ease, border-color .15s ease;
+    }
+
+    .tab:hover {
+        color: var(--deep-blue);
+    }
+
+    .tab.active {
+        color: var(--deep-blue);
+        border-bottom-color: var(--teal);
+    }
+
+    /* Project register */
+
+    .register {
+        background: var(--sheet);
+        border: 1px solid var(--line);
+        border-top: 0;
+        border-radius: 0 0 5px 5px;
+    }
+
+    .row-item {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1.6fr) 130px minmax(150px, 1fr) auto;
+        gap: 20px;
+        align-items: center;
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--line);
+        transition: background .15s ease;
+    }
+
+    .row-item:last-of-type {
+        border-bottom: 0;
+    }
+
+    .row-item:hover {
+        background: var(--surface-muted);
+    }
+
+    .code {
+        font-weight: 600;
+        font-size: .92rem;
+        color: var(--steel-blue);
+        overflow-wrap: anywhere;
+    }
+
+    .name {
+        font-family: var(--head);
+        font-size: 1.12rem;
+        font-weight: 600;
+        line-height: 1.3;
+        margin: 0 0 3px;
+        overflow-wrap: anywhere;
+    }
+
+    .name a {
+        color: var(--navy);
+        text-decoration: none;
+    }
+
+    .name a:hover {
+        color: var(--deep-blue);
+        text-decoration: underline;
+        text-decoration-color: var(--teal);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+
+    .detail {
+        color: var(--muted);
+        font-size: .88rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    /* Project status */
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 600;
+        font-size: .88rem;
+        color: var(--muted);
+    }
+
+    .status::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--muted);
+        flex-shrink: 0;
+    }
+
+    .status-ongoing::before {
+        background: var(--teal);
+    }
+
+    .status-completed::before {
+        background: var(--ok);
+    }
+
+    .status-on-hold::before {
+        background: var(--warning);
+    }
+
+    .status-planning::before {
+        background: var(--steel-blue);
+    }
+
+    /* Project progress */
+
+    .pct {
+        display: flex;
+        justify-content: space-between;
+        font-size: .85rem;
+        margin-bottom: 6px;
+        gap: 10px;
+    }
+
+    .pct strong {
+        font-family: var(--head);
+        color: var(--navy);
+    }
+
+    .pct span {
+        color: var(--muted);
+        text-align: right;
+    }
+
+    .bar {
+        height: 8px;
+        background: var(--primary-tint);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .bar-fill {
+        height: 100%;
+        width: 0;
+        background: var(--deep-blue);
+        transition: width .6s ease;
+    }
+
+    .bar-fill.is-complete {
+        background: var(--ok);
+    }
+
+    .history {
+        display: inline-block;
+        margin-top: 7px;
+        color: var(--steel-blue);
+        font-size: .84rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .history:hover {
+        color: var(--deep-blue);
+        text-decoration: underline;
+    }
+
+    /* Action buttons */
+
+    .acts {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 13px;
+        border-radius: 4px;
+        font-size: .86rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background .15s ease, color .15s ease;
+    }
+
+    .btn-a.main {
+        background: var(--deep-blue);
+        color: #fff;
+        border: 1px solid var(--deep-blue);
+    }
+
+    .btn-a.main:hover {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+    }
+
+    .btn-a.alt {
+        background: #fff;
+        color: var(--deep-blue);
+        border: 1px solid var(--steel-blue);
+    }
+
+    .btn-a.alt:hover {
+        background: var(--primary-tint);
+        color: var(--navy);
+    }
+
+    /* Empty states */
+
+    .empty {
+        padding: 50px 20px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    .empty i {
+        font-size: 2.2rem;
+        display: block;
+        margin-bottom: 8px;
+        color: var(--steel-blue);
+    }
+
+    .empty h3 {
+        color: var(--navy);
+        font-size: 1.15rem;
+    }
+
+    #noMatch {
+        display: none;
+    }
+
+    /* Footer */
+
+    .footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: .85rem;
+        padding: 30px 0 12px;
+    }
+
+    /* Responsive */
 
     @media (max-width: 1100px) {
-        .row-item { grid-template-columns: 90px minmax(0, 1fr) 150px; }
-        .row-item .progress-col { grid-column: 2 / 4; }
-        .row-item .acts { grid-column: 1 / 4; }
+        .row-item {
+            grid-template-columns: 90px minmax(0, 1fr) 150px;
+        }
+
+        .row-item .progress-col {
+            grid-column: 2 / 4;
+        }
+
+        .row-item .acts {
+            grid-column: 1 / 4;
+        }
     }
+
     @media (max-width: 767px) {
-        .masthead { padding: 26px 20px 0; }
-        .masthead-date { text-align: left; }
-        .figures { grid-template-columns: repeat(2, 1fr); margin: 24px -20px 0; }
-        .figure { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, .14); }
-        .figure:nth-child(2n) { border-right: 0; }
-        .row-item { grid-template-columns: 1fr; gap: 12px; padding: 18px; }
-        .row-item .progress-col, .row-item .acts { grid-column: auto; }
-        .acts .btn-a { flex: 1; justify-content: center; }
-        .notes { grid-template-columns: 1fr; }
-        .note { border-right: 0; border-bottom: 1px solid var(--line); }
-        .note:last-child { border-bottom: 0; }
-        .search { width: 100%; }
+        .masthead {
+            padding: 26px 20px 0;
+        }
+
+        .masthead-date {
+            text-align: left;
+        }
+
+        .figures {
+            grid-template-columns: repeat(2, 1fr);
+            margin: 24px -20px 0;
+        }
+
+        .figure {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, .14);
+        }
+
+        .figure:nth-child(2n) {
+            border-right: 0;
+        }
+
+        .row-item {
+            grid-template-columns: 1fr;
+            gap: 12px;
+            padding: 18px;
+        }
+
+        .row-item .progress-col,
+        .row-item .acts {
+            grid-column: auto;
+        }
+
+        .acts .btn-a {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .search {
+            width: 100%;
+        }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+
+    @media (max-width: 400px) {
+        .figure {
+            padding: 15px 14px;
+        }
+
+        .figure .num {
+            font-size: 1.9rem;
+        }
+
+        .figure .lbl {
+            font-size: .82rem;
+        }
+
+        .tabs {
+            gap: 4px 15px;
+        }
+
+        .tab {
+            font-size: .88rem;
+        }
+
+        .acts {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: .01ms !important;
+            animation-duration: .01ms !important;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -150,7 +575,10 @@
             <p>See where each project stands, review completed stages and message your project team.</p>
             <a href="#register" class="masthead-link">Go to my projects</a>
         </div>
-        <div class="masthead-date">{% now "l, j F Y" %}</div>
+
+        <div class="masthead-date">
+            {% now "l, j F Y" %}
+        </div>
     </div>
 
     <div class="figures">
@@ -158,14 +586,17 @@
             <span class="num">{{ total_projects }}</span>
             <span class="lbl">Total projects</span>
         </div>
+
         <div class="figure">
             <span class="num">{{ ongoing_projects }}</span>
             <span class="lbl">Ongoing</span>
         </div>
+
         <a class="figure" href="{% url 'client_project_history' %}">
             <span class="num">{{ completed_projects }}</span>
             <span class="lbl">Completed &ndash; view history</span>
         </a>
+
         <div class="figure avg">
             <span class="num" id="avgProgress">&ndash;</span>
             <span class="lbl">Average progress</span>
@@ -175,13 +606,22 @@
 
 <!-- Project register -->
 <section id="register">
+
     <div class="register-head">
         <div>
             <h2>My projects</h2>
-            <p>{{ active_projects_count }} active project{{ active_projects_count|pluralize }}</p>
+            <p>
+                {{ active_projects_count }} active project{{ active_projects_count|pluralize }}
+            </p>
         </div>
+
         {% if projects %}
-        <input type="search" class="search" id="projectSearch" placeholder="Search name, code or location" aria-label="Search projects">
+        <input
+            type="search"
+            class="search"
+            id="projectSearch"
+            placeholder="Search name, code or location"
+            aria-label="Search projects">
         {% endif %}
     </div>
 
@@ -195,23 +635,42 @@
     </div>
     {% endif %}
 
-    <div class="register" {% if not projects %}style="border-top:1px solid var(--line);border-radius:6px;margin-top:16px;"{% endif %}>
+    <div class="register"
+         {% if not projects %}
+         style="border-top:1px solid var(--line);border-radius:5px;margin-top:16px;"
+         {% endif %}>
 
         {% for project in projects %}
+
         <article class="row-item project-row"
                  data-status="{{ project.status }}"
                  data-search="{{ project.name|lower }} {{ project.project_code|lower }} {{ project.location|default:''|lower }}">
 
-            <div class="code">{{ project.project_code }}</div>
+            <div class="code">
+                {{ project.project_code }}
+            </div>
 
             <div>
-                <h3 class="name"><a href="{% url 'project_detail' project.id %}">{{ project.name }}</a></h3>
+                <h3 class="name">
+                    <a href="{% url 'project_detail' project.id %}">
+                        {{ project.name }}
+                    </a>
+                </h3>
+
                 <div class="detail">
                     {{ project.location|default:"Location not specified" }}
-                    {% if project.start_date %}&ensp;|&ensp;Started {{ project.start_date|date:"j M Y" }}{% endif %}
+
+                    {% if project.start_date %}
+                        &ensp;|&ensp;Started {{ project.start_date|date:"j M Y" }}
+                    {% endif %}
                 </div>
+
                 <div class="detail">
-                    {% if project.description %}{{ project.description|truncatewords:16 }}{% else %}No description added yet.{% endif %}
+                    {% if project.description %}
+                        {{ project.description|truncatewords:16 }}
+                    {% else %}
+                        No description added yet.
+                    {% endif %}
                 </div>
             </div>
 
@@ -226,54 +685,86 @@
             </div>
 
             <div class="progress-col">
+
                 <div class="pct">
                     <strong>{{ project.progress|default_if_none:0 }}%</strong>
+
                     <span>
-                        {% if project.progress >= 100 %}Completed
-                        {% elif project.progress > 0 %}In progress
-                        {% else %}Awaiting updates{% endif %}
+                        {% if project.progress >= 100 %}
+                            Completed
+                        {% elif project.progress > 0 %}
+                            In progress
+                        {% else %}
+                            Awaiting updates
+                        {% endif %}
                     </span>
                 </div>
+
                 <div class="bar">
-                    <div class="bar-fill" role="progressbar"
+                    <div class="bar-fill"
+                         role="progressbar"
                          data-progress="{{ project.progress|default_if_none:0 }}"
                          aria-valuenow="{{ project.progress|default_if_none:0 }}"
-                         aria-valuemin="0" aria-valuemax="100" aria-label="Project progress"></div>
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-label="Project progress">
+                    </div>
                 </div>
-                <a class="history" href="{% url 'client_project_history' %}?project={{ project.id }}">Stage history</a>
+
+                <a class="history"
+                   href="{% url 'client_project_history' %}?project={{ project.id }}">
+                    Stage history
+                </a>
+
             </div>
 
             <div class="acts">
-                <a href="{% url 'project_detail' project.id %}" class="btn-a main">View</a>
+
+                <a href="{% url 'project_detail' project.id %}" class="btn-a main">
+                    View
+                </a>
+
                 <a href="{% url 'client_project_messages' project.id %}" class="btn-a alt">
+                    <i class="bi bi-chat-dots"></i>
                     Chat
+
                     {% if project.unread_message_count > 0 %}
-                        <span class="badge rounded-pill bg-danger">{{ project.unread_message_count }}</span>
+                        <span class="badge rounded-pill bg-danger">
+                            {{ project.unread_message_count }}
+                        </span>
                     {% endif %}
                 </a>
+
             </div>
+
         </article>
+
         {% empty %}
+
         <div class="empty">
             <i class="bi bi-buildings"></i>
             <h3>No projects yet</h3>
-            <p class="mb-0">Projects assigned to your account will appear here. Contact your project team if you expected to see one.</p>
+            <p class="mb-0">
+                Projects assigned to your account will appear here.
+                Contact your project team if you expected to see one.
+            </p>
         </div>
+
         {% endfor %}
 
         <div class="empty" id="noMatch">
             <i class="bi bi-search"></i>
             <h3>No matching projects</h3>
-            <p class="mb-0">Try a different search or choose another status.</p>
+            <p class="mb-0">
+                Try a different search or choose another status.
+            </p>
         </div>
+
     </div>
 </section>
 
-<!-- Notes -->
-
-
 <footer class="footer">
-ArchitectPACE
+    ArchitectPACE
 </footer>
 
 {% endblock %}
@@ -281,48 +772,93 @@ ArchitectPACE
 
 {% block extra_js %}
 <script>
-    var fills = document.querySelectorAll('.bar-fill[data-progress]');
-    var sum = 0, count = 0;
-    fills.forEach(function (bar) {
-        var p = Number(bar.dataset.progress);
-        if (Number.isFinite(p)) {
-            p = Math.min(100, Math.max(0, p));
-            bar.style.width = p + '%';
-            if (p >= 100) bar.classList.add('is-complete');
-            sum += p; count++;
-        }
-    });
-    var avg = document.getElementById('avgProgress');
-    if (avg && count) avg.textContent = Math.round(sum / count) + '%';
+    document.addEventListener('DOMContentLoaded', function () {
 
-    (function () {
-        var rows = document.querySelectorAll('.project-row');
-        if (!rows.length) return;
-        var search = document.getElementById('projectSearch');
-        var tabs = document.querySelectorAll('.tab');
-        var noMatch = document.getElementById('noMatch');
-        var status = 'all';
+        /* Project progress and average calculation */
 
-        function apply() {
-            var q = (search.value || '').trim().toLowerCase(), shown = 0;
-            rows.forEach(function (r) {
-                var ok = (status === 'all' || r.dataset.status === status) &&
-                         (!q || r.dataset.search.indexOf(q) !== -1);
-                r.style.display = ok ? '' : 'none';
-                if (ok) shown++;
-            });
-            noMatch.style.display = shown ? 'none' : 'block';
-        }
+        var fills = document.querySelectorAll('.bar-fill[data-progress]');
+        var sum = 0;
+        var count = 0;
 
-        search.addEventListener('input', apply);
-        tabs.forEach(function (t) {
-            t.addEventListener('click', function () {
-                tabs.forEach(function (x) { x.classList.remove('active'); });
-                t.classList.add('active');
-                status = t.dataset.filter;
-                apply();
-            });
+        fills.forEach(function (bar) {
+            var p = Number(bar.dataset.progress);
+
+            if (Number.isFinite(p)) {
+                p = Math.min(100, Math.max(0, p));
+
+                bar.style.width = p + '%';
+                bar.setAttribute('aria-valuenow', p);
+
+                if (p >= 100) {
+                    bar.classList.add('is-complete');
+                }
+
+                sum += p;
+                count++;
+            }
         });
-    })();
+
+        var avg = document.getElementById('avgProgress');
+
+        if (avg && count) {
+            avg.textContent = Math.round(sum / count) + '%';
+        }
+
+        /* Project search and status filters */
+
+        (function () {
+            var rows = document.querySelectorAll('.project-row');
+
+            if (!rows.length) {
+                return;
+            }
+
+            var search = document.getElementById('projectSearch');
+            var tabs = document.querySelectorAll('.tab');
+            var noMatch = document.getElementById('noMatch');
+            var status = 'all';
+
+            function apply() {
+                var q = search ? search.value.trim().toLowerCase() : '';
+                var shown = 0;
+
+                rows.forEach(function (r) {
+                    var ok =
+                        (status === 'all' || r.dataset.status === status) &&
+                        (!q || r.dataset.search.indexOf(q) !== -1);
+
+                    r.style.display = ok ? '' : 'none';
+
+                    if (ok) {
+                        shown++;
+                    }
+                });
+
+                if (noMatch) {
+                    noMatch.style.display = shown ? 'none' : 'block';
+                }
+            }
+
+            if (search) {
+                search.addEventListener('input', apply);
+            }
+
+            tabs.forEach(function (t) {
+                t.addEventListener('click', function () {
+
+                    tabs.forEach(function (x) {
+                        x.classList.remove('active');
+                    });
+
+                    t.classList.add('active');
+                    status = t.dataset.filter;
+
+                    apply();
+                });
+            });
+
+        })();
+
+    });
 </script>
 {% endblock %}

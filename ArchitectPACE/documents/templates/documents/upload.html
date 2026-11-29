@@ -1,133 +1,364 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'accounts/base_staff.html' %}
 
-    <title>
-        {% if is_edit %}Edit Document{% else %}Upload Document{% endif %}
-        | ArchitectPACE
-    </title>
+{% block page_title %}
+    {% if is_edit %}Edit Document{% else %}Upload Document{% endif %}
+{% endblock %}
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-</head>
+{% block topbar_title %}
+    {% if is_edit %}Edit Document{% else %}Upload Document{% endif %}
+{% endblock %}
 
-<body class="bg-light">
 
-<nav class="navbar navbar-dark bg-dark">
-    <div class="container">
+{% block extra_css %}
+<style>
+    .document-form-page {
+        color: #303630;
+    }
 
-        <a href="{% url 'staff_dashboard' %}" class="navbar-brand fw-bold">
-            ArchitectPACE
+    .form-header {
+        margin-bottom: 25px;
+    }
+
+    .form-header h4 {
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .form-header p {
+        color: #858B82;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .form-panel {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        padding: 30px;
+    }
+
+    .form-project-info {
+        background: #F8F7F3;
+        border-left: 3px solid #748064;
+        padding: 15px 18px;
+        margin-bottom: 25px;
+    }
+
+    .form-project-info .label {
+        color: #858B82;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 5px;
+    }
+
+    .form-project-info .value {
+        color: #303630;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .form-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #59634F;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #E9E5DC;
+    }
+
+    .document-form-page .form-label {
+        color: #303630;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .document-form-page .form-control,
+    .document-form-page .form-select {
+        border: 1px solid #DCDDD5;
+        border-radius: 0;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: #303630;
+        background-color: #fff;
+    }
+
+    .document-form-page .form-control:focus,
+    .document-form-page .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 2px rgba(116, 128, 100, .12);
+    }
+
+    .document-form-page textarea.form-control {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .document-form-page input[type="checkbox"] {
+        accent-color: #59634F;
+    }
+
+    .document-form-page .form-check {
+        padding: 13px 15px 13px 38px;
+        background: #F8F7F3;
+        border: 1px solid #E9E5DC;
+    }
+
+    .document-form-page .form-check-input {
+        margin-left: -23px;
+        margin-top: 3px;
+    }
+
+    .document-form-page .form-check-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #303630;
+    }
+
+    .current-file-panel {
+        background: #EEF1E9;
+        border: 1px solid #DCE3D5;
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+
+    .current-file-panel a {
+        color: #59634F;
+        font-weight: 600;
+        font-size: 12px;
+        word-break: break-word;
+    }
+
+    .current-file-panel p {
+        color: #748064;
+        font-size: 11px;
+        margin-bottom: 0;
+        margin-top: 8px;
+    }
+
+    .btn-architect {
+        background: #59634F;
+        border: 1px solid #59634F;
+        color: #fff;
+        padding: 10px 18px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #fff;
+    }
+
+    .btn-outline-architect {
+        background: #fff;
+        border: 1px solid #D8DCD2;
+        color: #59634F;
+        padding: 10px 18px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .btn-outline-architect:hover {
+        background: #EEF1E9;
+        color: #303630;
+    }
+
+    .form-actions {
+        border-top: 1px solid #E9E5DC;
+        padding-top: 22px;
+        margin-top: 25px;
+    }
+
+    .required-note {
+        font-size: 11px;
+        color: #858B82;
+    }
+
+    @media (max-width: 576px) {
+        .form-panel {
+            padding: 20px 16px;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block staff_content %}
+
+<div class="document-form-page">
+
+    <!-- Breadcrumb -->
+    <div class="mb-3">
+        <a href="{% url 'documents:documents_dashboard' project.id %}"
+           class="text-decoration-none small"
+           style="color:#748064;">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Documents
         </a>
+    </div>
 
-        <a href="{% url 'staff_logout' %}" class="btn btn-outline-light btn-sm">
-            Logout
-        </a>
+
+    <!-- Page Header -->
+    <div class="form-header">
+
+        <h4>
+            {% if is_edit %}
+                <i class="bi bi-pencil-square me-2"
+                   style="color:#748064;"></i>
+                Edit Document
+            {% else %}
+                <i class="bi bi-cloud-arrow-up me-2"
+                   style="color:#748064;"></i>
+                Upload Document
+            {% endif %}
+        </h4>
+
+        <p>
+            {% if is_edit %}
+                Update the document information or replace the existing file.
+            {% else %}
+                Add a new document to your project documentation.
+            {% endif %}
+        </p>
 
     </div>
-</nav>
 
-<div class="container py-5">
-
-    <a
-        href="{% url 'documents:documents_dashboard' project.id %}"
-        class="btn btn-outline-secondary btn-sm mb-4"
-    >
-        &larr; Back to Documents
-    </a>
 
     <div class="row justify-content-center">
-        <div class="col-lg-8">
 
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4 p-md-5">
+        <div class="col-xl-9 col-lg-10">
 
-                    <h2 class="fw-bold mb-2">
-                        {% if is_edit %}
-                            Edit Document
-                        {% else %}
-                            Upload Document
-                        {% endif %}
-                    </h2>
+            <div class="form-panel">
 
-                    <p class="text-muted mb-4">
-                        Project: <strong>{{ project.name }}</strong>
-                    </p>
+                <!-- Project Information -->
+                <div class="form-project-info">
 
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
-                                {{ message }}
+                    <div class="label">
+                        <i class="bi bi-building me-1"></i>
+                        Project
+                    </div>
 
-                                <button
-                                    type="button"
+                    <div class="value">
+                        {{ project.name }}
+                    </div>
+
+                    <div class="small text-muted mt-1">
+                        {{ project.project_code }}
+                    </div>
+
+                </div>
+
+
+                <!-- Django Messages -->
+                {% if messages %}
+
+                    {% for message in messages %}
+
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-0"
+                             role="alert">
+
+                            {{ message }}
+
+                            <button type="button"
                                     class="btn-close"
                                     data-bs-dismiss="alert"
-                                ></button>
+                                    aria-label="Close">
+                            </button>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+
+                <!-- Non Field Errors -->
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger rounded-0">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Current File -->
+                {% if is_edit and document.file %}
+
+                    <div class="current-file-panel">
+
+                        <div class="d-flex align-items-start gap-3">
+
+                            <i class="bi bi-file-earmark-check fs-4"
+                               style="color:#59634F;"></i>
+
+                            <div>
+
+                                <div class="fw-bold small mb-2">
+                                    Current Document File
+                                </div>
+
+                                <a href="{{ document.file.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>
+                                    {{ document.file.name }}
+
+                                </a>
+
+                                <p>
+                                    Select another file below only if you want to replace the current file.
+                                </p>
+
                             </div>
-                        {% endfor %}
-                    {% endif %}
 
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger">
-                            {{ form.non_field_errors }}
                         </div>
-                    {% endif %}
 
-                    {% if is_edit and document.file %}
-                        <div class="alert alert-info">
-                            <strong>Current file:</strong>
+                    </div>
 
-                            <a
-                                href="{{ document.file.url }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                {{ document.file.name }}
-                            </a>
+                {% endif %}
 
-                            <p class="small mb-0 mt-2">
-                                Select another file below only if you want to replace it.
-                            </p>
-                        </div>
-                    {% endif %}
 
-                    <form
-                        method="post"
-                        enctype="multipart/form-data"
-                        action="{% if is_edit %}{% url 'documents:update_document' project.id document.id %}{% else %}{% url 'documents:upload_document' project.id %}{% endif %}"
-                    >
+                <!-- Document Form -->
+                <form
+                    method="post"
+                    enctype="multipart/form-data"
+                    action="{% if is_edit %}{% url 'documents:update_document' project.id document.id %}{% else %}{% url 'documents:upload_document' project.id %}{% endif %}"
+                >
 
-                        {% csrf_token %}
+                    {% csrf_token %}
 
-                        {% for field in form %}
 
-                            <div class="mb-3">
+                    <div class="form-section-title">
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        Document Information
+                    </div>
 
-                                {% if field.field.widget.input_type == "checkbox" %}
 
-                                    <div class="form-check">
-                                        {{ field }}
+                    {% for field in form %}
 
-                                        <label
-                                            class="form-check-label"
-                                            for="{{ field.id_for_label }}"
-                                        >
-                                            {{ field.label }}
-                                        </label>
-                                    </div>
+                        <div class="mb-4">
 
-                                {% else %}
+                            {% if field.field.widget.input_type == "checkbox" %}
 
-                                    <label
-                                        class="form-label fw-semibold"
-                                        for="{{ field.id_for_label }}"
-                                    >
+                                <div class="form-check">
+
+                                    {{ field }}
+
+                                    <label class="form-check-label"
+                                           for="{{ field.id_for_label }}">
                                         {{ field.label }}
 
                                         {% if field.field.required %}
@@ -135,56 +366,138 @@
                                         {% endif %}
                                     </label>
 
-                                    {{ field }}
+                                </div>
 
-                                {% endif %}
+                            {% else %}
 
-                                {% if field.help_text %}
-                                    <div class="form-text">
-                                        {{ field.help_text }}
-                                    </div>
-                                {% endif %}
+                                <label class="form-label"
+                                       for="{{ field.id_for_label }}">
 
-                                {% for error in field.errors %}
-                                    <div class="text-danger small mt-1">
-                                        {{ error }}
-                                    </div>
-                                {% endfor %}
+                                    {{ field.label }}
 
-                            </div>
+                                    {% if field.field.required %}
+                                        <span class="text-danger">*</span>
+                                    {% endif %}
 
-                        {% endfor %}
+                                </label>
 
-                        <div class="d-flex gap-2 flex-wrap mt-4">
+                                {{ field }}
 
-                            <button type="submit" class="btn btn-primary">
-                                {% if is_edit %}
-                                    Save Changes
-                                {% else %}
-                                    Upload Document
-                                {% endif %}
-                            </button>
+                            {% endif %}
 
-                            <a
-                                href="{% url 'documents:documents_dashboard' project.id %}"
-                                class="btn btn-outline-secondary"
-                            >
-                                Cancel
-                            </a>
+
+                            {% if field.help_text %}
+
+                                <div class="form-text small mt-2">
+                                    {{ field.help_text }}
+                                </div>
+
+                            {% endif %}
+
+
+                            {% for error in field.errors %}
+
+                                <div class="text-danger small mt-2">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
 
                         </div>
 
-                    </form>
+                    {% endfor %}
 
-                </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                            <span class="required-note">
+                                <span class="text-danger">*</span>
+                                Required fields
+                            </span>
+
+                            <div class="d-flex gap-2 flex-wrap">
+
+                                <a href="{% url 'documents:documents_dashboard' project.id %}"
+                                   class="btn btn-outline-architect">
+
+                                    <i class="bi bi-x-lg me-1"></i>
+                                    Cancel
+
+                                </a>
+
+
+                                <button type="submit"
+                                        class="btn btn-architect">
+
+                                    {% if is_edit %}
+
+                                        <i class="bi bi-check2-circle me-1"></i>
+                                        Save Changes
+
+                                    {% else %}
+
+                                        <i class="bi bi-cloud-arrow-up me-1"></i>
+                                        Upload Document
+
+                                    {% endif %}
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
             </div>
 
         </div>
+
     </div>
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
 
-</body>
-</html>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Add Bootstrap classes to Django generated form fields.
+    const formFields = document.querySelectorAll(
+        '.document-form-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), ' +
+        '.document-form-page select, ' +
+        '.document-form-page textarea'
+    );
+
+    formFields.forEach(function (field) {
+
+        if (field.type === 'file') {
+            field.classList.add('form-control');
+        } else if (field.tagName === 'SELECT') {
+            field.classList.add('form-select');
+        } else {
+            field.classList.add('form-control');
+        }
+
+    });
+
+    // Style Django checkbox fields.
+    const checkboxes = document.querySelectorAll(
+        '.document-form-page input[type="checkbox"]'
+    );
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.classList.add('form-check-input');
+    });
+
+});
+</script>
+{% endblock %}

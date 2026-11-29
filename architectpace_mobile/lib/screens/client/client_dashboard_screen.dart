@@ -1,6 +1,7 @@
 
 import 'dart:math' as math;
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -22,6 +23,9 @@ class ClientDashboardScreen extends StatefulWidget {
 class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
   final AuthService _authService = AuthService();
 
+  final TextEditingController _projectSearchController =
+      TextEditingController();
+
   bool isLoading = true;
   String? errorMessage;
 
@@ -32,6 +36,10 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
 
   int currentIndex = 0;
   int unreadMessageCount = 0;
+
+  String _projectSearchQuery = '';
+  String _progressSort = 'high_to_low';
+  String _statusFilter = 'all';
 
   Timer? _notificationTimer;
   bool _isFetchingNotificationCount = false;
@@ -56,6 +64,7 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
   @override
   void dispose() {
     _notificationTimer?.cancel();
+    _projectSearchController.dispose();
     super.dispose();
   }
 
@@ -152,11 +161,25 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // PROJECT FILTERS
+  // PROJECT FILTERS AND SORTING
   // ---------------------------------------------------------------------------
 
   String _projectStatus(Map<String, dynamic> project) {
     return (project['status'] ?? '').toString().toLowerCase().trim();
+  }
+
+  double _getProjectProgress(Map<String, dynamic> project) {
+    final value = project['progress'];
+
+    double progress;
+
+    if (value is num) {
+      progress = value.toDouble();
+    } else {
+      progress = double.tryParse(value?.toString() ?? '') ?? 0.0;
+    }
+
+    return progress.clamp(0.0, 100.0).toDouble();
   }
 
   List<Map<String, dynamic>> get ongoingProjects =>
@@ -175,6 +198,44 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
   List<Map<String, dynamic>> get completedProjects =>
       projects.where((p) => _projectStatus(p) == 'completed').toList();
 
+  // Search, filter and sort active projects.
+  List<Map<String, dynamic>> get filteredActiveProjects {
+    final query = _projectSearchQuery.trim().toLowerCase();
+
+    final result = activeProjects.where((project) {
+      final name = (project['name'] ?? '').toString().toLowerCase();
+      final code =
+          (project['project_code'] ?? '').toString().toLowerCase();
+      final location =
+          (project['location'] ?? '').toString().toLowerCase();
+
+      final matchesSearch = query.isEmpty ||
+          name.contains(query) ||
+          code.contains(query) ||
+          location.contains(query);
+
+      final status = _projectStatus(project);
+
+      final matchesStatus =
+          _statusFilter == 'all' || status == _statusFilter;
+
+      return matchesSearch && matchesStatus;
+    }).toList();
+
+    result.sort((a, b) {
+      final progressA = _getProjectProgress(a);
+      final progressB = _getProjectProgress(b);
+
+      if (_progressSort == 'low_to_high') {
+        return progressA.compareTo(progressB);
+      }
+
+      return progressB.compareTo(progressA);
+    });
+
+    return result;
+  }
+
   int get totalProjects => projects.length;
 
   int get ongoingCount => ongoingProjects.length;
@@ -186,11 +247,19 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
 
     final total = ongoingProjects.fold<double>(
       0,
-      (sum, project) =>
-          sum + ((project['progress'] as num?)?.toDouble() ?? 0),
+      (sum, project) => sum + _getProjectProgress(project),
     );
 
     return total / ongoingProjects.length;
+  }
+
+  void _clearProjectFilters() {
+    setState(() {
+      _projectSearchQuery = '';
+      _progressSort = 'high_to_low';
+      _statusFilter = 'all';
+      _projectSearchController.clear();
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -253,7 +322,6 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
     });
   }
 
-  // Open selected project and pass the complete project list.
   void _openProject(Map<String, dynamic> project) {
     HapticFeedback.selectionClick();
 
@@ -344,7 +412,6 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
           ),
         ),
 
-        // Profile Avatar
         GestureDetector(
           onTap: _openProfile,
           child: Padding(
@@ -480,10 +547,18 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
 
           const SizedBox(height: 12),
 
-          if (activeProjects.isEmpty)
-            _emptyState()
+          _buildProjectSearchAndFilter(),
+
+          const SizedBox(height: 12),
+
+          _buildProjectResultCount(),
+
+          const SizedBox(height: 12),
+
+          if (filteredActiveProjects.isEmpty)
+            _buildNoMatchingProjects()
           else
-            ...activeProjects.map(_projectCard),
+            ...filteredActiveProjects.map(_projectCard),
         ],
       ),
     );
@@ -617,9 +692,7 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
   // ---------------------------------------------------------------------------
 
   Widget _projectCard(Map<String, dynamic> project) {
-    final progress =
-        ((project['progress'] as num?)?.toDouble() ?? 0)
-            .clamp(0.0, 100.0);
+    final progress = _getProjectProgress(project);
 
     final code = (project['project_code'] ?? '').toString();
     final location = (project['location'] ?? '').toString();
@@ -768,6 +841,340 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
   }
 
   // ---------------------------------------------------------------------------
+  // PROJECT SEARCH AND FILTER
+  // ---------------------------------------------------------------------------
+
+  Widget _buildProjectSearchAndFilter() {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: TextField(
+              controller: _projectSearchController,
+              onChanged: (value) {
+                setState(() {
+                  _projectSearchQuery = value;
+                });
+              },
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.ink,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Search projects...',
+                hintStyle: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textMuted,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.textSecondary,
+                  size: 21,
+                ),
+                suffixIcon: _projectSearchQuery.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _projectSearchController.clear();
+
+                          setState(() {
+                            _projectSearchQuery = '';
+                          });
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: AppColors.textSecondary,
+                        ),
+                      )
+                    : null,
+                border: InputBorder.none,
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 13),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        PopupMenuButton<String>(
+          tooltip: 'Filter and sort projects',
+          onSelected: (value) {
+            setState(() {
+              switch (value) {
+                case 'high_to_low':
+                case 'low_to_high':
+                  _progressSort = value;
+                  break;
+
+                case 'all':
+                case 'planning':
+                case 'ongoing':
+                case 'on_hold':
+                  _statusFilter = value;
+                  break;
+
+                case 'reset':
+                  _progressSort = 'high_to_low';
+                  _statusFilter = 'all';
+                  _projectSearchQuery = '';
+                  _projectSearchController.clear();
+                  break;
+              }
+            });
+          },
+          offset: const Offset(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          itemBuilder: (context) => [
+            const PopupMenuItem<String>(
+              enabled: false,
+              child: Text(
+                'SORT BY PROGRESS',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            PopupMenuItem<String>(
+              value: 'high_to_low',
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.arrow_downward_rounded,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text('Highest progress first'),
+                  ),
+                  if (_progressSort == 'high_to_low')
+                    const Icon(Icons.check, size: 18),
+                ],
+              ),
+            ),
+            PopupMenuItem<String>(
+              value: 'low_to_high',
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.arrow_upward_rounded,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text('Lowest progress first'),
+                  ),
+                  if (_progressSort == 'low_to_high')
+                    const Icon(Icons.check, size: 18),
+                ],
+              ),
+            ),
+            const PopupMenuDivider(),
+            const PopupMenuItem<String>(
+              enabled: false,
+              child: Text(
+                'FILTER BY STATUS',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            PopupMenuItem<String>(
+              value: 'all',
+              child: _buildFilterMenuRow(
+                'All Status',
+                _statusFilter == 'all',
+              ),
+            ),
+            PopupMenuItem<String>(
+              value: 'planning',
+              child: _buildFilterMenuRow(
+                'Planning',
+                _statusFilter == 'planning',
+              ),
+            ),
+            PopupMenuItem<String>(
+              value: 'ongoing',
+              child: _buildFilterMenuRow(
+                'Ongoing',
+                _statusFilter == 'ongoing',
+              ),
+            ),
+            PopupMenuItem<String>(
+              value: 'on_hold',
+              child: _buildFilterMenuRow(
+                'On Hold',
+                _statusFilter == 'on_hold',
+              ),
+            ),
+            const PopupMenuDivider(),
+            const PopupMenuItem<String>(
+              value: 'reset',
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.refresh_rounded,
+                    size: 18,
+                  ),
+                  SizedBox(width: 10),
+                  Text('Reset filters'),
+                ],
+              ),
+            ),
+          ],
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: _statusFilter != 'all' ||
+                        _progressSort != 'high_to_low'
+                    ? AppColors.primary
+                    : AppColors.border,
+              ),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  Icons.tune_rounded,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+                if (_statusFilter != 'all' ||
+                    _progressSort != 'high_to_low')
+                  Positioned(
+                    top: 9,
+                    right: 9,
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterMenuRow(String label, bool selected) {
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        if (selected)
+          const Icon(
+            Icons.check,
+            size: 18,
+            color: AppColors.primary,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildProjectResultCount() {
+    final count = filteredActiveProjects.length;
+    final total = activeProjects.length;
+
+    return Row(
+      children: [
+        Text(
+          '$count of $total active ${total == 1 ? 'project' : 'projects'}',
+          style: const TextStyle(
+            fontSize: 11,
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const Spacer(),
+        Text(
+          _progressSort == 'high_to_low'
+              ? 'Progress: High to Low'
+              : 'Progress: Low to High',
+          style: const TextStyle(
+            fontSize: 10,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNoMatchingProjects() {
+    final hasSearch = _projectSearchQuery.trim().isNotEmpty;
+    final hasFilter = _statusFilter != 'all';
+
+    if (activeProjects.isEmpty) {
+      return _emptyState();
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        vertical: 30,
+        horizontal: 20,
+      ),
+      decoration: _cardDecoration(),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.search_off_rounded,
+            size: 38,
+            color: AppColors.textMuted,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'No matching projects',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            hasSearch || hasFilter
+                ? 'Try another search or change your filters.'
+                : 'No projects found.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextButton.icon(
+            onPressed: _clearProjectFilters,
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: const Text('Clear search and filters'),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // MY PROJECTS PAGE
   // ---------------------------------------------------------------------------
 
@@ -798,10 +1205,19 @@ class _ClientDashboardScreenState extends State<ClientDashboardScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          if (activeProjects.isEmpty)
-            _emptyState()
+
+          _buildProjectSearchAndFilter(),
+
+          const SizedBox(height: 12),
+
+          _buildProjectResultCount(),
+
+          const SizedBox(height: 12),
+
+          if (filteredActiveProjects.isEmpty)
+            _buildNoMatchingProjects()
           else
-            ...activeProjects.map(_projectCard),
+            ...filteredActiveProjects.map(_projectCard),
         ],
       ),
     );

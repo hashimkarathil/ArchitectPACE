@@ -1,3 +1,4 @@
+
 {% extends 'accounts/base_staff.html' %}
 
 {% block page_title %}Financial Reports | ArchitectPACE{% endblock %}
@@ -186,7 +187,6 @@
 
 <div class="container-fluid px-0 financial-projects-page">
 
-    <!-- PAGE HEADER -->
     <div class="mb-4">
         <h2 class="page-heading">
             Financial Reports
@@ -197,8 +197,6 @@
         </p>
     </div>
 
-
-    <!-- PROJECT TABLE -->
     <div class="financial-projects-table-wrapper">
 
         <table class="financial-projects-table">
@@ -216,38 +214,33 @@
                 {% for project in projects %}
 
                 <tr>
-
-                    <!-- PROJECT NAME -->
                     <td>
                         <a
-                            href="{% url 'project_financial_analytics' project.id %}"
+                            href="{% url 'billing:project_financial_analytics' project.id %}"
                             class="financial-project-link"
                         >
                             {{ project.name }}
                         </a>
                     </td>
 
-                    <!-- PROJECT CODE -->
                     <td>
                         <a
-                            href="{% url 'project_financial_analytics' project.id %}"
+                            href="{% url 'billing:project_financial_analytics' project.id %}"
                             class="financial-project-code"
                         >
                             {{ project.project_code|default:project.id }}
                         </a>
                     </td>
 
-                    <!-- ACTION -->
                     <td>
                         <a
-                            href="{% url 'project_financial_analytics' project.id %}"
+                            href="{% url 'billing:project_financial_analytics' project.id %}"
                             class="financial-view-link"
                         >
                             View Analytics
                             <i class="bi bi-arrow-up-right"></i>
                         </a>
                     </td>
-
                 </tr>
 
                 {% empty %}
@@ -276,8 +269,6 @@
 
     </div>
 
-
-    <!-- PAGINATION -->
     {% if projects.has_other_pages %}
 
     <div class="financial-pagination">
@@ -309,7 +300,6 @@
                 </li>
                 {% endif %}
 
-
                 {% for num in projects.paginator.page_range %}
 
                     {% if projects.number == num %}
@@ -329,7 +319,6 @@
                     {% endif %}
 
                 {% endfor %}
-
 
                 {% if projects.has_next %}
                 <li class="page-item">

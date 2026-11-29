@@ -6,43 +6,91 @@
 
 {% block extra_css %}
 <style>
+    :root {
+        --projects-navy: #001D39;
+        --projects-blue: #0A4174;
+        --projects-teal: #4E8EA2;
+        --projects-bg: #F2F6FA;
+        --projects-border: #E1E8F0;
+        --projects-muted: #718096;
+        --projects-text: #243247;
+    }
+
+    .projects-page {
+        color: var(--projects-text);
+    }
+
+    /* Header */
+
     .projects-header {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
         gap: 16px;
-        margin-bottom: 24px;
         flex-wrap: wrap;
+        margin-bottom: 24px;
     }
 
     .projects-heading {
+        color: var(--projects-navy);
         font-size: 1.65rem;
-        font-weight: 700;
-        color: #12332b;
-        margin-bottom: 5px;
+        font-weight: 750;
+        letter-spacing: -.5px;
+        margin-bottom: 6px;
     }
 
     .projects-description {
-        color: #62736c;
+        color: var(--projects-muted);
+        font-size: .9rem;
         margin: 0;
     }
 
+    .projects-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        background: #EAF2FA;
+        color: var(--projects-blue);
+        border: 1px solid #D8E5F1;
+        border-radius: 7px;
+        font-size: .82rem;
+        font-weight: 700;
+    }
+
+    /* Main Panel */
+
     .projects-panel {
-        background: #fbfcfa;
-        border: 1px solid #d5dbd3;
-        border-radius: 5px;
+        background: #fff;
+        border: 1px solid var(--projects-border);
+        border-radius: 11px;
         overflow: hidden;
     }
 
     .projects-toolbar {
-        padding: 18px 20px;
-        border-bottom: 1px solid #d5dbd3;
+        padding: 21px 23px;
+        border-bottom: 1px solid var(--projects-border);
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 15px;
+        gap: 18px;
         flex-wrap: wrap;
     }
+
+    .directory-title {
+        color: var(--projects-navy);
+        font-size: 1rem;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .directory-description {
+        color: var(--projects-muted);
+        font-size: .8rem;
+        margin: 0;
+    }
+
+    /* Search */
 
     .search-box {
         display: flex;
@@ -51,190 +99,315 @@
     }
 
     .search-box input {
-        border: 1px solid #d5dbd3;
-        border-right: 0;
-        border-radius: 4px 0 0 4px;
-        padding: 10px 13px;
-        outline: none;
         min-width: 0;
-    }
-
-    .search-box input:focus {
-        border-color: #12332b;
+        border: 1px solid #DCE4ED;
+        border-right: 0;
+        border-radius: 7px 0 0 7px;
+        padding: 10px 13px;
+        font-size: .86rem;
+        color: var(--projects-text);
         box-shadow: none;
     }
 
+    .search-box input:focus {
+        border-color: var(--projects-teal);
+        box-shadow: 0 0 0 3px rgba(78,142,162,.1);
+    }
+
     .search-box button {
-        background: #12332b;
-        color: white;
-        border: 0;
-        padding: 0 17px;
-        border-radius: 0 4px 4px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 45px;
+        background: var(--projects-navy);
+        color: #fff;
+        border: 1px solid var(--projects-navy);
+        border-radius: 0 7px 7px 0;
+        transition: background .2s ease;
+    }
+
+    .search-box button:hover {
+        background: var(--projects-blue);
+    }
+
+    /* Table */
+
+    .projects-table-wrapper {
+        overflow-x: auto;
     }
 
     .projects-table {
+        width: 100%;
+        min-width: 760px;
         margin-bottom: 0;
         vertical-align: middle;
     }
 
     .projects-table thead th {
-        background: #f1f3ef;
-        color: #62736c;
-        font-size: .78rem;
+        background: #F3F6FA;
+        color: #64748B;
+        font-size: .74rem;
+        font-weight: 750;
         text-transform: uppercase;
-        letter-spacing: .5px;
-        font-weight: 700;
-        padding: 15px 18px;
+        letter-spacing: .55px;
+        padding: 15px 19px;
         white-space: nowrap;
-        border-bottom: 1px solid #d5dbd3;
+        border-bottom: 1px solid var(--projects-border);
     }
 
     .projects-table tbody td {
-        padding: 17px 18px;
-        border-bottom: 1px solid #e5e9e3;
-        color: #35483f;
+        padding: 18px 19px;
+        border-bottom: 1px solid #EDF1F5;
+        color: var(--projects-text);
+        font-size: .86rem;
     }
 
     .projects-table tbody tr:last-child td {
         border-bottom: 0;
     }
 
+    .projects-table tbody tr {
+        transition: background .2s ease;
+    }
+
+    .projects-table tbody tr:hover:not(.empty-row) {
+        background: #F8FAFD;
+    }
+
     .project-name {
-        color: #12332b;
-        font-weight: 700;
+        color: var(--projects-navy);
+        font-size: .91rem;
+        font-weight: 750;
         text-decoration: none;
+        transition: color .2s ease;
     }
 
     .project-name:hover {
-        color: #a66c4e;
+        color: var(--projects-teal);
     }
 
     .project-code {
-        color: #62736c;
-        font-size: .83rem;
-        margin-top: 3px;
+        color: var(--projects-muted);
+        font-size: .77rem;
+        margin-top: 5px;
     }
 
+    .project-location {
+        color: #526174;
+        font-size: .83rem;
+    }
+
+    .project-location i {
+        color: var(--projects-teal);
+    }
+
+    /* Status */
+
     .status-badge {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 3px;
-        font-size: .77rem;
-        font-weight: 700;
-        text-transform: capitalize;
-        background: #edf0eb;
-        color: #52634e;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-size: .73rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .status-badge.completed {
+        background: #E7F6ED;
+        color: #167044;
     }
 
     .status-badge.ongoing {
-        background: #e5f1e9;
-        color: #27633d;
+        background: #E9F2FC;
+        color: #17569A;
     }
 
     .status-badge.planning {
-        background: #e9edf5;
-        color: #405b84;
+        background: #EDF1F5;
+        color: #526174;
     }
 
     .status-badge.on_hold {
-        background: #fff0d6;
-        color: #956000;
+        background: #FFF4DF;
+        color: #94620D;
     }
 
     .status-badge.cancelled {
-        background: #f8e6e4;
-        color: #a13d35;
+        background: #FCEBEC;
+        color: #A33D45;
+    }
+
+    /* Progress */
+
+    .progress-cell {
+        min-width: 125px;
     }
 
     .progress-track {
-        height: 6px;
-        background: #e6eae4;
-        border-radius: 10px;
+        height: 7px;
+        width: 100%;
+        background: #E9EFF5;
+        border-radius: 20px;
         overflow: hidden;
-        min-width: 75px;
-        margin-bottom: 5px;
+        margin-bottom: 7px;
     }
 
     .progress-fill {
         height: 100%;
-        background: #748064;
-        border-radius: 10px;
+        width: 0;
+        background: var(--projects-teal);
+        border-radius: 20px;
+        transition: width .55s ease;
     }
 
     .progress-label {
-        font-size: .8rem;
-        color: #62736c;
+        color: var(--projects-blue);
+        font-size: .78rem;
+        font-weight: 750;
     }
+
+    /* Action */
 
     .btn-view-project {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: #12332b;
-        color: white;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 13px;
+        background: var(--projects-navy);
+        color: #fff;
+        border: 1px solid var(--projects-navy);
+        border-radius: 6px;
         text-decoration: none;
-        padding: 8px 12px;
-        border-radius: 3px;
-        font-size: .83rem;
-        font-weight: 600;
+        font-size: .79rem;
+        font-weight: 700;
         white-space: nowrap;
+        transition: all .2s ease;
     }
 
     .btn-view-project:hover {
-        background: #2f4d44;
-        color: white;
+        background: var(--projects-blue);
+        border-color: var(--projects-blue);
+        color: #fff;
     }
+
+    /* Footer and Pagination */
 
     .projects-footer {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 17px 20px;
-        border-top: 1px solid #d5dbd3;
-        gap: 12px;
+        padding: 18px 22px;
+        border-top: 1px solid var(--projects-border);
+        gap: 14px;
         flex-wrap: wrap;
     }
 
+    .pagination-info {
+        color: var(--projects-muted);
+        font-size: .8rem;
+    }
+
+    .pagination {
+        gap: 4px;
+    }
+
     .pagination .page-link {
-        color: #12332b;
-        border-color: #d5dbd3;
-        border-radius: 3px;
-        margin: 0 2px;
+        min-width: 33px;
+        min-height: 33px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--projects-blue);
+        border: 1px solid var(--projects-border);
+        border-radius: 6px;
+        font-size: .79rem;
+        font-weight: 600;
+        padding: 6px 10px;
+        box-shadow: none;
+    }
+
+    .pagination .page-link:hover {
+        background: #EAF2FA;
+        border-color: #C5D7E8;
     }
 
     .pagination .page-item.active .page-link {
-        background: #12332b;
-        border-color: #12332b;
-        color: white;
+        background: var(--projects-navy);
+        border-color: var(--projects-navy);
+        color: #fff;
     }
 
     .pagination .page-item.disabled .page-link {
-        color: #a5aea8;
+        color: #AAB4C0;
+        background: #F8FAFC;
     }
+
+    /* Empty State */
 
     .empty-state {
         padding: 65px 20px;
         text-align: center;
     }
 
-    .empty-state i {
-        font-size: 2.5rem;
-        color: #89988b;
+    .empty-icon {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 17px;
+        border-radius: 12px;
+        background: #EAF2FA;
+        color: var(--projects-blue);
+        font-size: 1.8rem;
     }
 
     .empty-state h5 {
-        margin-top: 15px;
-        color: #12332b;
+        color: var(--projects-navy);
+        font-size: 1rem;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: var(--projects-muted);
+        font-size: .84rem;
+    }
+
+    .btn-clear-search {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border: 1px solid #C8D8E7;
+        border-radius: 6px;
+        color: var(--projects-blue);
+        text-decoration: none;
+        font-size: .8rem;
         font-weight: 700;
     }
 
-    @media(max-width: 767px) {
+    .btn-clear-search:hover {
+        background: #EAF2FA;
+        color: var(--projects-navy);
+    }
+
+    /* Responsive */
+
+    @media (max-width: 767px) {
+        .projects-heading {
+            font-size: 1.4rem;
+        }
+
         .projects-header {
             align-items: flex-start;
         }
 
         .projects-toolbar {
-            padding: 14px;
+            padding: 17px;
         }
 
         .search-box {
@@ -245,233 +418,366 @@
             justify-content: center;
         }
 
-        .projects-table thead th,
-        .projects-table tbody td {
-            padding: 12px;
+        .pagination-info {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .projects-heading {
+            font-size: 1.25rem;
+        }
+
+        .projects-count {
+            font-size: .75rem;
+        }
+
+        .projects-toolbar {
+            padding: 15px;
+        }
+
+        .projects-footer {
+            padding: 16px 12px;
+        }
+
+        .pagination {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pagination .page-link {
+            min-width: 30px;
+            padding: 5px 8px;
+        }
+
+        .empty-state {
+            padding: 45px 15px;
         }
     }
 </style>
 {% endblock %}
 
+
 {% block client_content %}
+<div class="container-fluid px-0 projects-page">
 
-<div class="projects-header">
-    <div>
-        <h2 class="projects-heading">My Projects</h2>
-        <p class="projects-description">
-            View and track all your ongoing projects.
-        </p>
-    </div>
-
-    <div class="text-muted small">
-        <i class="bi bi-building me-1"></i>
-        {{ page_obj.paginator.count }} Active Projects
-    </div>
-</div>
-
-<div class="projects-panel">
-
-    <!-- Search toolbar -->
-    <div class="projects-toolbar">
+    <!-- Page Header -->
+    <div class="projects-header">
 
         <div>
-            <strong style="color:#12332b;">
-                Project Directory
-            </strong>
-            <div class="small text-muted">
-                Search and manage your project overview.
+            <h2 class="projects-heading">My Projects</h2>
+
+            <p class="projects-description">
+                View and track the progress of your projects.
+            </p>
+        </div>
+
+        <div class="projects-count">
+            <i class="bi bi-building"></i>
+            {{ page_obj.paginator.count }}
+            Project{{ page_obj.paginator.count|pluralize }}
+        </div>
+
+    </div>
+
+
+    <!-- Project Directory -->
+    <div class="projects-panel">
+
+        <!-- Toolbar -->
+        <div class="projects-toolbar">
+
+            <div>
+                <h5 class="directory-title">
+                    <i class="bi bi-grid-1x2-fill me-2"
+                       style="color: var(--projects-teal);"></i>
+                    Project Directory
+                </h5>
+
+                <p class="directory-description">
+                    Search and view your project information.
+                </p>
             </div>
+
+
+            <!-- Search -->
+            <form method="GET"
+                  action="{% url 'client_projects' %}"
+                  class="search-box">
+
+                <input type="search"
+                       name="q"
+                       value="{{ search_query }}"
+                       class="form-control"
+                       placeholder="Search projects..."
+                       aria-label="Search projects"
+                       autocomplete="off">
+
+                <button type="submit" aria-label="Search projects">
+                    <i class="bi bi-search"></i>
+                </button>
+
+            </form>
+
         </div>
 
-        <form method="GET"
-              action="{% url 'client_projects' %}"
-              class="search-box">
 
-            <input type="search"
-                   name="q"
-                   value="{{ search_query }}"
-                   class="form-control"
-                   placeholder="Search projects...">
+        <!-- Projects Table -->
+        <div class="projects-table-wrapper">
 
-            <button type="submit" aria-label="Search">
-                <i class="bi bi-search"></i>
-            </button>
+            <table class="table projects-table">
 
-        </form>
+                <thead>
+                    <tr>
+                        <th style="width: 27%;">Project</th>
+                        <th style="width: 23%;">Location</th>
+                        <th style="width: 17%;">Status</th>
+                        <th style="width: 17%;">Progress</th>
+                        <th style="width: 16%;">Action</th>
+                    </tr>
+                </thead>
 
-    </div>
 
-    <!-- Projects table -->
-    <div class="table-responsive">
+                <tbody>
 
-        <table class="table projects-table">
+                    {% for project in projects %}
 
-            <thead>
-                <tr>
-                    <th>Project</th>
-                    <th>Location</th>
-                    <th>Status</th>
-                    <th style="min-width:120px;">Progress</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+                    <tr>
 
-            <tbody>
+                        <!-- Project -->
+                        <td>
+                            <a href="{% url 'project_detail' project.id %}"
+                               class="project-name">
+                                {{ project.name }}
+                            </a>
 
-                {% for project in projects %}
+                            <div class="project-code">
+                                <i class="bi bi-hash me-1"></i>
+                                {{ project.project_code|default:"No project code" }}
+                            </div>
+                        </td>
 
-                <tr>
-                    <td>
-                        <a href="{% url 'project_detail' project.id %}"
-                           class="project-name">
-                            {{ project.name }}
-                        </a>
 
-                        <div class="project-code">
-                            {{ project.project_code }}
-                        </div>
-                    </td>
+                        <!-- Location -->
+                        <td>
+                            <div class="project-location">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                {{ project.location|default:"Not specified" }}
+                            </div>
+                        </td>
 
-                    <td>
-                        <i class="bi bi-geo-alt me-1 text-muted"></i>
-                        {{ project.location|default:"Not specified" }}
-                    </td>
 
-                    <td>
-                        <span class="status-badge {{ project.status }}">
-                            {{ project.get_status_display }}
-                        </span>
-                    </td>
+                        <!-- Status -->
+                        <td>
+                            <span class="status-badge {{ project.status }}">
 
-                    <td>
-                    <div class="progress-track">
-                        <div class="progress-fill"
-                            data-progress="{{ project.progress|default_if_none:0 }}">
-                        </div>
-                    </div>
+                                {% if project.status == 'completed' %}
+                                    <i class="bi bi-check-circle-fill"></i>
+                                {% elif project.status == 'ongoing' %}
+                                    <i class="bi bi-arrow-repeat"></i>
+                                {% elif project.status == 'planning' %}
+                                    <i class="bi bi-calendar3"></i>
+                                {% elif project.status == 'on_hold' %}
+                                    <i class="bi bi-pause-circle-fill"></i>
+                                {% elif project.status == 'cancelled' %}
+                                    <i class="bi bi-x-circle-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-circle"></i>
+                                {% endif %}
 
-                    <span class="progress-label">
-                        {{ project.progress|default_if_none:0 }}%
-                    </span>
-                </td>
+                                {{ project.get_status_display }}
 
-                    <td>
-                        <a href="{% url 'project_detail' project.id %}"
-                           class="btn-view-project">
-                            View Details
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </td>
-                </tr>
+                            </span>
+                        </td>
 
-                {% empty %}
 
-                <tr>
-                    <td colspan="5">
-                        <div class="empty-state">
+                        <!-- Progress -->
+                        <td class="progress-cell">
 
-                            <i class="bi bi-folder2-open"></i>
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     data-progress="{{ project.progress|default_if_none:0 }}">
+                                </div>
+                            </div>
 
-                            {% if search_query %}
-                                <h5>No matching projects found</h5>
-                                <p class="text-muted">
-                                    Try another project name, code or location.
-                                </p>
+                            <span class="progress-label">
+                                {{ project.progress|default_if_none:0 }}%
+                            </span>
 
-                                <a href="{% url 'client_projects' %}"
-                                   class="btn btn-outline-success btn-sm">
-                                    Clear Search
-                                </a>
-                            {% else %}
-                                <h5>No active projects available</h5>
-                                <p class="text-muted">
-                                    Your current projects will appear here.
-                                </p>
-                            {% endif %}
+                        </td>
 
-                        </div>
-                    </td>
-                </tr>
 
-                {% endfor %}
+                        <!-- Action -->
+                        <td>
+                            <a href="{% url 'project_detail' project.id %}"
+                               class="btn-view-project">
 
-            </tbody>
+                                View Details
+                                <i class="bi bi-arrow-right"></i>
 
-        </table>
+                            </a>
+                        </td>
 
-    </div>
+                    </tr>
 
-    <!-- Pagination -->
-    {% if page_obj.paginator.num_pages > 1 %}
+                    {% empty %}
 
-    <div class="projects-footer">
+                    <tr class="empty-row">
+                        <td colspan="5">
 
-        <div class="small text-muted">
-            Showing
-            {{ page_obj.start_index }}–{{ page_obj.end_index }}
-            of {{ page_obj.paginator.count }} projects
+                            <div class="empty-state">
+
+                                <div class="empty-icon">
+                                    <i class="bi bi-folder2-open"></i>
+                                </div>
+
+                                {% if search_query %}
+
+                                    <h5>No Matching Projects Found</h5>
+
+                                    <p>
+                                        Try another project name, code or location.
+                                    </p>
+
+                                    <a href="{% url 'client_projects' %}"
+                                       class="btn-clear-search">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                        Clear Search
+                                    </a>
+
+                                {% else %}
+
+                                    <h5>No Active Projects Available</h5>
+
+                                    <p class="mb-0">
+                                        Your current projects will appear here.
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
         </div>
 
-        <nav aria-label="Project pagination">
 
-            <ul class="pagination pagination-sm mb-0">
+        <!-- Pagination -->
+        {% if page_obj.paginator.num_pages > 1 %}
 
-                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
-                    {% if page_obj.has_previous %}
-                    <a class="page-link"
-                       href="?q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}">
-                        Previous
-                    </a>
-                    {% else %}
-                    <span class="page-link">Previous</span>
-                    {% endif %}
-                </li>
+        <div class="projects-footer">
 
-                {% for num in page_obj.paginator.page_range %}
+            <div class="pagination-info">
+                <i class="bi bi-list-ul me-1"></i>
+                Showing
+                <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong>
+                of
+                <strong>{{ page_obj.paginator.count }}</strong>
+                projects
+            </div>
 
-                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                    <a class="page-link"
-                       href="?q={{ search_query|urlencode }}&page={{ num }}">
-                        {{ num }}
-                    </a>
-                </li>
 
-                {% endfor %}
+            <nav aria-label="Project pagination">
 
-                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
-                    {% if page_obj.has_next %}
-                    <a class="page-link"
-                       href="?q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}">
-                        Next
-                    </a>
-                    {% else %}
-                    <span class="page-link">Next</span>
-                    {% endif %}
-                </li>
+                <ul class="pagination pagination-sm mb-0">
 
-            </ul>
+                    <!-- Previous -->
+                    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
 
-        </nav>
+                        {% if page_obj.has_previous %}
+
+                            <a class="page-link"
+                               href="?q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}"
+                               aria-label="Previous page">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+
+                        {% else %}
+
+                            <span class="page-link">
+                                <i class="bi bi-chevron-left"></i>
+                            </span>
+
+                        {% endif %}
+
+                    </li>
+
+
+                    <!-- Page Numbers -->
+                    {% for num in page_obj.paginator.page_range %}
+
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+
+                        <a class="page-link"
+                           href="?q={{ search_query|urlencode }}&page={{ num }}"
+                           {% if page_obj.number == num %}aria-current="page"{% endif %}>
+                            {{ num }}
+                        </a>
+
+                    </li>
+
+                    {% endfor %}
+
+
+                    <!-- Next -->
+                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+
+                        {% if page_obj.has_next %}
+
+                            <a class="page-link"
+                               href="?q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}"
+                               aria-label="Next page">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+
+                        {% else %}
+
+                            <span class="page-link">
+                                <i class="bi bi-chevron-right"></i>
+                            </span>
+
+                        {% endif %}
+
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+        {% endif %}
 
     </div>
-
-    {% endif %}
 
 </div>
 {% endblock %}
 
 
 {% block extra_js %}
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".progress-fill").forEach(function (bar) {
-        let progress = parseFloat(bar.dataset.progress) || 0;
 
-        progress = Math.min(100, Math.max(0, progress));
+    document.querySelectorAll(".progress-fill").forEach(function (bar) {
+
+        const rawValue = parseFloat(bar.dataset.progress || "0");
+
+        const progress = Number.isFinite(rawValue)
+            ? Math.min(100, Math.max(0, rawValue))
+            : 0;
 
         bar.style.width = progress + "%";
+
     });
+
 });
 </script>
 {% endblock %}

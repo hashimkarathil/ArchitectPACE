@@ -1,343 +1,329 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
+{% extends "accounts/base_staff.html" %}
 
-    <meta charset="UTF-8">
+{% block page_title %}Create Daily Report | ArchitectPACE{% endblock %}
+{% block topbar_title %}Create Daily Report{% endblock %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+{% block extra_css %}
+<style>
+    .report-page {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
 
-    <title>Add Daily Report | ArchitectPACE</title>
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    .report-header h2 {
+        color: #303630;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
 
-</head>
+    .report-header p {
+        color: #748064;
+        margin: 0;
+    }
 
-<body>
+    .report-panel {
+        background: #fff;
+        border: 1px solid #E9E5DC;
+        border-radius: 8px;
+        padding: 28px;
+    }
 
-<div class="container py-5">
+    .project-info {
+        background: #F8F7F3;
+        border-left: 4px solid #59634F;
+        padding: 16px 18px;
+        margin-bottom: 24px;
+    }
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    .form-label {
+        color: #303630;
+        font-weight: 600;
+        font-size: 14px;
+    }
 
+    .form-control,
+    .form-select {
+        border-color: #DCDDD5;
+        border-radius: 5px;
+        padding: 10px 12px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #748064;
+        box-shadow: 0 0 0 0.2rem rgba(116, 128, 100, 0.12);
+    }
+
+    .btn-architect {
+        background: #59634F;
+        color: #fff;
+        border: 1px solid #59634F;
+    }
+
+    .btn-architect:hover {
+        background: #303630;
+        border-color: #303630;
+        color: #fff;
+    }
+
+    .section-heading {
+        font-size: 16px;
+        font-weight: 700;
+        color: #303630;
+        border-bottom: 1px solid #E9E5DC;
+        padding-bottom: 12px;
+        margin: 26px 0 20px;
+    }
+
+    @media (max-width: 576px) {
+        .report-panel {
+            padding: 18px;
+        }
+
+        .report-header h2 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block staff_content %}
+<div class="report-page">
+
+    <div class="report-header">
         <div>
-
             <h2>Add Daily Site Report</h2>
-
-            <p class="text-muted mb-0">
+            <p>
                 Create a daily report for
                 <strong>{{ project.name }}</strong>
             </p>
-
         </div>
 
-        <a
-            href="{% url 'reports_dashboard' project.id %}"
-            class="btn btn-outline-secondary"
-        >
+        <a href="{% url 'reports:reports_dashboard' project.id %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
             Back to Reports
         </a>
-
     </div>
 
+    {% if errors %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Please correct the following errors:</strong>
+        <ul class="mb-0 mt-2">
+            {% for field, messages in errors.items %}
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
 
-        <!-- Validation Errors -->
-        {% if errors %}
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <strong>Please correct the following errors:</strong>
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
 
-                <ul class="mb-0 mt-2">
-                    {% for field, messages in errors.items %}
-                        {% for message in messages %}
-                            <li>{{ message }}</li>
-                        {% endfor %}
-                    {% endfor %}
-                </ul>
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Close"
-                ></button>
-            </div>
-        {% endif %}
-
-
-    <!-- Project Information -->
-    <div class="alert alert-primary">
-
-        <strong>Project:</strong>
-        {{ project.name }}
-
-        <br>
-
-        <small>
+    <div class="project-info">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-building text-secondary"></i>
+            <strong>Project Information</strong>
+        </div>
+        <div>{{ project.name }}</div>
+        <small class="text-muted">
             This report will be saved under this project.
         </small>
-
     </div>
 
+    <div class="report-panel">
 
-    <!-- Report Form -->
-    <div class="card shadow-sm">
+        <form method="POST">
+            {% csrf_token %}
 
-        <div class="card-body">
+            <h5 class="section-heading mt-0">
+                <i class="bi bi-calendar-check me-2"></i>
+                Report Information
+            </h5>
 
-            <form method="POST">
+            <div class="row g-3">
 
-                {% csrf_token %}
-
-
-                <!-- Date -->
-                <div class="mb-3">
-
-                    <label
-                        for="report_date"
-                        class="form-label"
-                    >
-                        Report Date
+                <div class="col-md-6">
+                    <label for="report_date" class="form-label">
+                        Report Date <span class="text-danger">*</span>
                     </label>
-
-                    <input
-                        type="date"
-                        class="form-control"
-                        id="report_date"
-                        name="report_date"
-                        required
-                    >
-
+                    <input type="date"
+                           class="form-control"
+                           id="report_date"
+                           name="report_date"
+                           value="{{ request.POST.report_date|default:'' }}"
+                           required>
                 </div>
 
-
-                <!-- Stage -->
-                <div class="mb-3">
-
-                    <label
-                        for="stage"
-                        class="form-label"
-                    >
+                <div class="col-md-6">
+                    <label for="stage" class="form-label">
                         Project Stage
                     </label>
-
-                    <select
-                        class="form-select"
-                        id="stage"
-                        name="stage"
-                    >
-
-                        <option value="">
-                            Select Stage
-                        </option>
-
+                    <select class="form-select" id="stage" name="stage">
+                        <option value="">Select Stage</option>
                         {% for stage in stages %}
-
-                            <option value="{{ stage.id }}">
-                                {{ stage }}
-                            </option>
-
+                        <option value="{{ stage.id }}"
+                            {% if request.POST.stage == stage.id|stringformat:"s" %}selected{% endif %}>
+                            {{ stage }}
+                        </option>
                         {% endfor %}
-
                     </select>
-
                 </div>
 
-
-                <!-- Work Completed -->
-                <div class="mb-3">
-
-                    <label
-                        for="work_completed"
-                        class="form-label"
-                    >
-                        Work Completed
+                <div class="col-12">
+                    <label for="work_completed" class="form-label">
+                        Work Completed <span class="text-danger">*</span>
                     </label>
-
-                    <textarea
-                        class="form-control"
-                        id="work_completed"
-                        name="work_completed"
-                        rows="4"
-                        placeholder="Describe the work completed today..."
-                        required
-                    ></textarea>
-
+                    <textarea class="form-control"
+                              id="work_completed"
+                              name="work_completed"
+                              rows="4"
+                              placeholder="Describe the work completed today..."
+                              required>{{ request.POST.work_completed|default:'' }}</textarea>
                 </div>
 
+            </div>
 
-                <!-- Progress -->
-                <div class="mb-3">
+            <h5 class="section-heading">
+                <i class="bi bi-graph-up me-2"></i>
+                Progress and Workforce
+            </h5>
 
-                    <label
-                        for="progress"
-                        class="form-label"
-                    >
-                        Progress (%)
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label for="progress" class="form-label">
+                        Progress (%) <span class="text-danger">*</span>
                     </label>
-
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="progress"
-                        name="progress"
-                        min="0"
-                        max="100"
-                        value="0"
-                        required
-                    >
-
+                    <input type="number"
+                           class="form-control"
+                           id="progress"
+                           name="progress"
+                           min="0"
+                           max="100"
+                           value="{{ request.POST.progress|default:'0' }}"
+                           required>
+                    <small class="text-muted">Enter a value between 0 and 100.</small>
                 </div>
 
-
-                <!-- Workers -->
-                <div class="mb-3">
-
-                    <label
-                        for="workers_count"
-                        class="form-label"
-                    >
-                        Number of Workers
+                <div class="col-md-6">
+                    <label for="workers_count" class="form-label">
+                        Number of Workers <span class="text-danger">*</span>
                     </label>
-
-                    <input
-                        type="number"
-                        class="form-control"
-                        id="workers_count"
-                        name="workers_count"
-                        min="0"
-                        value="0"
-                        required
-                    >
-
+                    <input type="number"
+                           class="form-control"
+                           id="workers_count"
+                           name="workers_count"
+                           min="0"
+                           value="{{ request.POST.workers_count|default:'0' }}"
+                           required>
                 </div>
 
-
-                <!-- Weather -->
-                <div class="mb-3">
-
-                    <label
-                        for="weather"
-                        class="form-label"
-                    >
-                        Weather
+                <div class="col-md-6">
+                    <label for="weather" class="form-label">
+                        Weather <span class="text-danger">*</span>
                     </label>
-
-                    <select
-                        class="form-select"
-                        id="weather"
-                        name="weather"
-                        required
-                    >
-
+                    <select class="form-select" id="weather" name="weather" required>
                         {% for value, label in weather_choices %}
-
-                            <option value="{{ value }}">
-                                {{ label }}
-                            </option>
-
+                        <option value="{{ value }}"
+                            {% if request.POST.weather == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
                         {% endfor %}
-
                     </select>
-
                 </div>
 
+            </div>
 
-                <!-- Site Conditions -->
-                <div class="mb-3">
+            <h5 class="section-heading">
+                <i class="bi bi-clipboard-check me-2"></i>
+                Site Conditions and Remarks
+            </h5>
 
-                    <label
-                        for="site_conditions"
-                        class="form-label"
-                    >
-                        Site Conditions
-                    </label>
+            <div class="mb-3">
+                <label for="site_conditions" class="form-label">
+                    Site Conditions
+                </label>
+                <textarea class="form-control"
+                          id="site_conditions"
+                          name="site_conditions"
+                          rows="3"
+                          placeholder="Describe the site conditions...">{{ request.POST.site_conditions|default:'' }}</textarea>
+            </div>
 
-                    <textarea
-                        class="form-control"
-                        id="site_conditions"
-                        name="site_conditions"
-                        rows="3"
-                        placeholder="Describe the site conditions..."
-                    ></textarea>
+            <div class="mb-3">
+                <label for="issues" class="form-label">Issues</label>
+                <textarea class="form-control"
+                          id="issues"
+                          name="issues"
+                          rows="3"
+                          placeholder="Mention any issues or problems...">{{ request.POST.issues|default:'' }}</textarea>
+            </div>
 
-                </div>
+            <div class="mb-4">
+                <label for="remarks" class="form-label">Remarks</label>
+                <textarea class="form-control"
+                          id="remarks"
+                          name="remarks"
+                          rows="3"
+                          placeholder="Additional remarks...">{{ request.POST.remarks|default:'' }}</textarea>
+            </div>
 
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                <button type="submit" class="btn btn-architect px-4">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Daily Report
+                </button>
 
-                <!-- Issues -->
-                <div class="mb-3">
+                <a href="{% url 'reports:reports_dashboard' project.id %}"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+            </div>
 
-                    <label
-                        for="issues"
-                        class="form-label"
-                    >
-                        Issues
-                    </label>
-
-                    <textarea
-                        class="form-control"
-                        id="issues"
-                        name="issues"
-                        rows="3"
-                        placeholder="Mention any issues or problems..."
-                    ></textarea>
-
-                </div>
-
-
-                <!-- Remarks -->
-                <div class="mb-4">
-
-                    <label
-                        for="remarks"
-                        class="form-label"
-                    >
-                        Remarks
-                    </label>
-
-                    <textarea
-                        class="form-control"
-                        id="remarks"
-                        name="remarks"
-                        rows="3"
-                        placeholder="Additional remarks..."
-                    ></textarea>
-
-                </div>
-
-
-                <!-- Buttons -->
-                <div class="d-flex gap-2">
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                    >
-                        Save Daily Report
-                    </button>
-
-                    <a
-                        href="{% url 'reports_dashboard' project.id %}"
-                        class="btn btn-outline-secondary"
-                    >
-                        Cancel
-                    </a>
-
-                </div>
-
-            </form>
-
-        </div>
-
+        </form>
     </div>
-
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+{% endblock %}
 
-</html>
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const progressInput = document.getElementById('progress');
+
+    if (progressInput) {
+        progressInput.addEventListener('input', function () {
+            const value = Number(this.value);
+
+            if (this.value !== '' && (value < 0 || value > 100)) {
+                this.setCustomValidity('Progress must be between 0 and 100.');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

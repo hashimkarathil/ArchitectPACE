@@ -1,18 +1,29 @@
+
+from io import BytesIO
+import csv
+
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.shortcuts import get_object_or_404, redirect, render
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse
-from io import BytesIO
+from django.shortcuts import get_object_or_404, redirect, render
+
 from xml.sax.saxutils import escape
-import csv
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import ( SimpleDocTemplate, Paragraph, Spacer, Table,TableStyle,)
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
 from accounts.permissions import get_user_permissions, permission_required
 from accounts.views import is_staff_user
 from assignments.models import ProjectAssignment
@@ -20,9 +31,33 @@ from projects.models import Project
 from reports.models import DailySiteReport
 
 
-# --------------------------------------------------
+# ==================================================
+# COMMON STAFF CONTEXT
+# ==================================================
+
+def get_reports_context(request, **kwargs):
+    """
+    Common context for all Reports module pages.
+    Keeps the staff sidebar and topbar consistent.
+    """
+
+    context = {
+        'permissions': get_user_permissions(request.user),
+        'active_nav': 'reports',
+        'dashboard_title': 'Project Reports',
+        'is_admin': request.user.roles.filter(
+            name='Admin'
+        ).exists(),
+    }
+
+    context.update(kwargs)
+
+    return context
+
+
+# ==================================================
 # PROJECT ACCESS
-# --------------------------------------------------
+# ==================================================
 
 def get_project_assignment(request, project_id):
 
@@ -48,16 +83,76 @@ def get_project_assignment(request, project_id):
     return assignment, project
 
 
-# --------------------------------------------------
+# ==================================================
+# REPORT FILTERS
+# ==================================================
+
+def get_filtered_reports(request, project):
+
+    reports = project.daily_reports.all().order_by(
+        '-report_date',
+        '-id'
+    )
+
+    search = request.GET.get(
+        'search',
+        ''
+    ).strip()
+
+    date = request.GET.get(
+        'date',
+        ''
+    ).strip()
+
+    stage_id = request.GET.get(
+        'stage',
+        ''
+    ).strip()
+
+    weather = request.GET.get(
+        'weather',
+        ''
+    ).strip()
+
+    if search:
+        reports = reports.filter(
+            Q(work_completed__icontains=search)
+            | Q(issues__icontains=search)
+            | Q(remarks__icontains=search)
+        )
+
+    if date:
+        reports = reports.filter(
+            report_date=date
+        )
+
+    if stage_id:
+        reports = reports.filter(
+            stage_id=stage_id
+        )
+
+    if weather in dict(DailySiteReport.WEATHER_CHOICES):
+        reports = reports.filter(
+            weather=weather
+        )
+
+    return reports, {
+        'search': search,
+        'selected_date': date,
+        'selected_stage': stage_id,
+        'selected_weather': weather,
+    }
+
+
+# ==================================================
 # REPORTS PROJECTS DASHBOARD
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
 @permission_required('manage_reports')
 def reports_projects_dashboard(request):
 
-    # Completed projects are excluded for everyone.
     active_projects = Project.objects.exclude(
         status='completed'
     )
@@ -67,9 +162,11 @@ def reports_projects_dashboard(request):
     ).exists()
 
     if is_admin:
+
         projects = active_projects
 
     else:
+
         assigned_project_ids = ProjectAssignment.objects.filter(
             user=request.user,
             is_active=True
@@ -82,13 +179,11 @@ def reports_projects_dashboard(request):
             id__in=assigned_project_ids
         )
 
-    # Order projects consistently.
     projects = projects.order_by(
         '-updated_at',
         '-id'
     )
 
-    # Pagination: 10 projects per page.
     paginator = Paginator(
         projects,
         10
@@ -98,12 +193,11 @@ def reports_projects_dashboard(request):
         request.GET.get('page')
     )
 
-    context = {
-        'projects': projects,
-        'active_nav': 'reports',
-        'dashboard_title': 'Reports',
-        'permissions': get_user_permissions(request.user),
-    }
+    context = get_reports_context(
+        request,
+        projects=projects,
+        dashboard_title='Reports',
+    )
 
     return render(
         request,
@@ -112,9 +206,9 @@ def reports_projects_dashboard(request):
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # PROJECT REPORTS DASHBOARD
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
@@ -126,72 +220,32 @@ def reports_dashboard(request, project_id):
         project_id
     )
 
-    reports = project.daily_reports.all()
+    reports, filters = get_filtered_reports(
+        request,
+        project
+    )
+
     stages = project.stages.all()
 
-    search = request.GET.get(
-        'search',
-        ''
-    ).strip()
-
-    if search:
-        reports = reports.filter(
-            Q(work_completed__icontains=search)
-            | Q(issues__icontains=search)
-            | Q(remarks__icontains=search)
-        )
-
-    # Filter by report date.
-    date = request.GET.get(
-        'date',
-        ''
-    ).strip()
-
-    if date:
-        reports = reports.filter(
-            report_date=date
-        )
-
-    # Filter by project stage.
-    stage_id = request.GET.get(
-        'stage',
-        ''
-    ).strip()
-
-    if stage_id:
-        reports = reports.filter(
-            stage_id=stage_id
-        )
-
-    # Filter by weather.
-    weather = request.GET.get(
-        'weather',
-        ''
-    ).strip()
-
-    if weather in dict(DailySiteReport.WEATHER_CHOICES):
-        reports = reports.filter(
-            weather=weather
-        )
+    context = get_reports_context(
+        request,
+        project=project,
+        assignment=assignment,
+        reports=reports,
+        stages=stages,
+        **filters,
+    )
 
     return render(
         request,
         'reports/dashboard.html',
-        {
-            'project': project,
-            'assignment': assignment,
-            'reports': reports,
-            'stages': stages,
-            'selected_date': date,
-            'selected_stage': stage_id,
-            'selected_weather': weather,
-        }
+        context
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # EXPORT REPORTS CSV
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
@@ -203,50 +257,10 @@ def export_reports_csv(request, project_id):
         project_id
     )
 
-    reports = project.daily_reports.all()
-
-    # Apply the same filters as the dashboard.
-    date = request.GET.get(
-        'date',
-        ''
-    ).strip()
-
-    if date:
-        reports = reports.filter(
-            report_date=date
-        )
-
-    stage_id = request.GET.get(
-        'stage',
-        ''
-    ).strip()
-
-    if stage_id:
-        reports = reports.filter(
-            stage_id=stage_id
-        )
-
-    weather = request.GET.get(
-        'weather',
-        ''
-    ).strip()
-
-    if weather in dict(DailySiteReport.WEATHER_CHOICES):
-        reports = reports.filter(
-            weather=weather
-        )
-
-    search = request.GET.get(
-        'search',
-        ''
-    ).strip()
-
-    if search:
-        reports = reports.filter(
-            Q(work_completed__icontains=search)
-            | Q(issues__icontains=search)
-            | Q(remarks__icontains=search)
-        )
+    reports, filters = get_filtered_reports(
+        request,
+        project
+    )
 
     response = HttpResponse(
         content_type='text/csv; charset=utf-8'
@@ -256,7 +270,6 @@ def export_reports_csv(request, project_id):
         f'attachment; filename="project_{project.id}_reports.csv"'
     )
 
-    # Helps Excel display UTF-8 text correctly.
     response.write('\ufeff')
 
     writer = csv.writer(response)
@@ -276,6 +289,7 @@ def export_reports_csv(request, project_id):
     ])
 
     for report in reports:
+
         writer.writerow([
             report.report_date,
             project.name,
@@ -293,9 +307,9 @@ def export_reports_csv(request, project_id):
     return response
 
 
-# --------------------------------------------------
+# ==================================================
 # EXPORT REPORTS PDF
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
@@ -307,52 +321,11 @@ def export_reports_pdf(request, project_id):
         project_id
     )
 
-    reports = project.daily_reports.all()
+    reports, filters = get_filtered_reports(
+        request,
+        project
+    )
 
-    # Apply dashboard filters.
-    date = request.GET.get(
-        'date',
-        ''
-    ).strip()
-
-    if date:
-        reports = reports.filter(
-            report_date=date
-        )
-
-    stage_id = request.GET.get(
-        'stage',
-        ''
-    ).strip()
-
-    if stage_id:
-        reports = reports.filter(
-            stage_id=stage_id
-        )
-
-    weather = request.GET.get(
-        'weather',
-        ''
-    ).strip()
-
-    if weather in dict(DailySiteReport.WEATHER_CHOICES):
-        reports = reports.filter(
-            weather=weather
-        )
-
-    search = request.GET.get(
-        'search',
-        ''
-    ).strip()
-
-    if search:
-        reports = reports.filter(
-            Q(work_completed__icontains=search)
-            | Q(issues__icontains=search)
-            | Q(remarks__icontains=search)
-        )
-
-    # Prepare PDF response.
     response = HttpResponse(
         content_type='application/pdf'
     )
@@ -376,14 +349,14 @@ def export_reports_pdf(request, project_id):
         'ReportTitle',
         parent=styles['Title'],
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#174A7E'),
+        textColor=colors.HexColor('#59634F'),
         spaceAfter=8,
     )
 
     section_style = ParagraphStyle(
         'ReportSection',
         parent=styles['Heading2'],
-        textColor=colors.HexColor('#174A7E'),
+        textColor=colors.HexColor('#59634F'),
         spaceBefore=12,
         spaceAfter=6,
     )
@@ -452,26 +425,25 @@ def export_reports_pdf(request, project_id):
             ['Site Conditions', safe_text(report.site_conditions)],
             ['Issues', safe_text(report.issues)],
             ['Remarks', safe_text(report.remarks)],
+            ['Submitted By', safe_text(report.submitted_by)],
+        ]
+
+        table_data = [
             [
-                'Submitted By',
-                safe_text(report.submitted_by)
-            ],
+                Paragraph(
+                    safe_text(row[0]),
+                    body_style
+                ),
+                Paragraph(
+                    row[1],
+                    body_style
+                ),
+            ]
+            for row in rows
         ]
 
         table = Table(
-            [
-                [
-                    Paragraph(
-                        safe_text(row[0]),
-                        body_style
-                    ),
-                    Paragraph(
-                        row[1],
-                        body_style
-                    ),
-                ]
-                for row in rows
-            ],
+            table_data,
             colWidths=[
                 42 * mm,
                 132 * mm
@@ -485,7 +457,7 @@ def export_reports_pdf(request, project_id):
                     'BACKGROUND',
                     (0, 0),
                     (-1, 0),
-                    colors.HexColor('#174A7E')
+                    colors.HexColor('#59634F')
                 ),
                 (
                     'TEXTCOLOR',
@@ -503,7 +475,7 @@ def export_reports_pdf(request, project_id):
                     'BACKGROUND',
                     (0, 1),
                     (0, -1),
-                    colors.HexColor('#EAF0F6')
+                    colors.HexColor('#EEF1E9')
                 ),
                 (
                     'GRID',
@@ -562,9 +534,9 @@ def export_reports_pdf(request, project_id):
     return response
 
 
-# --------------------------------------------------
+# ==================================================
 # CREATE DAILY REPORT
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
@@ -578,31 +550,43 @@ def create_daily_report(request, project_id):
 
     stages = project.stages.all()
 
+    def render_create(errors=None):
+
+        context = get_reports_context(
+            request,
+            project=project,
+            assignment=assignment,
+            stages=stages,
+            weather_choices=DailySiteReport.WEATHER_CHOICES,
+            errors=errors or {},
+            dashboard_title='Create Daily Report',
+        )
+
+        return render(
+            request,
+            'reports/create_report.html',
+            context
+        )
+
     if request.method == 'POST':
 
         report_date = request.POST.get(
-            'report_date'
-        )
+            'report_date',
+            ''
+        ).strip()
 
         if not report_date:
 
-            return render(
-                request,
-                'reports/create_report.html',
-                {
-                    'project': project,
-                    'assignment': assignment,
-                    'stages': stages,
-                    'weather_choices': DailySiteReport.WEATHER_CHOICES,
-                    'errors': {
-                        'report_date': [
-                            'Please select a report date.'
-                        ]
-                    },
-                }
-            )
+            return render_create({
+                'report_date': [
+                    'Please select a report date.'
+                ]
+            })
 
-        stage_id = request.POST.get('stage')
+        stage_id = request.POST.get(
+            'stage',
+            ''
+        )
 
         work_completed = request.POST.get(
             'work_completed',
@@ -621,21 +605,11 @@ def create_daily_report(request, project_id):
 
         except (ValueError, TypeError):
 
-            return render(
-                request,
-                'reports/create_report.html',
-                {
-                    'project': project,
-                    'assignment': assignment,
-                    'stages': stages,
-                    'weather_choices': DailySiteReport.WEATHER_CHOICES,
-                    'errors': {
-                        'progress': [
-                            'Progress and worker count must be valid whole numbers.'
-                        ]
-                    },
-                }
-            )
+            return render_create({
+                'progress': [
+                    'Progress and worker count must be valid whole numbers.'
+                ]
+            })
 
         weather = request.POST.get(
             'weather',
@@ -687,38 +661,25 @@ def create_daily_report(request, project_id):
 
         except ValidationError as error:
 
-            return render(
-                request,
-                'reports/create_report.html',
-                {
-                    'project': project,
-                    'assignment': assignment,
-                    'stages': stages,
-                    'weather_choices': DailySiteReport.WEATHER_CHOICES,
-                    'errors': error.message_dict,
-                }
+            return render_create(
+                getattr(
+                    error,
+                    'message_dict',
+                    {'__all__': error.messages}
+                )
             )
 
         return redirect(
-            'reports_dashboard',
+            'reports:reports_dashboard',
             project_id=project.id
         )
 
-    return render(
-        request,
-        'reports/create_report.html',
-        {
-            'project': project,
-            'assignment': assignment,
-            'stages': stages,
-            'weather_choices': DailySiteReport.WEATHER_CHOICES,
-        }
-    )
+    return render_create()
 
 
-# --------------------------------------------------
+# ==================================================
 # REPORT DETAIL
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
@@ -736,20 +697,24 @@ def report_detail(request, project_id, report_id):
         project=project
     )
 
+    context = get_reports_context(
+        request,
+        project=project,
+        assignment=assignment,
+        report=report,
+        dashboard_title='Report Details',
+    )
+
     return render(
         request,
         'reports/report_detail.html',
-        {
-            'project': project,
-            'assignment': assignment,
-            'report': report,
-        }
+        context
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # EDIT DAILY REPORT
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
@@ -769,13 +734,44 @@ def edit_daily_report(request, project_id, report_id):
 
     stages = project.stages.all()
 
+    def render_edit(errors=None):
+
+        context = get_reports_context(
+            request,
+            project=project,
+            assignment=assignment,
+            report=report,
+            stages=stages,
+            weather_choices=DailySiteReport.WEATHER_CHOICES,
+            errors=errors or {},
+            dashboard_title='Edit Daily Report',
+        )
+
+        return render(
+            request,
+            'reports/edit_report.html',
+            context
+        )
+
     if request.method == 'POST':
 
         report_date = request.POST.get(
-            'report_date'
-        )
+            'report_date',
+            ''
+        ).strip()
 
-        stage_id = request.POST.get('stage')
+        if not report_date:
+
+            return render_edit({
+                'report_date': [
+                    'Please select a report date.'
+                ]
+            })
+
+        stage_id = request.POST.get(
+            'stage',
+            ''
+        )
 
         work_completed = request.POST.get(
             'work_completed',
@@ -794,22 +790,11 @@ def edit_daily_report(request, project_id, report_id):
 
         except (ValueError, TypeError):
 
-            return render(
-                request,
-                'reports/edit_report.html',
-                {
-                    'project': project,
-                    'assignment': assignment,
-                    'report': report,
-                    'stages': stages,
-                    'weather_choices': DailySiteReport.WEATHER_CHOICES,
-                    'errors': {
-                        'progress': [
-                            'Progress and worker count must be valid whole numbers.'
-                        ]
-                    },
-                }
-            )
+            return render_edit({
+                'progress': [
+                    'Progress and worker count must be valid whole numbers.'
+                ]
+            })
 
         weather = request.POST.get(
             'weather',
@@ -857,41 +842,26 @@ def edit_daily_report(request, project_id, report_id):
 
         except ValidationError as error:
 
-            return render(
-                request,
-                'reports/edit_report.html',
-                {
-                    'project': project,
-                    'assignment': assignment,
-                    'report': report,
-                    'stages': stages,
-                    'weather_choices': DailySiteReport.WEATHER_CHOICES,
-                    'errors': error.message_dict,
-                }
+            return render_edit(
+                getattr(
+                    error,
+                    'message_dict',
+                    {'__all__': error.messages}
+                )
             )
 
         return redirect(
-            'report_detail',
+            'reports:report_detail',
             project_id=project.id,
             report_id=report.id
         )
 
-    return render(
-        request,
-        'reports/edit_report.html',
-        {
-            'project': project,
-            'assignment': assignment,
-            'report': report,
-            'stages': stages,
-            'weather_choices': DailySiteReport.WEATHER_CHOICES,
-        }
-    )
+    return render_edit()
 
 
-# --------------------------------------------------
+# ==================================================
 # DELETE DAILY REPORT
-# --------------------------------------------------
+# ==================================================
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
@@ -914,16 +884,20 @@ def delete_daily_report(request, project_id, report_id):
         report.delete()
 
         return redirect(
-            'reports_dashboard',
+            'reports:reports_dashboard',
             project_id=project.id
         )
+
+    context = get_reports_context(
+        request,
+        project=project,
+        assignment=assignment,
+        report=report,
+        dashboard_title='Delete Daily Report',
+    )
 
     return render(
         request,
         'reports/delete_report.html',
-        {
-            'project': project,
-            'assignment': assignment,
-            'report': report,
-        }
+        context
     )

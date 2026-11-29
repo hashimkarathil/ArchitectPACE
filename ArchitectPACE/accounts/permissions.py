@@ -3,6 +3,7 @@ from functools import wraps
 from django.shortcuts import render
 
 
+
 ROLE_PERMISSIONS = {
 
     'Admin': [
@@ -36,7 +37,6 @@ ROLE_PERMISSIONS = {
         'manage_issues',
         'view_client_portal',
         'view_communication',
-        'send_messages',
         'view_project_overview',
         'manage_project_overview',
     ],
@@ -49,6 +49,7 @@ ROLE_PERMISSIONS = {
         'manage_documents',
         'manage_reports',
         'manage_issues',
+        'view_communication',
         'view_project_overview',
         'manage_project_overview',
     ],
@@ -65,6 +66,8 @@ ROLE_PERMISSIONS = {
         'manage_issues',
         'manage_resources',
         'view_client_portal',
+        'view_communication',
+        'send_messages',
         'view_project_overview',
         'manage_project_overview',
     ],
@@ -76,6 +79,7 @@ ROLE_PERMISSIONS = {
         'manage_reports',
         'manage_issues',
         'manage_resources',
+        'view_communication',
         'view_project_overview',
     ],
 
@@ -86,6 +90,7 @@ ROLE_PERMISSIONS = {
         'manage_reports',
         'manage_issues',
         'update_stage_progress',
+        'view_communication',
         'view_project_overview',
     ],
 
@@ -93,6 +98,7 @@ ROLE_PERMISSIONS = {
         'view_projects',
         'manage_billing',
         'view_financials',
+        'view_communication',
         'view_project_overview',
     ],
 
@@ -102,6 +108,7 @@ ROLE_PERMISSIONS = {
         'manage_media',
         'manage_documents',
         'manage_reports',
+        'view_communication',
         'view_project_overview',
     ],
 

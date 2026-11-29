@@ -6,109 +6,346 @@
 
 {% block extra_css %}
 <style>
+    :root {
+        --history-navy: #001D39;
+        --history-blue: #0A4174;
+        --history-teal: #4E8EA2;
+        --history-bg: #F2F6FA;
+        --history-border: #E1E8F0;
+        --history-muted: #718096;
+        --history-text: #243247;
+    }
+
+    .history-page {
+        color: var(--history-text);
+    }
+
     .history-panel {
         background: #fff;
-        border: 1px solid #e5eaf1;
-        border-radius: 15px;
-        padding: 22px;
+        border: 1px solid var(--history-border);
+        border-radius: 12px;
+        padding: 24px;
         margin-bottom: 22px;
     }
 
     .history-heading {
-        color: #17243d;
+        color: var(--history-navy);
         font-weight: 750;
+        letter-spacing: -.4px;
     }
 
     .history-subtitle {
-        color: #64748b;
+        color: var(--history-muted);
+        font-size: .88rem;
     }
+
+    .history-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--history-blue);
+        text-decoration: none;
+        font-size: .88rem;
+        font-weight: 650;
+        transition: color .2s ease;
+    }
+
+    .history-back:hover {
+        color: var(--history-teal);
+    }
+
+    /* Project Header */
+
+    .project-header {
+        position: relative;
+        overflow: hidden;
+        background: var(--history-navy);
+        border-radius: 13px;
+        padding: 30px;
+        color: #fff;
+        margin-bottom: 22px;
+    }
+
+    .project-header::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: -75px;
+        top: -115px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 50%;
+        box-shadow:
+            0 0 0 25px rgba(255,255,255,.025),
+            0 0 0 50px rgba(255,255,255,.02);
+        pointer-events: none;
+    }
+
+    .project-header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .project-eyebrow {
+        color: #9CBACD;
+        font-size: .75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+    }
+
+    .project-title {
+        color: #fff;
+        font-size: 1.65rem;
+        font-weight: 750;
+        margin: 8px 0;
+        letter-spacing: -.5px;
+    }
+
+    .project-code {
+        color: #B8CBD9;
+        font-size: .86rem;
+    }
+
+    .project-completed {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border-radius: 6px;
+        background: rgba(34,197,94,.13);
+        border: 1px solid rgba(134,239,172,.3);
+        color: #A7F3C0;
+        font-size: .8rem;
+        font-weight: 700;
+    }
+
+    /* Statistics */
 
     .history-stat {
-        border: 1px solid #e5eaf1;
-        border-radius: 12px;
-        padding: 18px;
+        background: #fff;
+        border: 1px solid var(--history-border);
+        border-radius: 11px;
+        padding: 21px;
         height: 100%;
+        transition: border-color .2s ease;
     }
 
-    .history-stat-label {
-        color: #64748b;
-        font-size: .85rem;
+    .history-stat:hover {
+        border-color: #B6CBDD;
     }
 
-    .history-stat-value {
-        color: #17243d;
-        font-size: 1.6rem;
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        font-size: 1.2rem;
+    }
+
+    .stat-icon.blue {
+        color: var(--history-blue);
+        background: #EAF2FA;
+    }
+
+    .stat-icon.teal {
+        color: #28758B;
+        background: #E8F4F5;
+    }
+
+    .stat-icon.green {
+        color: #16804B;
+        background: #E9F7EF;
+    }
+
+    .stat-label {
+        color: var(--history-muted);
+        font-size: .82rem;
+        font-weight: 600;
+    }
+
+    .stat-value {
+        color: var(--history-navy);
+        font-size: 1.8rem;
         font-weight: 750;
+        line-height: 1.2;
+        margin-bottom: 6px;
     }
+
+    .stat-description {
+        color: #8A96A6;
+        font-size: .76rem;
+    }
+
+    /* Progress */
+
+    .history-progress {
+        height: 7px;
+        background: #E9EFF5;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .history-progress .progress-bar {
+        border-radius: 20px;
+        transition: width .5s ease;
+    }
+
+    .overall-progress {
+        height: 8px;
+    }
+
+    /* Section */
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .section-title {
+        color: var(--history-navy);
+        font-size: 1.05rem;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .section-description {
+        color: var(--history-muted);
+        font-size: .82rem;
+        margin-bottom: 0;
+    }
+
+    .section-count {
+        background: #EAF2FA;
+        color: var(--history-blue);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: .75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* Stage Cards */
 
     .stage-card {
-        border: 1px solid #e5eaf1;
-        border-radius: 12px;
-        padding: 18px;
-        margin-bottom: 13px;
+        border: 1px solid var(--history-border);
+        border-radius: 9px;
+        padding: 20px;
+        margin-bottom: 12px;
+        transition: border-color .2s ease;
+    }
+
+    .stage-card:hover {
+        border-color: #B9CCDE;
     }
 
     .stage-card:last-child {
         margin-bottom: 0;
     }
 
-    .stage-progress {
-        height: 8px;
-        border-radius: 20px;
-        background: #e9eef5;
-        overflow: hidden;
+    .stage-number {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #EAF2FA;
+        color: var(--history-blue);
+        font-size: .82rem;
+        font-weight: 750;
     }
 
-    .stage-progress .progress-bar {
-        border-radius: 20px;
-    }
-
-    .stage-status {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 30px;
-        font-size: .75rem;
+    .stage-name {
+        color: var(--history-navy);
+        font-size: .94rem;
         font-weight: 700;
     }
 
+    .stage-description {
+        color: var(--history-muted);
+        font-size: .8rem;
+        line-height: 1.6;
+    }
+
+    .stage-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-size: .72rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
     .stage-status.completed {
-        color: #166534;
-        background: #dcfce7;
+        color: #167044;
+        background: #E7F6ED;
     }
 
     .stage-status.in_progress {
-        color: #1d4ed8;
-        background: #dbeafe;
+        color: #17569A;
+        background: #E9F2FC;
     }
 
     .stage-status.on_hold {
-        color: #92400e;
-        background: #fef3c7;
+        color: #94620D;
+        background: #FFF5DC;
     }
 
     .stage-status.not_started {
-        color: #475569;
-        background: #e2e8f0;
+        color: #64748B;
+        background: #EDF1F5;
     }
+
+    .stage-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        color: var(--history-muted);
+        font-size: .76rem;
+    }
+
+    .stage-meta i {
+        color: var(--history-teal);
+        margin-right: 4px;
+    }
+
+    /* Timeline */
 
     .timeline {
         position: relative;
-        padding-left: 30px;
+        padding-left: 34px;
     }
 
     .timeline::before {
         content: "";
         position: absolute;
-        left: 8px;
-        top: 8px;
-        bottom: 8px;
+        left: 10px;
+        top: 9px;
+        bottom: 10px;
         width: 2px;
-        background: #dbe4f0;
+        background: #DCE7F0;
     }
 
     .timeline-item {
         position: relative;
-        padding: 0 0 24px 12px;
+        padding-bottom: 22px;
     }
 
     .timeline-item:last-child {
@@ -117,26 +354,107 @@
 
     .timeline-dot {
         position: absolute;
-        left: -28px;
-        top: 4px;
-        width: 18px;
-        height: 18px;
+        left: -32px;
+        top: 5px;
+        width: 20px;
+        height: 20px;
+        border: 4px solid #DCEBF5;
         border-radius: 50%;
-        border: 4px solid #dbeafe;
-        background: #2563eb;
+        background: var(--history-blue);
+        z-index: 1;
     }
 
     .timeline-card {
-        border: 1px solid #e5eaf1;
-        border-radius: 12px;
-        padding: 17px;
         background: #fff;
+        border: 1px solid var(--history-border);
+        border-radius: 9px;
+        padding: 19px;
     }
 
+    .timeline-stage {
+        color: var(--history-navy);
+        font-size: .92rem;
+        font-weight: 750;
+    }
+
+    .timeline-date {
+        color: var(--history-muted);
+        font-size: .76rem;
+    }
+
+    .timeline-progress-label {
+        color: var(--history-blue);
+        background: #EAF2FA;
+        border-radius: 5px;
+        padding: 6px 10px;
+        font-size: .75rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .timeline-remarks {
+        color: #475569;
+        font-size: .84rem;
+        line-height: 1.7;
+        padding: 12px 14px;
+        background: #F6F8FB;
+        border-left: 3px solid var(--history-teal);
+        border-radius: 3px;
+    }
+
+    .timeline-author {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--history-muted);
+        font-size: .76rem;
+    }
+
+    /* Empty State */
+
     .empty-history {
-        padding: 35px 15px;
+        padding: 42px 15px;
         text-align: center;
-        color: #64748b;
+        border: 1px dashed #CBD7E3;
+        border-radius: 9px;
+        background: #FAFCFE;
+        color: var(--history-muted);
+    }
+
+    .empty-history-icon {
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 14px;
+        border-radius: 12px;
+        background: #EAF2FA;
+        color: var(--history-blue);
+        font-size: 1.5rem;
+    }
+
+    .empty-history h6 {
+        color: var(--history-navy);
+        font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+        .project-header {
+            padding: 23px;
+        }
+
+        .project-title {
+            font-size: 1.35rem;
+        }
+
+        .history-panel {
+            padding: 19px;
+        }
+
+        .history-stat {
+            padding: 17px;
+        }
     }
 
     @media (max-width: 576px) {
@@ -144,8 +462,36 @@
             padding: 16px;
         }
 
-        .history-stat {
-            padding: 14px;
+        .project-header {
+            padding: 20px;
+        }
+
+        .project-title {
+            font-size: 1.2rem;
+        }
+
+        .stat-value {
+            font-size: 1.55rem;
+        }
+
+        .stage-card {
+            padding: 15px;
+        }
+
+        .timeline {
+            padding-left: 29px;
+        }
+
+        .timeline-dot {
+            left: -27px;
+        }
+
+        .timeline-card {
+            padding: 15px;
+        }
+
+        .section-heading {
+            margin-bottom: 17px;
         }
     }
 </style>
@@ -153,148 +499,213 @@
 
 
 {% block client_content %}
-<div class="container-fluid px-0">
+<div class="container-fluid px-0 history-page">
 
-    <!-- Back Button -->
+    <!-- Back Navigation -->
     <div class="mb-3">
-        <a href="{% url 'client_project_history' %}"
-           class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>
+        <a href="{% url 'client_project_history' %}" class="history-back">
+            <i class="bi bi-arrow-left"></i>
             Back to Project History
         </a>
     </div>
 
 
-    <!-- Project Heading -->
-    <div class="history-panel">
+    <!-- Project Header -->
+    <div class="project-header">
+        <div class="project-header-content">
 
-        <div class="d-flex flex-wrap justify-content-between
-                    align-items-start gap-3">
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-start gap-3">
 
-            <div>
-                <span class="small text-muted">
-                    Completed Project
-                </span>
+                <div>
+                    <div class="project-eyebrow">
+                        <i class="bi bi-building me-1"></i>
+                        Completed Project
+                    </div>
 
-                <h3 class="history-heading mt-1 mb-2">
-                    {{ project.name }}
-                </h3>
+                    <h2 class="project-title">
+                        {{ project.name }}
+                    </h2>
 
-                {% if project.project_code %}
-                <div class="small text-muted">
-                    Project Code: {{ project.project_code }}
+                    {% if project.project_code %}
+                    <div class="project-code">
+                        <i class="bi bi-hash me-1"></i>
+                        Project Code: {{ project.project_code }}
+                    </div>
+                    {% endif %}
                 </div>
-                {% endif %}
+
+                <div class="project-completed">
+                    <i class="bi bi-check-circle-fill"></i>
+                    {{ project.get_status_display }}
+                </div>
+
             </div>
 
-            <span class="badge rounded-pill text-bg-success px-3 py-2">
-                <i class="bi bi-check-circle-fill me-1"></i>
-                {{ project.get_status_display }}
-            </span>
-
         </div>
-
     </div>
 
 
-    <!-- Project Statistics -->
+    <!-- Statistics -->
     <div class="row g-3 mb-4">
 
+        <!-- Overall Progress -->
         <div class="col-12 col-sm-6 col-xl-4">
             <div class="history-stat">
-                <div class="history-stat-label">
-                    Overall Progress
+
+                <div class="stat-top">
+                    <span class="stat-label">Overall Progress</span>
+                    <div class="stat-icon green">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
                 </div>
 
-                <div class="history-stat-value">
+                <div class="stat-value">
                     {{ project.progress|default:0 }}%
                 </div>
 
-                <div class="progress stage-progress mt-3">
+                <div class="progress history-progress overall-progress mt-3">
                     <div class="progress-bar bg-success"
                          data-progress="{{ project.progress|default:0 }}">
                     </div>
                 </div>
+
+                <div class="stat-description mt-2">
+                    Total project completion
+                </div>
+
             </div>
         </div>
 
+
+        <!-- Visible Stages -->
         <div class="col-12 col-sm-6 col-xl-4">
             <div class="history-stat">
-                <div class="history-stat-label">
-                    Visible Stages
+
+                <div class="stat-top">
+                    <span class="stat-label">Visible Stages</span>
+                    <div class="stat-icon blue">
+                        <i class="bi bi-diagram-3"></i>
+                    </div>
                 </div>
 
-                <div class="history-stat-value">
+                <div class="stat-value">
                     {{ stages|length }}
                 </div>
 
-                <div class="small text-muted mt-2">
+                <div class="stat-description">
                     Client-visible project stages
                 </div>
+
             </div>
         </div>
 
+
+        <!-- Progress Updates -->
         <div class="col-12 col-sm-6 col-xl-4">
             <div class="history-stat">
-                <div class="history-stat-label">
-                    Progress Updates
+
+                <div class="stat-top">
+                    <span class="stat-label">Progress Updates</span>
+                    <div class="stat-icon teal">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
                 </div>
 
-                <div class="history-stat-value">
+                <div class="stat-value">
                     {{ history_updates|length }}
                 </div>
 
-                <div class="small text-muted mt-2">
-                    Recorded history entries
+                <div class="stat-description">
+                    Recorded project history entries
                 </div>
+
             </div>
         </div>
 
     </div>
 
 
-    <!-- Stage Progress -->
+    <!-- Project Stage Progress -->
     <div class="history-panel">
 
-        <h5 class="fw-bold mb-1">
-            Project Stage Progress
-        </h5>
+        <div class="section-heading">
 
-        <p class="history-subtitle small mb-4">
-            Progress and status of each client-visible stage.
-        </p>
+            <div>
+                <h5 class="section-title">
+                    <i class="bi bi-diagram-3 me-2 text-primary"></i>
+                    Project Stage Progress
+                </h5>
+
+                <p class="section-description">
+                    Progress and status of each client-visible stage.
+                </p>
+            </div>
+
+            <span class="section-count">
+                {{ stages|length }} Stages
+            </span>
+
+        </div>
+
 
         {% for stage in stages %}
 
         <div class="stage-card">
 
-            <div class="d-flex flex-wrap justify-content-between
-                        align-items-start gap-2 mb-3">
+            <div class="d-flex justify-content-between
+                        align-items-start gap-3 mb-3">
 
-                <div>
-                    <h6 class="fw-bold mb-1">
-                        {{ forloop.counter }}. {{ stage.name }}
-                    </h6>
+                <div class="d-flex align-items-start gap-3">
 
-                    {% if stage.description %}
-                    <p class="small text-muted mb-0">
-                        {{ stage.description|truncatechars:180 }}
-                    </p>
-                    {% endif %}
+                    <div class="stage-number">
+                        {{ forloop.counter }}
+                    </div>
+
+                    <div>
+                        <div class="stage-name">
+                            {{ stage.name }}
+                        </div>
+
+                        {% if stage.description %}
+                        <p class="stage-description mt-1 mb-0">
+                            {{ stage.description|truncatechars:180 }}
+                        </p>
+                        {% endif %}
+                    </div>
+
                 </div>
 
                 <span class="stage-status {{ stage.status }}">
+                    {% if stage.status == 'completed' %}
+                        <i class="bi bi-check-circle-fill"></i>
+                    {% elif stage.status == 'in_progress' %}
+                        <i class="bi bi-arrow-repeat"></i>
+                    {% elif stage.status == 'on_hold' %}
+                        <i class="bi bi-pause-circle-fill"></i>
+                    {% else %}
+                        <i class="bi bi-circle"></i>
+                    {% endif %}
+
                     {{ stage.get_status_display }}
                 </span>
 
             </div>
 
-            <div class="d-flex justify-content-between small mb-2">
-                <span class="text-muted">Stage Progress</span>
-                <strong>{{ stage.progress }}%</strong>
+
+            <div class="d-flex justify-content-between
+                        align-items-center small mb-2">
+
+                <span class="text-muted">Stage Completion</span>
+
+                <strong style="color: var(--history-blue);">
+                    {{ stage.progress }}%
+                </strong>
+
             </div>
 
-            <div class="progress stage-progress">
+
+            <div class="progress history-progress">
                 <div class="progress-bar
                     {% if stage.status == 'completed' %}bg-success
                     {% elif stage.status == 'on_hold' %}bg-warning
@@ -303,18 +714,19 @@
                 </div>
             </div>
 
-            <div class="d-flex flex-wrap gap-3 mt-3 small text-muted">
+
+            <div class="stage-meta mt-3">
 
                 {% if stage.start_date %}
                 <span>
-                    <i class="bi bi-calendar-event me-1"></i>
+                    <i class="bi bi-calendar-event"></i>
                     Started: {{ stage.start_date|date:"d M Y" }}
                 </span>
                 {% endif %}
 
                 {% if stage.end_date %}
                 <span>
-                    <i class="bi bi-calendar-check me-1"></i>
+                    <i class="bi bi-calendar-check"></i>
                     End date: {{ stage.end_date|date:"d M Y" }}
                 </span>
                 {% endif %}
@@ -326,11 +738,17 @@
         {% empty %}
 
         <div class="empty-history">
-            <i class="bi bi-list-check fs-1 d-block mb-3"></i>
-            <h6 class="fw-bold">No visible stages available</h6>
-            <p class="mb-0">
+
+            <div class="empty-history-icon">
+                <i class="bi bi-list-check"></i>
+            </div>
+
+            <h6>No Visible Stages Available</h6>
+
+            <p class="small mb-0">
                 No client-visible stages have been added to this project.
             </p>
+
         </div>
 
         {% endfor %}
@@ -341,13 +759,25 @@
     <!-- Progress Timeline -->
     <div class="history-panel">
 
-        <h5 class="fw-bold mb-1">
-            Progress Update Timeline
-        </h5>
+        <div class="section-heading">
 
-        <p class="history-subtitle small mb-4">
-            Historical progress updates recorded by the project team.
-        </p>
+            <div>
+                <h5 class="section-title">
+                    <i class="bi bi-clock-history me-2 text-primary"></i>
+                    Progress Update Timeline
+                </h5>
+
+                <p class="section-description">
+                    Historical progress updates recorded by the project team.
+                </p>
+            </div>
+
+            <span class="section-count">
+                {{ history_updates|length }} Updates
+            </span>
+
+        </div>
+
 
         {% if history_updates %}
 
@@ -365,45 +795,62 @@
                                 align-items-start gap-2 mb-3">
 
                         <div>
-                            <h6 class="fw-bold mb-1">
+                            <h6 class="timeline-stage mb-1">
                                 {{ update.stage.name }}
                             </h6>
 
-                            <div class="small text-muted">
+                            <div class="timeline-date">
                                 <i class="bi bi-calendar3 me-1"></i>
                                 {{ update.update_date|date:"d M Y" }}
                             </div>
                         </div>
 
-                        <span class="badge rounded-pill text-bg-primary">
+                        <span class="timeline-progress-label">
                             {{ update.progress }}% Progress
                         </span>
 
                     </div>
 
-                    <div class="progress stage-progress mb-3">
+
+                    <div class="progress history-progress mb-3">
                         <div class="progress-bar bg-primary"
                              data-progress="{{ update.progress }}">
                         </div>
                     </div>
 
+
                     {% if update.remarks %}
-                    <div class="small">
-                        <strong>Remarks:</strong>
-                        {{ update.remarks|linebreaksbr }}
+
+                    <div class="timeline-remarks">
+                        <strong>Remarks</strong>
+                        <div class="mt-1">
+                            {{ update.remarks|linebreaksbr }}
+                        </div>
                     </div>
+
                     {% else %}
+
                     <div class="small text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
                         No additional remarks recorded.
                     </div>
+
                     {% endif %}
 
+
                     {% if update.updated_by %}
-                    <div class="small text-muted mt-3">
-                        <i class="bi bi-person me-1"></i>
-                        Updated by:
-                        {{ update.updated_by.get_full_name|default:update.updated_by.username }}
+
+                    <div class="timeline-author mt-3">
+                        <i class="bi bi-person-circle"></i>
+
+                        <span>
+                            Updated by:
+                            <strong>
+                                {{ update.updated_by.get_full_name|default:update.updated_by.username }}
+                            </strong>
+                        </span>
                     </div>
+
                     {% endif %}
 
                 </div>
@@ -417,11 +864,17 @@
         {% else %}
 
         <div class="empty-history">
-            <i class="bi bi-clock-history fs-1 d-block mb-3"></i>
-            <h6 class="fw-bold">No progress history recorded</h6>
-            <p class="mb-0">
+
+            <div class="empty-history-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <h6>No Progress History Recorded</h6>
+
+            <p class="small mb-0">
                 No progress updates have been recorded for this project.
             </p>
+
         </div>
 
         {% endif %}
@@ -434,10 +887,20 @@
 
 {% block extra_js %}
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
     document.querySelectorAll('[data-progress]').forEach(function (bar) {
+
         const value = Number(bar.dataset.progress || 0);
-        const safeValue = Math.min(100, Math.max(0, value));
+
+        const safeValue = Number.isFinite(value)
+            ? Math.min(100, Math.max(0, value))
+            : 0;
+
         bar.style.width = safeValue + '%';
+
     });
+
+});
 </script>
 {% endblock %}

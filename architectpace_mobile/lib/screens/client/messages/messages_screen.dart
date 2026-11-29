@@ -15,11 +15,15 @@ class MessagesScreen extends StatefulWidget {
 
 class _MessagesScreenState extends State<MessagesScreen> {
   final AuthService _authService = AuthService();
+  final TextEditingController _searchController =
+      TextEditingController();
 
   List<Map<String, dynamic>> _projects = [];
 
   bool _isLoading = true;
   String? _errorMessage;
+
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -27,7 +31,16 @@ class _MessagesScreenState extends State<MessagesScreen> {
     _loadProjects();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
   // LOAD ACTIVE PROJECTS
+  // ---------------------------------------------------------------------------
+
   Future<void> _loadProjects() async {
     if (!mounted) return;
 
@@ -80,7 +93,41 @@ class _MessagesScreenState extends State<MessagesScreen> {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // PROJECT SEARCH
+  // ---------------------------------------------------------------------------
+
+  List<Map<String, dynamic>> get _filteredProjects {
+    final query = _searchQuery.trim().toLowerCase();
+
+    if (query.isEmpty) {
+      return _projects;
+    }
+
+    return _projects.where((project) {
+      final name = _projectName(project).toLowerCase();
+      final code = _projectCode(project).toLowerCase();
+      final location =
+          (project['location'] ?? '').toString().toLowerCase();
+
+      return name.contains(query) ||
+          code.contains(query) ||
+          location.contains(query);
+    }).toList();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+
+    setState(() {
+      _searchQuery = '';
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // OPEN PROJECT CHAT
+  // ---------------------------------------------------------------------------
+
   void _openProjectChat(Map<String, dynamic> project) {
     Navigator.push(
       context,
@@ -91,6 +138,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
       ),
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // PROJECT INFORMATION
+  // ---------------------------------------------------------------------------
 
   String _projectName(Map<String, dynamic> project) {
     return project['name']?.toString() ??
@@ -106,10 +157,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
     return project['status']?.toString() ?? 'ongoing';
   }
 
+  // ---------------------------------------------------------------------------
+  // APP BAR
+  // ---------------------------------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Uses global scaffold background color.
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text('Messages'),
@@ -126,7 +180,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
+  // ---------------------------------------------------------------------------
   // BODY
+  // ---------------------------------------------------------------------------
+
   Widget _buildBody() {
     if (_isLoading) {
       return const Center(
@@ -160,21 +217,162 @@ class _MessagesScreenState extends State<MessagesScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
 
-          ..._projects.map(_buildProjectCard),
+          _buildSearchBar(),
+
+          const SizedBox(height: 14),
+
+          _buildSearchResultCount(),
+
+          const SizedBox(height: 12),
+
+          if (_filteredProjects.isEmpty)
+            _buildNoSearchResults()
+          else
+            ..._filteredProjects.map(_buildProjectCard),
         ],
       ),
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // SEARCH BAR
+  // ---------------------------------------------------------------------------
+
+  Widget _buildSearchBar() {
+    return Container(
+      height: 48,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+        ),
+      ),
+      child: TextField(
+        controller: _searchController,
+        onChanged: (value) {
+          setState(() {
+            _searchQuery = value;
+          });
+        },
+        textInputAction: TextInputAction.search,
+        style: const TextStyle(
+          fontSize: 13,
+          color: AppColors.ink,
+        ),
+        decoration: InputDecoration(
+          hintText: 'Search projects...',
+          hintStyle: const TextStyle(
+            fontSize: 13,
+            color: AppColors.textMuted,
+          ),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            size: 21,
+            color: AppColors.textSecondary,
+          ),
+          suffixIcon: _searchQuery.isNotEmpty
+              ? IconButton(
+                  onPressed: _clearSearch,
+                  tooltip: 'Clear search',
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 19,
+                    color: AppColors.textSecondary,
+                  ),
+                )
+              : null,
+          border: InputBorder.none,
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 13),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // SEARCH RESULT COUNT
+  // ---------------------------------------------------------------------------
+
+  Widget _buildSearchResultCount() {
+    final count = _filteredProjects.length;
+
+    return Row(
+      children: [
+        Text(
+          '$count ${count == 1 ? 'project' : 'projects'} found',
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // NO SEARCH RESULTS
+  // ---------------------------------------------------------------------------
+
+  Widget _buildNoSearchResults() {
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        vertical: 30,
+        horizontal: 20,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.search_off_rounded,
+            size: 38,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No Projects Found',
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Try searching with another project name or code.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: _clearSearch,
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: const Text('Clear Search'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // PROJECT CARD
+  // ---------------------------------------------------------------------------
+
   Widget _buildProjectCard(Map<String, dynamic> project) {
     final name = _projectName(project);
     final code = _projectCode(project);
     final status = _projectStatus(project);
 
     final theme = Theme.of(context);
+
     final statusColor = AppColors.forStatus(
       status.toLowerCase().trim(),
     );
@@ -195,7 +393,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              // PROJECT ICON
               Container(
                 height: 49,
                 width: 49,
@@ -214,7 +411,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
               const SizedBox(width: 13),
 
-              // PROJECT INFORMATION
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,7 +432,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
                     const SizedBox(height: 8),
 
-                    // PROJECT STATUS
                     Row(
                       children: [
                         Text(
@@ -258,7 +453,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
               const SizedBox(width: 8),
 
-              // CHAT ICON
               Container(
                 height: 38,
                 width: 38,
@@ -281,7 +475,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
+  // ---------------------------------------------------------------------------
   // EMPTY STATE
+  // ---------------------------------------------------------------------------
+
   Widget _buildEmptyState() {
     final theme = Theme.of(context);
 
@@ -338,7 +535,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
+  // ---------------------------------------------------------------------------
   // ERROR STATE
+  // ---------------------------------------------------------------------------
+
   Widget _buildErrorState() {
     final theme = Theme.of(context);
 

@@ -1,3 +1,4 @@
+
 {% extends 'accounts/base_staff.html' %}
 
 {% block page_title %}Billing | ArchitectPACE{% endblock %}
@@ -168,6 +169,7 @@
 </style>
 {% endblock %}
 
+
 {% block staff_content %}
 
 <div class="container-fluid px-0 billing-projects-page">
@@ -198,7 +200,7 @@
                     <tr>
                         <td>
                             <a
-                                href="{% url 'project_billing_dashboard' project.id %}"
+                                href="{% url 'billing:project_billing_dashboard' project.id %}"
                                 class="project-link"
                             >
                                 {{ project.name }}
@@ -207,7 +209,7 @@
 
                         <td>
                             <a
-                                href="{% url 'project_billing_dashboard' project.id %}"
+                                href="{% url 'billing:project_billing_dashboard' project.id %}"
                                 class="project-code"
                             >
                                 {{ project.project_code|default:project.id }}
@@ -216,7 +218,7 @@
 
                         <td>
                             <a
-                                href="{% url 'project_billing_dashboard' project.id %}"
+                                href="{% url 'billing:project_billing_dashboard' project.id %}"
                                 class="billing-open-link"
                             >
                                 Open Billing

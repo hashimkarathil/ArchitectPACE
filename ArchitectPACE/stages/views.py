@@ -263,10 +263,18 @@ def stages_dashboard(request, project_id):
         '-created_at'
     )
 
+    is_project_manager = ProjectAssignment.objects.filter(
+        project=project,
+        user=request.user,
+        is_active=True,
+        role__name='Project Manager'
+    ).exists()
+
     for stage in stages:
 
         stage.can_update_progress = (
             is_admin
+            or is_project_manager
             or stage.assigned_users.filter(
                 pk=request.user.pk
             ).exists()
@@ -303,6 +311,7 @@ def stages_dashboard(request, project_id):
 
 @login_required(login_url='/staff/')
 @user_passes_test(is_staff_user, login_url='/staff/')
+@permission_required('manage_stages')
 def update_stage_progress(request, project_id, stage_id):
 
     if request.method != 'POST':
@@ -329,35 +338,47 @@ def update_stage_progress(request, project_id, stage_id):
     ).exists()
 
     # Admin can update progress for any stage in an active project.
+    # Check active project assignment.
+    active_assignment = ProjectAssignment.objects.filter(
+        project=project,
+        user=request.user,
+        is_active=True
+    )
+
+    is_project_manager = active_assignment.filter(
+        role__name='Project Manager'
+    ).exists()
+
+    # Other authorized staff roles.
+    allowed_roles = [
+        'Architect',
+        'Civil Engineer',
+        'Site Manager',
+        'Site Engineer',
+    ]
+
+    has_allowed_role = active_assignment.filter(
+        role__name__in=allowed_roles
+    ).exists()
+
+    is_assigned_to_stage = stage.assigned_users.filter(
+        pk=request.user.pk
+    ).exists()
+
+    # Admin and Project Manager can update all stages.
+    # Other staff can update only their assigned stages.
     if not is_admin:
 
-        allowed_roles = [
-            'Architect',
-            'Civil Engineer',
-            'Project Manager',
-            'Site Manager',
-            'Site Engineer',
-        ]
+        if is_project_manager:
+            pass
 
-        has_allowed_role = ProjectAssignment.objects.filter(
-            project=project,
-            user=request.user,
-            is_active=True,
-            role__name__in=allowed_roles
-        ).exists()
-
-        is_assigned_to_stage = stage.assigned_users.filter(
-            pk=request.user.pk
-        ).exists()
-
-        if not has_allowed_role or not is_assigned_to_stage:
+        elif not has_allowed_role or not is_assigned_to_stage:
 
             return render(
                 request,
                 'accounts/access_denied.html',
                 status=403
             )
-
     # Validate progress percentage.
     try:
 

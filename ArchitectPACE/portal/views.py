@@ -580,13 +580,9 @@ def client_profile(request):
 @client_access_required
 def project_detail(request, project_id):
 
-    # --------------------------------------------------
-    # CLIENT PROFILE
-    # --------------------------------------------------
-
+    # Client profile
     try:
         client = request.user.client_profile
-
     except Client.DoesNotExist:
         return render(
             request,
@@ -594,10 +590,7 @@ def project_detail(request, project_id):
             status=403
         )
 
-    # --------------------------------------------------
-    # PROJECT ACCESS
-    # --------------------------------------------------
-
+    # Only this client's active project
     project = get_client_active_project_or_none(
         client,
         project_id
@@ -611,12 +604,12 @@ def project_detail(request, project_id):
         )
 
     # --------------------------------------------------
-    # PROJECT STAGES
+    # CLIENT-VISIBLE STAGES
     # --------------------------------------------------
 
     stages = project.stages.filter(
         client_visible=True
-    )
+    ).order_by('order')
 
     total_stages = stages.count()
 
@@ -624,8 +617,21 @@ def project_detail(request, project_id):
         status='completed'
     ).count()
 
+    remaining_stages = total_stages - completed_stages
+
+    stage_completion_percentage = (
+        round((completed_stages / total_stages) * 100)
+        if total_stages else 0
+    )
+
+    stage_progress_average = (
+        stages.aggregate(
+            avg=Avg('progress')
+        )['avg'] or 0
+    )
+
     # --------------------------------------------------
-    # PROGRESS UPDATES
+    # CLIENT-VISIBLE PROGRESS UPDATES
     # --------------------------------------------------
 
     progress_updates = ProgressUpdate.objects.filter(
@@ -640,8 +646,7 @@ def project_detail(request, project_id):
     )
 
     # --------------------------------------------------
-    # CLIENT-VISIBLE PROJECT MEDIA
-    # All media must be client-visible.
+    # CLIENT-VISIBLE MEDIA
     # --------------------------------------------------
 
     media = Media.objects.filter(
@@ -656,31 +661,13 @@ def project_detail(request, project_id):
         '-created_at'
     )
 
-    # --------------------------------------------------
-    # 2D DRAWINGS - MEDIA ONLY
-    # media_type = 2d_drawing
-    # --------------------------------------------------
-
     drawings_2d = media.filter(
         media_type='2d_drawing'
-    ).order_by(
-        '-created_at'
     )
-
-    # --------------------------------------------------
-    # 3D MODELS - MEDIA ONLY
-    # media_type = 3d_model
-    # --------------------------------------------------
 
     models_3d = media.filter(
         media_type='3d_model'
-    ).order_by(
-        '-created_at'
     )
-
-    # --------------------------------------------------
-    # PROJECT PHOTOS, VIDEOS AND RENDERS
-    # --------------------------------------------------
 
     site_media = media.filter(
         media_type__in=[
@@ -688,14 +675,10 @@ def project_detail(request, project_id):
             'video',
             '3d_image',
         ]
-    ).order_by(
-        '-created_at'
     )
 
     # --------------------------------------------------
     # CLIENT-VISIBLE DOCUMENTS
-    # General project documents only.
-    # Not used by the 2D or 3D viewer.
     # --------------------------------------------------
 
     documents = Document.objects.filter(
@@ -709,15 +692,52 @@ def project_detail(request, project_id):
     )
 
     # --------------------------------------------------
-    # CLIENT INVOICES
+    # CLIENT FINANCIAL INSIGHTS
+    # Only this client's invoices for this project.
+    # Cancelled invoices are excluded.
     # --------------------------------------------------
 
     invoices = Invoice.objects.filter(
         project=project,
         client=client
+    ).exclude(
+        status='cancelled'
     ).prefetch_related(
         'payments'
+    ).order_by(
+        '-invoice_date'
     )
+
+    invoice_summary = invoices.aggregate(
+        total_invoiced=Sum('total_amount'),
+        total_paid=Sum('amount_paid'),
+        total_balance=Sum('balance_due'),
+    )
+
+    total_invoiced = (
+        invoice_summary['total_invoiced']
+        or Decimal('0.00')
+    )
+
+    total_paid = (
+        invoice_summary['total_paid']
+        or Decimal('0.00')
+    )
+
+    total_balance = (
+        invoice_summary['total_balance']
+        or Decimal('0.00')
+    )
+
+    unpaid_invoice_count = invoices.filter(
+        balance_due__gt=0
+    ).count()
+
+    paid_invoice_count = invoices.filter(
+        balance_due=0
+    ).count()
+
+    total_invoice_count = invoices.count()
 
     # --------------------------------------------------
     # CONTEXT
@@ -727,25 +747,36 @@ def project_detail(request, project_id):
         'client': client,
         'project': project,
 
-        # Stages and progress
+        # Project insights
         'stages': stages,
         'total_stages': total_stages,
         'completed_stages': completed_stages,
+        'remaining_stages': remaining_stages,
+        'stage_completion_percentage': stage_completion_percentage,
+        'stage_progress_average': round(stage_progress_average),
+
+        # Progress updates
         'progress_updates': progress_updates,
 
         # Architectural workspace
         'drawings_2d': drawings_2d,
         'models_3d': models_3d,
 
-        # Project media gallery
+        # Media gallery
         'media': media,
         'site_media': site_media,
 
-        # General documents
+        # Documents
         'documents': documents,
 
-        # Billing
+        # Client financial insights
         'invoices': invoices,
+        'total_invoiced': total_invoiced,
+        'total_paid': total_paid,
+        'total_balance': total_balance,
+        'unpaid_invoice_count': unpaid_invoice_count,
+        'paid_invoice_count': paid_invoice_count,
+        'total_invoice_count': total_invoice_count,
     }
 
     return render(
@@ -753,7 +784,6 @@ def project_detail(request, project_id):
         'portal/project_detail.html',
         context
     )
-
 
 # --------------------------------------------------
 # CLIENT PROJECT MEDIA GALLERY

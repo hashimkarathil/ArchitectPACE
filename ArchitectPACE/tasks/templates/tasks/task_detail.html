@@ -1,735 +1,808 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
+{% extends 'accounts/base_staff.html' %}
 
-    <meta charset="UTF-8">
+{% block page_title %}{{ task.title }} - Task Details{% endblock %}
+{% block topbar_title %}Task Details{% endblock %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+{% block extra_css %}
+<style>
+    .task-detail-page {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
 
-    <title>
-        {{ task.title }} - Tasks | ArchitectPACE
-    </title>
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    .page-heading h2 {
+        color: var(--ap-text);
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -0.6px;
+        margin-bottom: 6px;
+    }
 
-    <style>
+    .page-subtitle {
+        color: var(--ap-muted);
+        font-size: 13px;
+        margin: 0;
+    }
 
-        body {
-            background-color: #f5f7fb;
-        }
+    .project-reference {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        margin-top: 12px;
+        background: var(--ap-surface-muted);
+        border: 1px solid var(--ap-line);
+        color: var(--ap-text);
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 650;
+    }
 
-        /* Circular Progress */
+    .detail-panel {
+        background: var(--ap-surface);
+        border: 1px solid var(--ap-line);
+        border-radius: 9px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
 
-        .progress-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px 0;
-        }
+    .panel-heading {
+        padding: 19px 22px;
+        border-bottom: 1px solid var(--ap-line);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
 
-        .circular-progress {
+    .panel-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ap-icon-bg);
+        color: var(--ap-icon-fg);
+        border: 1px solid var(--ap-icon-border);
+        border-radius: 7px;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
 
-            width: 180px;
-            height: 180px;
+    .panel-heading h5 {
+        color: var(--ap-text);
+        font-size: 14px;
+        font-weight: 750;
+        margin: 0 0 3px;
+    }
 
-            border-radius: 50%;
+    .panel-heading p {
+        color: var(--ap-muted);
+        font-size: 11px;
+        margin: 0;
+    }
 
-            display: flex;
-            justify-content: center;
-            align-items: center;
+    .panel-body {
+        padding: 22px;
+    }
 
-            background:
-                conic-gradient(
-                    #0d6efd var(--progress),
-                    #e9ecef var(--progress)
-                );
+    .task-role {
+        display: inline-flex;
+        padding: 6px 10px;
+        background: var(--ap-surface-muted);
+        border: 1px solid var(--ap-line);
+        color: var(--ap-text);
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 650;
+        margin-bottom: 12px;
+    }
 
-            position: relative;
-        }
+    .detail-item {
+        min-height: 58px;
+    }
 
-        .circular-progress::before {
+    .detail-label {
+        display: block;
+        color: var(--ap-muted);
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
 
-            content: "";
+    .detail-value {
+        color: var(--ap-text);
+        font-size: 13px;
+        font-weight: 650;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
 
-            width: 135px;
-            height: 135px;
+    .detail-description {
+        color: var(--ap-text);
+        font-size: 13px;
+        line-height: 1.7;
+        white-space: pre-line;
+        margin: 0;
+    }
 
-            background: white;
+    .status-badge,
+    .priority-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+    }
 
-            border-radius: 50%;
+    .status-todo {
+        background: #E9ECEF;
+        color: #495057;
+    }
 
-            position: absolute;
-        }
+    .status-progress {
+        background: #F8EED5;
+        color: #8A641B;
+    }
 
-        .progress-inner {
+    .status-completed {
+        background: #DCECE1;
+        color: #356B48;
+    }
 
-            position: relative;
-            z-index: 2;
+    .status-hold {
+        background: #E5E5E5;
+        color: #454545;
+    }
 
-            display: flex;
+    .priority-low {
+        background: #DCECE1;
+        color: #356B48;
+    }
+
+    .priority-medium {
+        background: #DDEAF0;
+        color: #315D70;
+    }
+
+    .priority-high {
+        background: #F8EED5;
+        color: #8A641B;
+    }
+
+    .priority-urgent {
+        background: #F3DEDA;
+        color: #9B5147;
+    }
+
+    .progress-layout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px 0;
+    }
+
+    .circular-progress {
+        width: 175px;
+        height: 175px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: conic-gradient(
+            var(--ap-accent) var(--progress-value, 0%),
+            var(--ap-line) 0
+        );
+        position: relative;
+    }
+
+    .circular-progress::before {
+        content: "";
+        position: absolute;
+        width: 135px;
+        height: 135px;
+        border-radius: 50%;
+        background: var(--ap-surface);
+    }
+
+    .progress-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .progress-value {
+        color: var(--ap-accent);
+        font-size: 30px;
+        font-weight: 800;
+    }
+
+    .progress-caption {
+        color: var(--ap-muted);
+        font-size: 11px;
+        margin-top: 2px;
+    }
+
+    .history-item {
+        display: flex;
+        gap: 15px;
+        padding-bottom: 22px;
+    }
+
+    .history-timeline {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .history-progress {
+        min-width: 48px;
+        height: 40px;
+        padding: 0 7px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 750;
+        color: #fff;
+    }
+
+    .history-progress-start {
+        background: #7B8490;
+    }
+
+    .history-progress-active {
+        background: var(--ap-accent);
+    }
+
+    .history-progress-complete {
+        background: #477B59;
+    }
+
+    .timeline-line {
+        width: 2px;
+        flex: 1;
+        min-height: 25px;
+        background: var(--ap-line);
+        margin-top: 5px;
+    }
+
+    .history-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .history-content strong {
+        color: var(--ap-text);
+        font-size: 13px;
+    }
+
+    .history-date {
+        color: var(--ap-muted);
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .history-remarks {
+        color: var(--ap-muted);
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 8px 0;
+        white-space: pre-line;
+    }
+
+    .history-author {
+        color: var(--ap-muted);
+        font-size: 11px;
+    }
+
+    .empty-history {
+        text-align: center;
+        padding: 35px 15px;
+        color: var(--ap-muted);
+    }
+
+    .empty-history i {
+        font-size: 32px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .task-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 25px;
+    }
+
+    .task-actions .btn {
+        font-size: 12px;
+        font-weight: 650;
+        padding: 9px 14px;
+        border-radius: 5px;
+    }
+
+    .btn-task-primary {
+        background: var(--ap-accent);
+        color: #fff;
+        border: 1px solid var(--ap-accent);
+    }
+
+    .btn-task-primary:hover {
+        background: var(--ap-accent-hover);
+        border-color: var(--ap-accent-hover);
+        color: #fff;
+    }
+
+    .btn-task-secondary {
+        color: var(--ap-text);
+        background: transparent;
+        border: 1px solid var(--ap-line-strong);
+    }
+
+    .btn-task-secondary:hover {
+        background: var(--ap-surface-muted);
+        color: var(--ap-text);
+    }
+
+    .btn-task-danger {
+        color: #A34E45;
+        background: transparent;
+        border: 1px solid #C98B83;
+    }
+
+    .btn-task-danger:hover {
+        color: #fff;
+        background: #A34E45;
+    }
+
+    @media (max-width: 767px) {
+        .page-heading {
             flex-direction: column;
-
-            align-items: center;
-            justify-content: center;
         }
 
-        .progress-value {
-
-            font-size: 30px;
-            font-weight: 700;
-            color: #0d6efd;
+        .page-heading h2 {
+            font-size: 21px;
         }
 
-        .progress-inner small {
-
-            color: #6c757d;
-            margin-top: 2px;
+        .panel-body {
+            padding: 17px;
         }
 
-        /* Progress Timeline */
-
-        .timeline-line {
-
-            width: 2px;
-            height: 45px;
-
-            background-color: #0d6efd;
-
-            margin: 0 auto;
+        .panel-heading {
+            padding: 16px;
         }
 
-        .history-progress {
-
-            min-width: 52px;
-            height: 42px;
-
-            border-radius: 50px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            font-size: 12px;
-            font-weight: 600;
+        .history-header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 10px;
         }
 
-    </style>
+        .history-date {
+            white-space: normal;
+        }
 
-</head>
-
-
-<body class="bg-light">
-
-
-<!-- Navbar -->
-
-<nav class="navbar navbar-dark bg-dark">
-
-    <div class="container">
-
-        <a
-            href="{% url 'staff_dashboard' %}"
-            class="navbar-brand fw-bold"
-        >
-            ArchitectPACE
-        </a>
-
-        <a
-            href="{% url 'staff_logout' %}"
-            class="btn btn-outline-light btn-sm"
-        >
-            Logout
-        </a>
-
-    </div>
-
-</nav>
+        .task-actions .btn {
+            flex: 1 1 45%;
+        }
+    }
+</style>
+{% endblock %}
 
 
-<div class="container py-5">
+{% block staff_content %}
 
+<div class="task-detail-page">
 
-    <!-- Back -->
-
+    <!-- Back Navigation -->
     <a
         href="{% url 'tasks_dashboard' project.id %}"
-        class="btn btn-outline-secondary btn-sm mb-4"
+        class="btn-task-secondary btn btn-sm mb-4"
     >
-        ← Back to Tasks
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Tasks
     </a>
 
-
     <!-- Task Header -->
+    <div class="page-heading">
+        <div>
+            <h2>Task Details</h2>
+            <p class="page-subtitle">
+                View task information, responsibility and progress.
+            </p>
 
-    <div class="card border-0 shadow-sm mb-4">
+            <div class="project-reference">
+                <i class="bi bi-buildings"></i>
+                {{ project.project_code }} — {{ project.name }}
+            </div>
+        </div>
+    </div>
 
-        <div class="card-body">
+    <!-- Task Summary -->
+    <div class="detail-panel">
+        <div class="panel-body">
 
-            <span class="badge bg-primary mb-3">
-                {{ assignment.role.name }}
-            </span>
+            {% if assignment and assignment.role %}
+                <span class="task-role">
+                    <i class="bi bi-person-badge me-1"></i>
+                    {{ assignment.role.name }}
+                </span>
+            {% endif %}
 
-            <h2 class="fw-bold mb-1">
+            <h3 class="fw-bold mb-2" style="color: var(--ap-text); font-size: 21px;">
                 {{ task.title }}
-            </h2>
+            </h3>
 
-            <p class="text-muted mb-0">
-                {{ project.project_code }} - {{ project.name }}
+            <p class="page-subtitle">
+                <i class="bi bi-folder2 me-1"></i>
+                {{ project.project_code }} — {{ project.name }}
             </p>
 
         </div>
-
     </div>
 
-
     <!-- Task Information -->
+    <div class="detail-panel">
 
-    <div class="card border-0 shadow-sm mb-4">
+        <div class="panel-heading">
+            <div class="panel-icon">
+                <i class="bi bi-card-list"></i>
+            </div>
+            <div>
+                <h5>Task Information</h5>
+                <p>Task details, assignment and schedule</p>
+            </div>
+        </div>
 
-        <div class="card-body">
-
-            <h5 class="fw-bold mb-4">
-                Task Information
-            </h5>
-
+        <div class="panel-body">
 
             <div class="row g-4">
 
-
-                <!-- Description -->
-
-                <div class="col-md-12">
-
-                    <label class="text-muted small">
-                        Description
-                    </label>
-
-                    <p class="mb-0">
-
+                <div class="col-12 detail-item">
+                    <span class="detail-label">Description</span>
+                    <p class="detail-description">
                         {% if task.description %}
-
                             {{ task.description }}
-
                         {% else %}
-
                             No description provided.
-
                         {% endif %}
-
                     </p>
-
                 </div>
 
-
-                <!-- Stage -->
-
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Project Stage
-                    </label>
-
-                    <p class="fw-semibold mb-0">
-
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Project Stage</span>
+                    <p class="detail-value">
                         {% if task.stage %}
-
                             {{ task.stage }}
-
                         {% else %}
-
-                            -
-
+                            —
                         {% endif %}
-
                     </p>
-
                 </div>
 
-
-                <!-- Status -->
-
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Status
-                    </label>
-
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Status</span>
                     <p class="mb-0">
-
                         {% if task.status == 'todo' %}
-
-                            <span class="badge bg-secondary">
-                                To Do
-                            </span>
-
+                            <span class="status-badge status-todo">To Do</span>
                         {% elif task.status == 'in_progress' %}
-
-                            <span class="badge bg-warning text-dark">
-                                In Progress
-                            </span>
-
+                            <span class="status-badge status-progress">In Progress</span>
                         {% elif task.status == 'completed' %}
-
-                            <span class="badge bg-success">
-                                Completed
-                            </span>
-
+                            <span class="status-badge status-completed">Completed</span>
                         {% elif task.status == 'on_hold' %}
-
-                            <span class="badge bg-dark">
-                                On Hold
-                            </span>
-
+                            <span class="status-badge status-hold">On Hold</span>
+                        {% else %}
+                            <span class="status-badge status-todo">{{ task.get_status_display }}</span>
                         {% endif %}
-
                     </p>
-
                 </div>
 
-
-                <!-- Priority -->
-
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Priority
-                    </label>
-
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Priority</span>
                     <p class="mb-0">
-
                         {% if task.priority == 'low' %}
-
-                            <span class="badge bg-success">
-                                Low
-                            </span>
-
+                            <span class="priority-badge priority-low">Low</span>
                         {% elif task.priority == 'medium' %}
-
-                            <span class="badge bg-info text-dark">
-                                Medium
-                            </span>
-
+                            <span class="priority-badge priority-medium">Medium</span>
                         {% elif task.priority == 'high' %}
-
-                            <span class="badge bg-warning text-dark">
-                                High
-                            </span>
-
+                            <span class="priority-badge priority-high">High</span>
                         {% elif task.priority == 'urgent' %}
-
-                            <span class="badge bg-danger">
-                                Urgent
-                            </span>
-
-                        {% endif %}
-
-                    </p>
-
-                </div>
-
-
-                <!-- Progress -->
-
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Progress
-                    </label>
-
-                    <p class="fw-semibold mb-0">
-                        {{ task.progress }}%
-                    </p>
-
-                </div>
-
-
-                <!-- Start Date -->
-
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Start Date
-                    </label>
-
-                    <p class="fw-semibold mb-0">
-
-                        {% if task.start_date %}
-
-                            {{ task.start_date|date:"d M Y" }}
-
+                            <span class="priority-badge priority-urgent">Urgent</span>
                         {% else %}
-
-                            -
-
+                            <span class="priority-badge priority-medium">{{ task.get_priority_display }}</span>
                         {% endif %}
-
                     </p>
-
                 </div>
 
-
-                <!-- Due Date -->
-
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Due Date
-                    </label>
-
-                    <p class="fw-semibold mb-0">
-
-                        {% if task.due_date %}
-
-                            {{ task.due_date|date:"d M Y" }}
-
-                        {% else %}
-
-                            -
-
-                        {% endif %}
-
-                    </p>
-
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Progress</span>
+                    <p class="detail-value">{{ task.progress }}%</p>
                 </div>
 
-
-                <!-- Assigned To -->
-
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Assigned To
-                    </label>
-
-                    <p class="fw-semibold mb-0">
-
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Assigned To</span>
+                    <p class="detail-value">
                         {% if task.assigned_to %}
-
                             {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
-
                         {% else %}
-
                             Not assigned
-
                         {% endif %}
-
                     </p>
-
                 </div>
 
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Start Date</span>
+                    <p class="detail-value">
+                        {% if task.start_date %}
+                            {{ task.start_date|date:"d M Y" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </p>
+                </div>
 
-                <!-- Created -->
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Due Date</span>
+                    <p class="detail-value">
+                        {% if task.due_date %}
+                            {{ task.due_date|date:"d M Y" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </p>
+                </div>
 
-                <div class="col-md-6">
-
-                    <label class="text-muted small">
-                        Created
-                    </label>
-
-                    <p class="fw-semibold mb-0">
-
+                <div class="col-md-6 detail-item">
+                    <span class="detail-label">Created</span>
+                    <p class="detail-value">
                         {{ task.created_at|date:"d M Y, h:i A" }}
-
                     </p>
-
                 </div>
-
 
             </div>
 
         </div>
-
     </div>
-
 
     <!-- Task Progress -->
+    <div class="detail-panel">
 
-    <div class="card border-0 shadow-sm mb-4">
+        <div class="panel-heading">
+            <div class="panel-icon">
+                <i class="bi bi-pie-chart"></i>
+            </div>
+            <div>
+                <h5>Task Progress</h5>
+                <p>Current completion percentage</p>
+            </div>
+        </div>
 
-        <div class="card-body">
+        <div class="panel-body">
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-
-                <strong>
-                    Task Progress
-                </strong>
-
-                <span class="badge bg-primary">
-                    {{ task.progress }}%
-                </span>
-
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="detail-label mb-0">Overall Progress</span>
+                <strong class="detail-value">{{ task.progress }}%</strong>
             </div>
 
-
-            <div class="progress-container">
-
+            <div class="progress-layout">
                 <div
                     class="circular-progress"
-                    style="--progress: {{ task.progress }}%;"
+                    data-progress="{{ task.progress }}"
                 >
-
                     <div class="progress-inner">
-
-                        <span class="progress-value">
-                            {{ task.progress }}%
-                        </span>
-
-                        <small>
-                            Completed
-                        </small>
-
+                        <span class="progress-value">{{ task.progress }}%</span>
+                        <span class="progress-caption">Completed</span>
                     </div>
-
                 </div>
-
             </div>
 
         </div>
-
     </div>
 
-
     <!-- Progress History -->
+    <div class="detail-panel">
 
-    <div class="card border-0 shadow-sm mb-4">
+        <div class="panel-heading">
+            <div class="panel-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <h5>Progress History</h5>
+                <p>Previous task progress updates</p>
+            </div>
+        </div>
 
-        <div class="card-body">
+        <div class="panel-body">
 
-            <div
-                class="d-flex justify-content-between
-                       align-items-center mb-4"
-            >
+            <div class="d-flex justify-content-between align-items-center history-header mb-4">
 
                 <div>
-
-                    <h5 class="fw-bold mb-1">
-                        Progress History
-                    </h5>
-
-                    <small class="text-muted">
-                        Task progress updates
-                    </small>
-
+                    <strong style="color: var(--ap-text); font-size: 13px;">
+                        Progress Updates
+                    </strong>
+                    <p class="page-subtitle mt-1">
+                        Track how this task has progressed.
+                    </p>
                 </div>
-
 
                 <a
                     href="{% url 'update_task_progress' project.id task.id %}"
-                    class="btn btn-primary btn-sm"
+                    class="btn btn-task-primary btn-sm"
                 >
-                    + Update Progress
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Update Progress
                 </a>
 
             </div>
-
-
-            <!-- History -->
 
             {% with updates=task.progress_updates.all %}
 
                 {% for update in updates %}
 
-                    <div class="d-flex mb-4">
+                    <div class="history-item">
 
-                        <!-- Timeline -->
+                        <div class="history-timeline">
 
-                        <div class="me-3 text-center">
-
-                            <div
-                                class="history-progress
-                                       {% if update.progress == 100 %}
-                                           bg-success text-white
-                                       {% elif update.progress > 0 %}
-                                           bg-primary text-white
-                                       {% else %}
-                                           bg-secondary text-white
-                                       {% endif %}"
-                            >
-
+                            <div class="history-progress
+                                {% if update.progress == 100 %}
+                                    history-progress-complete
+                                {% elif update.progress > 0 %}
+                                    history-progress-active
+                                {% else %}
+                                    history-progress-start
+                                {% endif %}
+                            ">
                                 {{ update.progress }}%
-
                             </div>
 
-
                             {% if not forloop.last %}
-
                                 <div class="timeline-line"></div>
-
                             {% endif %}
 
                         </div>
 
+                        <div class="history-content">
 
-                        <!-- Update Details -->
-
-                        <div class="flex-grow-1">
-
-                            <div
-                                class="d-flex
-                                       justify-content-between
-                                       align-items-center"
-                            >
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
                                 <strong>
-
                                     {% if update.progress == 100 %}
-
                                         Task Completed
-
                                     {% elif update.progress > 0 %}
-
                                         Task In Progress
-
                                     {% else %}
-
                                         Task Started
-
                                     {% endif %}
-
                                 </strong>
 
-
-                                <small class="text-muted">
-
+                                <span class="history-date">
                                     {{ update.update_date|date:"d M Y" }}
-
-                                </small>
-
-                            </div>
-
-
-                            <div class="mt-1">
-
-                                <span class="fw-semibold">
-
-                                    {{ update.progress }}%
-
                                 </span>
 
-                                Complete
-
                             </div>
 
+                            <p class="detail-value mt-2 mb-0">
+                                {{ update.progress }}% Complete
+                            </p>
 
                             {% if update.remarks %}
-
-                                <p class="text-muted mb-1 mt-2">
-
+                                <p class="history-remarks">
                                     {{ update.remarks }}
-
                                 </p>
-
                             {% endif %}
 
-
                             {% if update.updated_by %}
-
-                                <small class="text-muted">
-
+                                <span class="history-author">
                                     Updated by
-
                                     <strong>
-
                                         {{ update.updated_by.get_full_name|default:update.updated_by.username }}
-
                                     </strong>
-
-                                </small>
-
+                                </span>
                             {% endif %}
 
                         </div>
 
                     </div>
-
 
                 {% empty %}
 
-
-                    <!-- No History -->
-
-                    <div class="text-center py-4">
-
-                        <div
-                            class="text-muted mb-2"
-                            style="font-size:35px;"
-                        >
-                            📊
-                        </div>
-
-                        <p class="text-muted mb-3">
-
-                            No progress updates yet.
-
-                        </p>
+                    <div class="empty-history">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <p class="mb-3">No progress updates yet.</p>
 
                         <a
                             href="{% url 'update_task_progress' project.id task.id %}"
-                            class="btn btn-outline-primary"
+                            class="btn btn-task-secondary btn-sm"
                         >
+                            <i class="bi bi-plus-lg me-1"></i>
                             Add First Update
                         </a>
-
                     </div>
-
 
                 {% endfor %}
 
             {% endwith %}
 
         </div>
-
     </div>
 
-
-    <!-- Actions -->
-
-    <div class="d-flex gap-2 flex-wrap">
+    <!-- Task Actions -->
+    <div class="task-actions">
 
         <a
             href="{% url 'update_task_progress' project.id task.id %}"
-            class="btn btn-primary"
+            class="btn btn-task-primary"
         >
+            <i class="bi bi-graph-up-arrow me-1"></i>
             Update Progress
         </a>
 
-
         <a
             href="{% url 'edit_task' project.id task.id %}"
-            class="btn btn-primary"
+            class="btn btn-task-secondary"
         >
+            <i class="bi bi-pencil-square me-1"></i>
             Edit Task
         </a>
 
-
         <a
             href="{% url 'delete_task' project.id task.id %}"
-            class="btn btn-outline-danger"
+            class="btn btn-task-danger"
         >
+            <i class="bi bi-trash me-1"></i>
             Delete Task
         </a>
 
-
         <a
             href="{% url 'tasks_dashboard' project.id %}"
-            class="btn btn-outline-secondary"
+            class="btn btn-task-secondary"
         >
+            <i class="bi bi-arrow-left me-1"></i>
             Back to Tasks
         </a>
 
     </div>
 
-
 </div>
 
+{% endblock %}
 
-</body>
 
-</html>
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const progressCircle = document.querySelector('.circular-progress');
+
+    if (progressCircle) {
+        let progress = parseInt(
+            progressCircle.dataset.progress,
+            10
+        );
+
+        if (Number.isNaN(progress)) {
+            progress = 0;
+        }
+
+        progress = Math.min(100, Math.max(0, progress));
+
+        progressCircle.style.setProperty(
+            '--progress-value',
+            progress + '%'
+        );
+    }
+});
+</script>
+{% endblock %}
